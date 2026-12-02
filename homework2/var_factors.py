@@ -1,13 +1,25 @@
 """Homework 2, Point 1 - factor-based VaR (stocks and EWP only, NOT the market index):
 Responsible: member C (reviewer: B). Bonus models (22+), if any, go in this script.
-    mapping   r_i,t = a_i + b_i' f_t + e_i,t   (OLS on the 5-year rolling window, f = Fama-French Europe 5 factors)
-    M16 / M17  CCC / DCC(1,1) on the factors, Gaussian:  VaR_i = a_i + b_i' mu_f + z_alpha * sqrt(b_i' Sigma_f b_i + s2_e,i)
-    M18 / M19  CCC / DCC + Filtered Historical Simulation: factor innovations devolatilised and decorrelated,
-               bootstrapped (jointly with the mapping residuals of the same day) to build N_SIM returns for day t
+    mapping   r_i,t - rf_t = a_i + b_i' f_t + eta_i,t   (OLS on the 5-year rolling window, f = Fama-French Europe 5 factors)
+    M16 / M17  CCC / DCC(1,1) on the factors, Gaussian, eta independent Gaussian:
+               VaR_i = rf + a_i + b_i' mu_f + z_alpha * sqrt(b_i' Sigma_f b_i + s2_eta,i)
+    M18 / M19  CCC / DCC + Filtered Historical Simulation: devolatilised (and, for DCC, decorrelated) factor innovations
+               bootstrapped jointly with the mapping residuals of the same day, to build N_SIM returns for day t
     M21        X_i,t = b_i' f_t ; AR(1)-GJR-GARCH(1,1) with Hansen skewed-t innovations on X_i, VaR_i = VaR of X_i
-Each factor follows an AR(1)-GJR-GARCH(1,1) (Gaussian QML). EWP: weights 1/16 on the stocks, so b_EWP = mean of the
-b_i and its residual variance is w' Cov(e) w (full residual covariance of the window).
-Factors are in % (simple returns, USD, as published); stock returns are log returns in % (CHF) - see README.
+Each factor follows an AR(1)-GARCH(1,1) (Gaussian QML): a diagonal VAR(1)-CCC/DCC-GARCH. EWP: weights 1/16 on the
+stocks, so b_EWP = mean of the b_i and, with independent eta, its residual variance is sum_i w_i^2 s2_eta,i.
+Factors and rf are in % (simple returns, USD, as published); stock returns are log returns in % (CHF) - see README.
+Also writes the PIT u_t = F_t(r_t) of every model (columns PIT_<model>) for the Berkowitz test of Point 2.
+
+Course references ("[slides X p.N]" = page N of the PDF X in "Market Risk Management slides"):
+  - Fama-French factors and time-series regression R_i,t - rf_t = alpha_i + sum_k beta_i,k F_k,t + eps_i,t
+    [slides fama_french_slides p.4, 8-9]; observable factors as dimension reduction [slides 9_qrm_06_09_14_MC_addon p.3-4]
+  - VARMA-CCC-GARCH on the factors, r_t = alpha + B F_t + eta_t with eta_t = 0 or independent Gaussian
+    [slides 9_qrm_06_09_14_MC_addon p.32-33, 35]; factor models + MGARCH [slides 8_qrm_09_14_MC p.44]
+  - CCC [slides 8_qrm_09_14_MC p.37-38], DCC [p.39-41]; variance-covariance VaR mu + sqrt(w' Sigma w) Phi^-1(alpha)
+    [slides 8_qrm_09_14_MC p.9, 56, 62]
+  - multivariate FHS: Z_s = Delta_s^-1 (X_s - mu_s), L_s = l(mu_t+1 + Delta_t+1 Z_s) [slides 8_qrm_09_14_MC p.25-26],
+    Z_t = Sigma_t^-1/2 (r_t - mu) with Cholesky [p.67]
 
 Stage A runs day by day (the factor models are common to all series); Stage B (M21) runs one series per process.
     python var_factors.py
@@ -16,21 +28,21 @@ import os, sys, time, warnings
 import numpy as np
 import pandas as pd
 from scipy import optimize, stats
-from scipy.signal import lfilter                             # vectorised DCC recursion
 from settings_hw2 import *
-from common import load_returns, backtest_dates, save_var, ensure_dirs, run_parallel
+from common import load_returns, backtest_dates, save_var, ensure_dirs, run_parallel, sample_quantile, ecdf_pit
 import garch_core as gc
 
 warnings.filterwarnings("ignore")
 SCRIPT = "factors"
 N_SIM = 10000                                                # FHS simulations per day
-FACTORS = ["Mkt-RF", "SMB", "HML", "RMW", "CMA"]             # Fama-French 5 factors (RF not used)
+FACTORS = ["Mkt-RF", "SMB", "HML", "RMW", "CMA"]             # Fama-French 5 factors [slides fama_french_slides p.9]
 B_FILE = os.path.join(OUT_DIR, "params", SCRIPT, "betas.csv")   # betas of every day, read by Stage B (M21)
 
 
 # ------------------------------------------------------------------ data
 def load_factors(path=FACTORS_FILE):
-    """Reads the daily csv of the Kenneth French data library as downloaded (text header, then YYYYMMDD rows)."""
+    """Reads the daily csv of the Kenneth French data library as downloaded (text header, then YYYYMMDD rows).
+    Returns the 5 factors and the risk-free rate RF, in % per day (same reading as ff_common.load_ff of the course)."""
     rows, header = [], None
     with open(path, encoding="utf-8", errors="ignore") as f:
         for line in f:
@@ -47,7 +59,7 @@ def load_factors(path=FACTORS_FILE):
         raise ValueError(f"{path}: header with 'Mkt-RF' not found")
     df = pd.DataFrame(rows, columns=["Date"] + header)
     df["Date"] = pd.to_datetime(df["Date"], format="%Y%m%d")
-    return df.set_index("Date")[FACTORS]                     # factors in % per day
+    return df.set_index("Date")[FACTORS + ["RF"]]            # factors and risk-free rate in % per day
 
 
 def joint_data():
@@ -57,39 +69,41 @@ def joint_data():
     return r[stocks], load_factors(), r
 
 
-# ------------------------------------------------------------------ DCC(1,1), second step on the standardised residuals
-def dcc_filter(ab, z, Qbar):
-    """Q_t = (1-a-b) Qbar + a z_{t-1} z_{t-1}' + b Q_{t-1}, Q_1 = Qbar. Returns R_1..R_T and R_{T+1}."""
+# ------------------------------------------------------------------ DCC(1,1), second step on the devolatilised factors
+def dcc_filter(ab, Y, Pc):
+    """DCC correlations as in the course: P_t = p( (1-a-b) P_c + a Y_t-1 Y_t-1' + b P_t-1 ), P_1 = P_c,
+    where p() extracts the correlation matrix and Y_t are the devolatilised factors.
+    [slides 8_qrm_09_14_MC p.39, eq. (134)] and [p.41]: Q_t = (1-a1-b1) P_c + a1 Y_t-1 Y_t-1' + b1 P_t-1, P_t = p(Q_t),
+    recursion started from P_0 = P_c. Returns P_1..P_T (in-sample) and P_T+1 (forecast for day t)."""
     a, b = ab
-    T, n = z.shape
-    zz = np.einsum("ti,tj->tij", z, z).reshape(T, n * n)     # outer products z_t z_t', flattened
-    x = (1 - a - b) * Qbar.ravel() + a * zz                   # input: Q_{t+1} = x_t + b Q_t
-    Q = np.empty((T + 1, n * n)); Q[0] = Qbar.ravel()         # Q_1 = unconditional correlation
-    Q[1:] = lfilter([1.0], [1.0, -b], x, axis=0, zi=(b * Qbar.ravel())[None, :])[0]   # whole recursion at once
-    Q = Q.reshape(T + 1, n, n)
-    d = np.sqrt(np.einsum("tii->ti", Q))                      # square roots of the diagonals
-    R = Q / d[:, :, None] / d[:, None, :]                     # R_t = diag(Q)^-1/2 Q diag(Q)^-1/2
-    return R[:-1], R[-1]                                      # in-sample correlations, forecast for T+1
+    T, n = Y.shape
+    P = np.empty((T + 1, n, n)); P[0] = Pc                   # P_1 = P_c (correlation targeting) [p.41]
+    C = (1 - a - b) * Pc
+    for t in range(T):
+        Q = C + a * np.outer(Y[t], Y[t]) + b * P[t]          # Q_t+1 [p.41]
+        d = np.sqrt(np.diag(Q))
+        P[t + 1] = Q / np.outer(d, d)                        # P_t+1 = p(Q_t+1): correlation from covariance [p.39]
+    return P[:-1], P[-1]
 
 
-def dcc_nll(ab, z, Qbar):
-    """Correlation part of the Gaussian log-likelihood (second step of Engle 2002), with minus sign."""
-    if ab[0] < 0 or ab[1] < 0 or ab[0] + ab[1] >= 0.999:     # outside the admissible region
+def dcc_nll(ab, Y, Pc):
+    """Correlation part of the Gaussian log-likelihood (conditional ML [slides 8_qrm_09_14_MC p.41]), with minus sign."""
+    if ab[0] < 0 or ab[1] < 0 or ab[0] + ab[1] >= 0.999:     # alpha, beta >= 0, alpha + beta < 1 [p.39]
         return 1e10
-    R, _ = dcc_filter(ab, z, Qbar)
-    sign, logdet = np.linalg.slogdet(R)                       # log det R_t for every t
+    P, _ = dcc_filter(ab, Y, Pc)
+    sign, logdet = np.linalg.slogdet(P)                       # log det P_t for every t
     if np.any(sign <= 0):
         return 1e10
-    quad = np.einsum("ti,ti->t", z, np.linalg.solve(R, z[:, :, None])[:, :, 0])   # z_t' R_t^-1 z_t
+    quad = np.einsum("ti,ti->t", Y, np.linalg.solve(P, Y[:, :, None])[:, :, 0])   # Y_t' P_t^-1 Y_t
     return 0.5 * np.mean(logdet + quad)
 
 
-def fit_dcc(z, start=None):
-    """DCC(1,1) parameters (a, b) by MLE, with a + b < 1."""
-    Qbar = np.corrcoef(z.T)                                   # correlation targeting
-    res = optimize.minimize(dcc_nll, start if start is not None else [0.02, 0.95], args=(z, Qbar), method="SLSQP",
+def fit_dcc(Y, start=None):
+    """DCC(1,1) parameters (a, b) by MLE, with P_c = sample correlation of Y (two-step estimation [slides 8_qrm_09_14_MC p.40-41])."""
+    Pc = np.corrcoef(Y.T)                                     # estimate of P_c (variance targeting) [p.41]
+    res = optimize.minimize(dcc_nll, start if start is not None else [0.02, 0.95], args=(Y, Pc), method="SLSQP",
                             bounds=[(0, 0.5), (0, 0.999)], constraints=[{"type": "ineq", "fun": lambda ab: 0.998 - ab[0] - ab[1]}])
-    return res.x, Qbar
+    return res.x, Pc
 
 
 # ------------------------------------------------------------------ Stage A: M16-M19, day by day
@@ -102,58 +116,68 @@ def stage_a(stocks, F, r_all, dates):
     t0 = time.time()
     for k, t in enumerate(dates):
         win = J.loc[J.index < t].iloc[-W_ROLL:]              # last W_ROLL common days before day t
-        Y, Fw = win[names].values, win[FACTORS].values
-        # 1) mapping: OLS of every stock on the 5 factors
+        Fw, rf = win[FACTORS].values, win["RF"].values
+        Y = win[names].values - rf[:, None]                  # excess returns R_i,t - rf_t [slides fama_french_slides p.4, 8]
+        rf_next = rf[-1]                                     # risk-free rate for day t: last value known at t-1
+        r_t = r_all.loc[t, names + [EWP]].values             # realised returns of day t (used only for the PIT)
+        # 1) mapping: time-series OLS of every stock on the 5 factors [slides fama_french_slides p.4, 8]
         X = np.c_[np.ones(len(Fw)), Fw]                      # regressors: constant + factors
         coef = np.linalg.lstsq(X, Y, rcond=None)[0]           # (6, n_stocks)
         A, B = coef[0], coef[1:].T                            # intercepts a_i; betas B: (n_stocks, 5)
-        E = Y - X @ coef                                      # mapping residuals e_i,t
-        # 2) univariate AR(1)-GJR-GARCH on each factor
+        E = Y - X @ coef                                      # mapping residuals eta_i,t
+        # 2) univariate AR(1)-GARCH(1,1) on each factor [slides 9_qrm_06_09_14_MC_addon p.32]
         Z, mu_f, sd_f = [], [], []
         for j in range(len(FACTORS)):
             if k % REFIT == 0:
-                th_f[j] = gc.fit(Fw[:, j], "normal", th_f[j])   # Gaussian QML on factor j
-            z, m, s = gc.forecast(th_f[j], Fw[:, j])          # standardised residuals and forecasts for day t
+                th_f[j] = gc.fit(Fw[:, j], "normal", th_f[j], gjr=False)   # Gaussian QML on factor j, GARCH(1,1)
+            z, m, s = gc.forecast(th_f[j], Fw[:, j])          # devolatilised factor Y_t = Delta_t^-1 (X_t - mu_t) and forecasts
             Z.append(z); mu_f.append(m); sd_f.append(s)
         Z, mu_f, sd_f = np.array(Z).T, np.array(mu_f), np.array(sd_f)   # Z: (W-1, 5)
         E1 = E[1:]                                              # residuals aligned with Z (AR(1) drops the first day)
-        # 3) correlations: CCC (constant) and DCC(1,1)
-        R_ccc = np.corrcoef(Z.T)                                # CCC: sample correlation of the standardised residuals
+        # 3) correlations: CCC (constant P_c) [slides 8_qrm_09_14_MC p.37-38] and DCC(1,1) [p.39-41]
+        R_ccc = np.corrcoef(Z.T)                                # CCC: sample correlation of the devolatilised factors [p.38]
         if k % REFIT == 0:
-            ab, Qbar = fit_dcc(Z, ab)                           # DCC parameters
+            ab, _ = fit_dcc(Z, ab)                              # DCC parameters (a, b)
         R_path, R_dcc = dcc_filter(ab, Z, np.corrcoef(Z.T))     # DCC correlations in the window and forecast for day t
-        row, s2_e = {}, E.var(axis=0, ddof=1)                   # idiosyncratic variances
-        mean_i = A + B @ mu_f                                   # predicted mean of every stock
+        row, s2_e = {}, E.var(axis=0, ddof=1)                   # variances of the mapping residuals eta_i
+        mean_i = rf_next + A + B @ mu_f                         # predicted mean return of every stock
         rng = np.random.default_rng([SEED, k])                  # same draws whatever the machine
         idx = rng.integers(0, len(Z), N_SIM)                    # bootstrapped days (common to CCC and DCC)
         for lab, R, decor in (("CCC", R_ccc, None), ("DCC", R_dcc, R_path)):
-            Sig = np.outer(sd_f, sd_f) * R                      # predicted factor covariance matrix
-            v_i = np.einsum("ij,jk,ik->i", B, Sig, B) + s2_e    # stock variance: systematic + idiosyncratic
+            Sig = np.outer(sd_f, sd_f) * R                      # Sigma_t = Delta_t P_t Delta_t [slides 8_qrm_09_14_MC p.36-37]
+            v_i = np.einsum("ij,jk,ik->i", B, Sig, B) + s2_e    # stock variance: b' Sigma b + independent eta [addon p.33]
             bp = w @ B                                          # EWP betas
-            v_p = bp @ Sig @ bp + w @ np.cov(E.T) @ w           # EWP variance (full residual covariance)
-            # FHS: e_s = L_s^-1 z_s (L_s Cholesky of R_s), f* = mu + sd * (L_{T+1} e_s), r* = a + B f* + resid_s
-            Ls = np.linalg.cholesky(R if decor is None else decor[idx])   # CCC: one matrix; DCC: R of each drawn day
+            v_p = bp @ Sig @ bp + np.sum(w**2 * s2_e)           # EWP variance with independent eta [addon p.33]
+            # FHS [slides 8_qrm_09_14_MC p.25-26, 67]: e_s = L_s^-1 Y_s (L_s Cholesky of P_s), f* = mu + sd * (L_t e_s),
+            # r* = rf + a + B f* + eta_s. With CCC, L_s = L_t and this is the bootstrap of Y_s itself [p.25-26].
+            Ls = np.linalg.cholesky(R if decor is None else decor[idx])   # CCC: one matrix; DCC: P of each drawn day
             e_s = np.linalg.solve(Ls, Z[idx][:, :, None])[:, :, 0] if decor is not None else np.linalg.solve(Ls, Z[idx].T).T   # decorrelated shocks
             f_sim = mu_f + sd_f * (e_s @ np.linalg.cholesky(R).T)   # simulated factors for day t (correlation of day t)
-            r_sim = A + f_sim @ B.T + E1[idx]                   # simulated stock returns (residual of the same drawn day)
+            r_sim = rf_next + A + f_sim @ B.T + E1[idx]         # simulated stock returns (residual of the same drawn day)
             p_sim = r_sim @ w                                   # simulated EWP return
+            g = {"CCC": ("M16_CCC_N", "M18_CCC_FHS"), "DCC": ("M17_DCC_N", "M19_DCC_FHS")}[lab]
             for a in ALPHAS:
                 za = stats.norm.ppf(a)
-                g = {"CCC": ("M16_CCC_N", "M18_CCC_FHS"), "DCC": ("M17_DCC_N", "M19_DCC_FHS")}[lab]
                 for i, n in enumerate(names):
-                    row[(n, f"{g[0]}_{a}")] = mean_i[i] + za * np.sqrt(v_i[i])   # Gaussian VaR (16 / 17)
-                    row[(n, f"{g[1]}_{a}")] = np.quantile(r_sim[:, i], a)        # FHS VaR (18 / 19)
+                    row[(n, f"{g[0]}_{a}")] = mean_i[i] + za * np.sqrt(v_i[i])   # Gaussian VaR (16 / 17) [slides 8_qrm_09_14_MC p.62]
+                    row[(n, f"{g[1]}_{a}")] = sample_quantile(r_sim[:, i], a)    # FHS VaR (18 / 19): empirical quantile [p.66-67]
                 row[(EWP, f"{g[0]}_{a}")] = w @ mean_i + za * np.sqrt(v_p)
-                row[(EWP, f"{g[1]}_{a}")] = np.quantile(p_sim, a)
+                row[(EWP, f"{g[1]}_{a}")] = sample_quantile(p_sim, a)
+            # PIT of the realised returns [slides 8_qrm_09_14_MC p.94-95]: Gaussian cdf, or empirical cdf of the simulations
+            for i, n in enumerate(names):
+                row[(n, f"PIT_{g[0]}")] = stats.norm.cdf((r_t[i] - mean_i[i]) / np.sqrt(v_i[i]))
+                row[(n, f"PIT_{g[1]}")] = ecdf_pit(r_sim[:, i], r_t[i])
+            row[(EWP, f"PIT_{g[0]}")] = stats.norm.cdf((r_t[-1] - w @ mean_i) / np.sqrt(v_p))
+            row[(EWP, f"PIT_{g[1]}")] = ecdf_pit(p_sim, r_t[-1])
         out.append(row)
         betas.append(np.r_[np.c_[A, B], [[w @ A, *(w @ B)]]].ravel())   # alpha and betas of stocks and EWP
-        pars.append(np.r_[ab, [th[5] + th[3] + th[4] / 2 for th in th_f], R_dcc[np.triu_indices(5, 1)]])   # DCC, persistence, correlations
+        pars.append(np.r_[ab, [th[5] + th[3] for th in th_f], R_dcc[np.triu_indices(5, 1)]])   # DCC, GARCH persistence, correlations
         if k % 100 == 0:
             print(f"  stage A day {k + 1}/{len(dates)} ({t.date()}), {time.time() - t0:.0f}s", flush=True)
     res = pd.DataFrame(out, index=dates)
     res.columns = pd.MultiIndex.from_tuples(res.columns)      # (series, model) columns
     for n in names + [EWP]:
-        save_var(SCRIPT, n, res[n].copy())                    # -> outputs/var/factors/<series>.csv
+        save_var(SCRIPT, n, res[n].copy())                    # -> outputs/var/factors/<series>.csv (VaR and PIT)
     os.makedirs(os.path.dirname(B_FILE), exist_ok=True)
     cols = pd.MultiIndex.from_product([names + [EWP], ["alpha"] + FACTORS])
     pd.DataFrame(betas, index=pd.Index(dates, name="Date"), columns=cols).to_csv(B_FILE)   # betas over time (also for the report)
@@ -165,6 +189,9 @@ def stage_a(stocks, F, r_all, dates):
 
 # ------------------------------------------------------------------ Stage B: M21, one series per process
 def stage_b(name):
+    """M21: X_t = b' f_t (beta-weighted combination of the factors), AR(1)-GJR-GARCH(1,1) with skewed-t innovations
+    [slides 4_qrm_04 p.31-32], [slides 2_qrm_02 p.28]; the VaR of X is used as the VaR of the asset (no idiosyncratic
+    part: it corresponds to eta_t = 0 in [slides 9_qrm_06_09_14_MC_addon p.33])."""
     t0 = time.time()
     stocks, F, r_all = joint_data()
     J = stocks.join(F, how="inner")
@@ -177,7 +204,9 @@ def stage_b(name):
         if k % REFIT == 0:
             th = gc.fit(X, "skewt", th)                         # AR(1)-GJR-GARCH with skewed-t on X
         _, m, s = gc.forecast(th, X)                            # forecast for day t
-        rows.append({f"M21_X_SKT_{a}": m + s * gc.skewt_ppf(a, th[6], th[7]) for a in ALPHAS})   # (21)
+        row = {f"M21_X_SKT_{a}": m + s * gc.skewt_ppf(a, th[6], th[7]) for a in ALPHAS}   # (21): mu + sigma q_skt(alpha)
+        row["PIT_M21_X_SKT"] = float(gc.skewt_cdf((r_all.loc[t, name] - m) / s, th[6], th[7]))   # PIT of the realised return
+        rows.append(row)
     d = os.path.join(VAR_DIR, SCRIPT + "_x"); os.makedirs(d, exist_ok=True)
     save_var(SCRIPT + "_x", name, pd.DataFrame(rows, index=dates))   # -> outputs/var/factors_x/<series>.csv
     print(f"  M21 {name:16s} done in {time.time() - t0:6.1f}s", flush=True)

@@ -15,7 +15,7 @@ def load_index():
         return None                                          # the other series still run
     px = pd.read_csv(INDEX_FILE, index_col=0, parse_dates=True).sort_index().iloc[:, 0].astype(float)  # first column = Close
     px = px[~px.index.duplicated()].dropna()                 # drop duplicated dates and missing prices
-    return (100 * np.log(px).diff()).dropna().rename(INDEX_NAME)   # daily log return in %
+    return (100 * np.log(px).diff()).dropna().rename(INDEX_NAME)   # daily log return in % [slides 5_qrm_03_04_addon p.8]
 
 
 def load_returns(with_index=True):
@@ -24,7 +24,7 @@ def load_returns(with_index=True):
     The index is aligned to the trading days of the stocks (inner join), so all series share the same dates."""
     r = pd.read_csv(RET_FILE, index_col=0, parse_dates=True).sort_index()   # HW1 returns, one column per RIC
     r = r.rename(columns=RIC_TO_NAME)[list(RIC_TO_NAME.values())]           # RIC -> company name, fixed column order
-    r[EWP] = r.mean(axis=1)                                                  # equally weighted portfolio (weights 1/16)
+    r[EWP] = r.mean(axis=1)                                                  # equally weighted portfolio (weights 1/16): historical portfolio returns [slides 9_qrm_06_09_14_MC_addon p.31]
     if with_index:                                                           # add the market index when requested
         ix = load_index()
         if ix is not None:
@@ -59,6 +59,38 @@ def load_var(series, r=None):
         r = load_returns()
     out.insert(0, "ret", r[series].reindex(out.index))       # realised return of each backtest day
     return out
+
+
+# ------------------------------------------------------------------ helpers shared by the models (course conventions)
+QUANTILE_METHOD = "interpolated_inverted_cdf"   # [slides 8_qrm_09_14_MC p.16-17]: order statistics r_[1] <= ... <= r_[T],
+                                                # position k = T*alpha, linear interpolation between r_[m-1] and r_[m]
+                                                # (= numpy method "interpolated_inverted_cdf", Hyndman-Fan type 4)
+
+
+def sample_quantile(x, a, axis=None):
+    """Empirical alpha-quantile as in the course: q(alpha) from the order statistics, interpolating at k = T*alpha.
+    [slides 8_qrm_09_14_MC p.15-17]: empirical CDF F(x) = T^-1 sum I(r_t < x), q(alpha) = F^-1(alpha), interpolation."""
+    return np.quantile(x, a, axis=axis, method=QUANTILE_METHOD)
+
+
+def ecdf_pit(sample, x):
+    """PIT of x under the empirical distribution of `sample` (HS / FHS models), u = (#{sample <= x} + 0.5) / (n + 1).
+    [slides 8_qrm_09_14_MC p.94-95]: Rosenblatt transform x_{t+1} = F_hat(r_{t+1} | r_t) used by the Berkowitz test;
+    the +0.5 / (n+1) continuity correction keeps u inside (0, 1), so Phi^-1(u) is finite."""
+    sample = np.asarray(sample)
+    return (np.sum(sample <= np.asarray(x)[..., None], axis=-1) + 0.5) / (sample.shape[-1] + 1)
+
+
+def cornish_fisher_cdf(x, S, K):
+    """Inverse of the Cornish-Fisher expansion: the probability u such that z_CF(u) = x (x standardised).
+    [slides 8_qrm_09_14_MC p.19]: q_X(alpha) = mu + sigma [q + (q^2-1)S/6 + q(q^2-3)K/24 - q(2q^2-5)S^2/36], q = Phi^-1(alpha);
+    the cubic in q is solved for the root closest to x and u = Phi(q). Used for the PIT of models M05 and M12."""
+    from scipy.stats import norm
+    coef = [K / 24 - S**2 / 18, S / 6, 1 - K / 8 + 5 * S**2 / 36, -S / 6 - x]   # cubic in q: z_CF(q) - x = 0
+    roots = np.roots(coef) if abs(coef[0]) > 1e-12 else np.roots(coef[1:])
+    real = roots[np.abs(roots.imag) < 1e-9].real
+    q = real[np.argmin(np.abs(real - x))] if len(real) else x   # root closest to x (CF can be non-monotone)
+    return norm.cdf(q)
 
 
 def ensure_dirs():

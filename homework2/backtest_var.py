@@ -1,10 +1,11 @@
 """Homework 2, Point 2 - backtesting of the VaR forecasts of all models, at 1% and 5%.
 Responsible: member D (reviewer: A).
 For every series and level:
-  - hits, violation rate, Kupiec UC, Christoffersen IND and CC, Berkowitz (BCP 2011) Ljung-Box on the hits,
-    Engle-Manganelli Dynamic Quantile test
-  - Diebold-Mariano of every model against Historical Simulation (M01) with two losses: tick loss and Lopez loss
-  - Model Confidence Set (Hansen-Lunde-Nason, T_max, 90%) on the tick loss, across all models
+  - hits, violation rate, Kupiec UC, Christoffersen IND and CC, Berkowitz (2001) test of independence on the PIT
+    (plus the Berkowitz joint and tail tests), Engle-Manganelli Dynamic Quantile test
+  - Diebold-Mariano of every model against Historical Simulation (M01) with two losses: Lopez loss and quadratic
+    absolute loss (the two losses used by the professor in the course example)
+  - Model Confidence Set (Hansen-Lunde-Nason, range statistic t_R, 90%) on the check (tick) loss, across all models
   - the same coverage tests, average tick loss and MCS repeated on each calendar year (2021 = Oct-Dec, 2026 = Jan-Sep)
 Outputs in outputs/tables/backtest/:
   T2.1_full_<series>.csv   all tests, full sample (detailed comment: EWP and market index)
@@ -13,6 +14,12 @@ Outputs in outputs/tables/backtest/:
   T2.4_ranking.csv         how often each model is "preferred" (no rejection at 5% and in the MCS), all series
   T2.5_years_summary.csv   share of series in which each model is in the MCS, by year
   T2.6_years_hit_rate.csv  average violation rate of each model, by year
+Course references ("[slides X p.N]" = page N of the PDF X in "Market Risk Management slides"):
+  - backtesting approaches: Kupiec, Christoffersen, Berkowitz, DQ, loss functions [slides 8_qrm_09_14_MC p.88];
+    out-of-sample evaluation with rolling/expanding estimation [p.77-78]; longer periods with different risk levels [p.87]
+  - losses: Lopez [p.103], general loss of Caporin (2008) [p.106-107]; DM and MCS [p.108], [slides Slide_MCS p.2-10];
+    the course example with UC, I, CC p-values and DM tables for Lopez and quadratic absolute loss
+    [slides 9_qrm_06_09_14_MC_addon p.40-47]; check function [slides QR 2026 p.3-5, 61]
 """
 import os, sys, warnings
 import numpy as np
@@ -24,8 +31,9 @@ import tests_lib as tl                                       # tests and loss fu
 warnings.filterwarnings("ignore")
 TAB = os.path.join(TABLE_DIR, "backtest")                    # output folder of Point 2
 SIG = 0.05            # significance level of the tests
-MCS_ALPHA, MCS_B, MCS_BLOCK = 0.10, 1000, 10                 # 90% MCS, bootstrap replications, block length
-BENCH = "M01_HS"                                             # benchmark of the Diebold-Mariano tests
+MCS_ALPHA, MCS_B, MCS_BLOCK = 0.10, 1000, 10                 # 90% MCS (the slides note levels up to 75% are common [Slide_MCS p.10]), bootstrap, block length
+BENCH = "M01_HS"                                             # benchmark of the Diebold-Mariano tests (assignment: compare each model only to HS)
+DM_LOSSES = {"lopez": tl.lopez_loss, "qa": tl.qa_loss}       # the two DM losses [slides 9_qrm_06_09_14_MC_addon p.43-47]
 
 
 def models_in(d, a):
@@ -36,36 +44,42 @@ def models_in(d, a):
 def test_block(r, d, a, mods):
     """All tests on one sample (full or one year). d: VaR columns <model>_<a>. Returns a DataFrame, one row per model."""
     rows = {}
-    L_tick, L_lop = {}, {}                                   # losses of every model (for DM and MCS)
+    L_tick, L_dm = {}, {k: {} for k in DM_LOSSES}           # losses of every model (MCS and DM)
     for m in mods:
         v = d[f"{m}_{a}"].values
+        u = d[f"PIT_{m}"].values if f"PIT_{m}" in d else np.full(len(v), np.nan)   # PIT of the model (Berkowitz)
         ok = np.isfinite(v)                                  # days with a valid forecast
         rr, vv = r[ok], v[ok]
-        I = (rr < vv).astype(int)                            # hit sequence
-        uc = tl.kupiec_uc(I, a); ind = tl.christoffersen_ind(I); cc = tl.christoffersen_cc(I, a)   # coverage tests
-        lb = tl.berkowitz_ind(I, a); dq = tl.dq_test(I, vv, a)   # independence tests
-        L_tick[m] = np.where(ok, tl.tick_loss(r, v, a), np.nan)  # loss 1
-        L_lop[m] = np.where(ok, tl.lopez_loss(r, v), np.nan)     # loss 2
+        I = (rr < vv).astype(int)                            # hit sequence H_t [slides 8_qrm_09_14_MC p.89]
+        uc = tl.kupiec_uc(I, a); ind = tl.christoffersen_ind(I); cc = tl.christoffersen_cc(I, a)   # UC, I, CC [p.89-93]
+        okp = ok & np.isfinite(u)
+        bk = tl.berkowitz(u[okp], a) if okp.sum() > 10 else {k: np.nan for k in ("ind_LR", "ind_p", "joint_LR", "joint_p", "tail_LR", "tail_p")}   # [p.94-97]
+        dq = tl.dq_test(I, vv, a)                            # Dynamic Quantile [p.98-100]
+        L_tick[m] = np.where(ok, tl.tick_loss(r, v, a), np.nan)  # check loss (MCS)
+        for k, f in DM_LOSSES.items():
+            L_dm[k][m] = np.where(ok, f(r, v), np.nan)       # Lopez and quadratic absolute losses (DM)
         rows[m] = {"n": len(I), "hits": int(I.sum()), "hit_rate": I.mean(), "expected": a,
                    "UC_LR": uc[0], "UC_p": uc[1], "IND_LR": ind[0], "IND_p": ind[1], "consecutive_hits": ind[2],
-                   "CC_LR": cc[0], "CC_p": cc[1], "BCP_LB5": lb[0], "BCP_p": lb[1], "DQ": dq[0], "DQ_p": dq[1],
-                   "avg_VaR": vv.mean(), "tick_loss": np.nanmean(L_tick[m]), "lopez_loss": np.nanmean(L_lop[m])}
+                   "CC_LR": cc[0], "CC_p": cc[1], "BERK_IND_LR": bk["ind_LR"], "BERK_IND_p": bk["ind_p"],
+                   "BERK_JOINT_p": bk["joint_p"], "BERK_TAIL_LR": bk["tail_LR"], "BERK_TAIL_p": bk["tail_p"],
+                   "DQ": dq[0], "DQ_p": dq[1], "avg_VaR": vv.mean(), "tick_loss": np.nanmean(L_tick[m]),
+                   "lopez_loss": np.nanmean(L_dm["lopez"][m]), "qa_loss": np.nanmean(L_dm["qa"][m])}
     out = pd.DataFrame(rows).T
-    # Diebold-Mariano against Historical Simulation (common days)
+    # Diebold-Mariano against Historical Simulation (common days) [slides Slide_MCS p.3-4]
     if BENCH in mods:
-        for lname, LL in (("tick", L_tick), ("lopez", L_lop)):
+        for lname, LL in L_dm.items():
             for m in mods:
                 if m == BENCH:
                     continue
                 ok = np.isfinite(LL[m]) & np.isfinite(LL[BENCH])
                 s, p = tl.diebold_mariano(LL[m][ok], LL[BENCH][ok])   # stat < 0: model better than HS
                 out.loc[m, f"DM_{lname}"] = s; out.loc[m, f"DM_{lname}_p"] = p
-    # Model Confidence Set on the tick loss (days on which every model has a forecast)
+    # Model Confidence Set on the check (tick) loss (days on which every model has a forecast) [slides Slide_MCS p.6-10]
     M = pd.DataFrame(L_tick).dropna()
     p = tl.mcs(M.values, list(M.columns), MCS_ALPHA, MCS_B, MCS_BLOCK, SEED)
     out["MCS_p"] = pd.Series(p)
     out["in_MCS"] = out["MCS_p"] >= MCS_ALPHA                # model in the 90% MCS
-    out["no_rejection"] = (out[["UC_p", "CC_p", "BCP_p", "DQ_p"]] >= SIG).all(axis=1)   # passes every test at 5%
+    out["no_rejection"] = (out[["UC_p", "CC_p", "BERK_IND_p", "DQ_p"]].fillna(1) >= SIG).all(axis=1)   # passes UC, CC, Berkowitz independence and DQ at 5%
     return out
 
 
@@ -97,13 +111,14 @@ def summaries(series):
         rows.append(pd.DataFrame({
             "alpha": a, "n_series": g.size(), "avg_hit_rate": g.hit_rate.mean(),
             "reject_UC": g.UC_p.apply(lambda x: (x < SIG).sum()), "reject_IND": g.IND_p.apply(lambda x: (x < SIG).sum()),
-            "reject_CC": g.CC_p.apply(lambda x: (x < SIG).sum()), "reject_BCP": g.BCP_p.apply(lambda x: (x < SIG).sum()),
+            "reject_CC": g.CC_p.apply(lambda x: (x < SIG).sum()), "reject_BERK": g.BERK_IND_p.apply(lambda x: (x < SIG).sum()),
+            "reject_BERK_TAIL": g.BERK_TAIL_p.apply(lambda x: (x < SIG).sum()),
             "reject_DQ": g.DQ_p.apply(lambda x: (x < SIG).sum()), "no_rejection": g.no_rejection.sum(),
             "in_MCS": g.in_MCS.sum(), "avg_tick_loss": g.tick_loss.mean(),
-            "DM_tick_better_than_HS": g.apply(lambda x: ((x.DM_tick < 0) & (x.DM_tick_p < SIG)).sum()),
-            "DM_tick_worse_than_HS": g.apply(lambda x: ((x.DM_tick > 0) & (x.DM_tick_p < SIG)).sum()),
             "DM_lopez_better_than_HS": g.apply(lambda x: ((x.DM_lopez < 0) & (x.DM_lopez_p < SIG)).sum()),
-            "DM_lopez_worse_than_HS": g.apply(lambda x: ((x.DM_lopez > 0) & (x.DM_lopez_p < SIG)).sum())}))
+            "DM_lopez_worse_than_HS": g.apply(lambda x: ((x.DM_lopez > 0) & (x.DM_lopez_p < SIG)).sum()),
+            "DM_qa_better_than_HS": g.apply(lambda x: ((x.DM_qa < 0) & (x.DM_qa_p < SIG)).sum()),
+            "DM_qa_worse_than_HS": g.apply(lambda x: ((x.DM_qa > 0) & (x.DM_qa_p < SIG)).sum())}))
     pd.concat(rows).rename_axis("model").round(4).to_csv(os.path.join(TAB, "T2.3_assets_summary.csv"))
     # TABLE T2.4: ranking over all series (stocks, EWP, index): preferred = no rejection at 5% AND in the 90% MCS
     allf = pd.concat(F).reset_index(level=0, names="series")

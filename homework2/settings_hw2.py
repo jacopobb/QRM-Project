@@ -3,6 +3,7 @@ Agreed by the whole group (week 1); data part maintained by member A, the rest b
 
 This folder is independent of Homework 1: it only READS ../data/returns.csv (built by the HW1 pipeline) and
 writes everything in homework2/outputs/. No file of Homework 1 is modified.
+Course references: "[slides X p.N]" = page N of the PDF file X in the folder "Market Risk Management slides".
 """
 import os                                                    # path handling
 
@@ -13,8 +14,8 @@ SEED = 42                                                    # seed of every sim
 
 # ------------------------------------------------------------------ samples
 BT_START, BT_END = "2021-10-01", "2026-09-30"               # backtesting sample (5 years), as required by the assignment
-W_ROLL = 1260                                                # rolling estimation window: 5 years x 252 trading days
-ALPHAS = [0.05, 0.01]                                        # VaR coverage levels: 5% and 1%
+W_ROLL = 1260                                                # rolling estimation window: 5 years x 252 trading days; [slides Slide_MCS p.1]: window of 3-5 years (750-1250 obs), re-estimated with each new observation
+ALPHAS = [0.05, 0.01]                                        # VaR coverage levels: 5% and 1% [slides 9_qrm_06_09_14_MC_addon p.40-42]
 
 # ------------------------------------------------------------------ data
 RET_FILE = os.path.join(ROOT, "data", "returns.csv")        # HW1 daily log returns in %, one column per RIC (read-only)
@@ -33,10 +34,10 @@ EWP = "EWP"                                                  # name of the equal
 
 # ------------------------------------------------------------------ model choices
 REFIT = 1            # parametric models re-estimated every REFIT days (1 = every day; 5 = faster, for quick tests only)
-BLOCK = 21           # GEV block size: one month of trading days (assignment: "block size use one month")
-GPD_U_Q = 0.90       # GPD threshold = 90% quantile of the losses in the estimation sample (assignment: "a quantile")
-THETA_U_Q = 0.95     # threshold of the blocks estimator of the extremal index = 95% quantile of the losses
-EWMA_LAMBDA = 0.94   # RiskMetrics decay factor for daily data
+BLOCK = 21           # GEV block size: one month of trading days (assignment); [slides 6_qrm_05_EVT p.26, 52]: m = 21-22
+GPD_U_Q = 0.90       # GPD threshold = 90% quantile of the losses (assignment: "a quantile"); [slides 6_qrm_05_EVT p.52, 70]
+THETA_U_Q = 0.95     # threshold of the blocks estimator of the extremal index = 95% loss quantile [slides 6_qrm_05_EVT p.50-52]
+EWMA_LAMBDA = 0.94   # RiskMetrics decay factor for daily data [slides 8_qrm_09_14_MC p.55]
 N_JOBS = max(1, (os.cpu_count() or 2) - 1)   # parallel processes (one series per process), leaves one core free
 
 # ------------------------------------------------------------------ output folders

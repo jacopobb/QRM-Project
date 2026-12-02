@@ -11,6 +11,11 @@ Outputs:
         days ranked by number of stocks violating the VaR at the same time; GLOBAL if the index (or EWP) also
         violates or at least GLOBAL_MIN stocks do, LOCAL if only 1-2 stocks violate and the index does not
   tables/var_dynamics/V3_local_global_<alpha>.csv  for each stock and model: violations split in local/global
+Course references ("[slides X p.N]" = page N of the PDF X in "Market Risk Management slides"):
+  - VaR over time with exceptions for one asset [slides 9_qrm_06_09_14_MC_addon p.38-41], [slides 8_qrm_09_14_MC p.79]
+  - unconditional HS ignores volatility dynamics ("driving a car by only looking in the back mirror") [slides 8_qrm_09_14_MC p.13];
+    GARCH VaR follows volatility [p.59-60]; clusters of extremes and extremal index [slides 6_qrm_05_EVT p.17]
+  - an exceedance today should not raise the probability of one tomorrow (independence) [slides 8_qrm_09_14_MC p.82-83]
 """
 import os, warnings
 import numpy as np
@@ -62,7 +67,7 @@ def plot_series(name, d, a):
 
 def dynamics(name, d, r_full):
     """TABLE V1: spikes, staleness and reaction to volatility of each VaR series."""
-    vol = r_full[name].rolling(21).std()                        # realised volatility over the last month
+    vol = r_full[name].rolling(21).std()                        # realised volatility over the last month (volatility clustering [slides 3_qrm_03 p.3])
     rows = {}
     for c in [c for c in d.columns if c.startswith("M")]:
         v = d[c]

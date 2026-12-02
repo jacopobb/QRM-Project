@@ -10,15 +10,23 @@ With $n$ backtest days, $n_1$ hits and $\hat\pi = n_1/n$:
   \item \textbf{Independence and conditional coverage} \citep{christoffersen1998}: the hits follow a first-order Markov
         chain with transition probabilities $\pi_{01},\pi_{11}$; $LR_{IND}$ tests $\pi_{01}=\pi_{11}$ ($\chi^2_1$) and
         $LR_{CC} = LR_{UC} + LR_{IND} \sim \chi^2_2$.
-  \item \textbf{Berkowitz independence test} \citep{berkowitz2011}: Ljung--Box statistic with 5 lags on the
-        demeaned hit sequence $I_t - \alpha$, $\chi^2_5$ under independence.
+  \item \textbf{Berkowitz test} \citep{berkowitz2001}: the realised return is transformed with the predictive cdf of
+        the model, $u_t = \hat F_t(r_t)$, which is $U(0,1)$ under a correct model \citep{rosenblatt1952}, and then
+        $z_t = \Phi^{-1}(u_t) \sim$ i.i.d.\ $N(0,1)$. On $z_t - \mu = \phi(z_{t-1}-\mu) + \varepsilon_t$,
+        $\varepsilon_t\sim N(0,\sigma^2)$, the \emph{test of independence} is the LR test of $\phi = 0$ ($\chi^2_1$);
+        we also report the tail test, where $z_t$ is censored at $\Phi^{-1}(\alpha)$ and the LR test of
+        $(\mu,\sigma) = (0,1)$ uses the truncated-Normal likelihood ($\chi^2_2$).
   \item \textbf{Dynamic Quantile} \citep{engle2004}: regression of $Hit_t = I_t-\alpha$ on a constant, $Hit_{t-1},\dots,Hit_{t-4}$
         and $\VaR_t$; $DQ = \hat{\bm\beta}'\bm X'\bm X\hat{\bm\beta}/(\alpha(1-\alpha)) \sim \chi^2_6$.
-  \item \textbf{Diebold--Mariano} \citep{diebold1995}: each model against Historical Simulation, with the tick loss
-        $L_t = (\alpha - I_t)(r_t - \VaR_t)$ \citep{gonzalez2004}, strictly consistent for the quantile, and the Lopez
-        magnitude loss $L_t = I_t\,[1 + (r_t-\VaR_t)^2]$ \citep{lopez1999}; Newey--West variance.
-  \item \textbf{Model Confidence Set} \citep{hansen2011}: $T_{\max}$ statistic on the tick loss, 90\% confidence,
-        circular block bootstrap with $B = 1{,}000$ replications and blocks of 10 days.
+  \item \textbf{Diebold--Mariano} \citep{diebold1995}: each model against Historical Simulation, with two losses:
+        the Lopez magnitude loss $L_t = I_t\,[1 + (r_t-\VaR_t)^2]$ \citep{lopez1999}, which only scores the
+        exceedances, and the quadratic absolute loss $L_t = (|r_t| - |\VaR_t|)^2$ on every day \citep{caporin2008},
+        which also penalises a VaR that is too conservative (opportunity cost of the capital); Newey--West variance.
+  \item \textbf{Model Confidence Set} \citep{hansen2011}: range statistic
+        $t_R = \max_{i,m} |\bar L_i - \bar L_m| / \sqrt{\widehat{\mathrm{Var}}(\bar L_i - \bar L_m)}$, elimination of
+        $\arg\max_i LF_i/\sqrt{\widehat{\mathrm{Var}}(LF_i)}$ with $LF_i = \sum_m (\bar L_i - \bar L_m)$, on the check loss
+        $\rho_\alpha(r_t - \VaR_t) = (\alpha - I_t)(r_t - \VaR_t)$ \citep{koenker1978}, whose expectation is minimised by
+        the true quantile; 90\% confidence, circular block bootstrap with $B = 1{,}000$ replications and blocks of 10 days.
 \end{itemize}
 
 \subsection{EWP and SMI}

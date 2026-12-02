@@ -3,7 +3,11 @@
 Responsible: member A (reviewer: D).
 For every day t of the backtesting sample, the VaR uses only the W_ROLL returns before t (no look-ahead).
 VaR is reported as a return quantile (negative number, in %): a violation is ret_t < VaR_t.
-Output: outputs/var/iid/<series>.csv (VaR) and outputs/params/iid/<series>.csv (estimated parameters over time).
+Also writes the PIT u_t = F_t(r_t) of each model (columns PIT_<model>), needed by the Berkowitz test (Point 2).
+Output: outputs/var/iid/<series>.csv (VaR, PIT) and outputs/params/iid/<series>.csv (estimated parameters over time).
+Course references: "[slides X p.N]" = page N of the PDF file X in "Market Risk Management slides".
+Rolling window re-estimated with each new observation: [slides 8_qrm_09_14_MC p.78] (rolling window estimate) and
+[slides Slide_MCS p.1] (window of 3-5 years, 1-step-ahead VaR).
 
     python var_iid.py               # all series
     python var_iid.py EWP SMI       # only some series
@@ -14,7 +18,7 @@ import pandas as pd                                          # tables
 from numpy.lib.stride_tricks import sliding_window_view      # all rolling windows at once, without copying data
 from scipy import stats, optimize                            # distributions and optimiser
 from settings_hw2 import *                                   # W_ROLL, ALPHAS, REFIT, ...
-from common import load_returns, backtest_dates, save_var, ensure_dirs, run_parallel
+from common import load_returns, backtest_dates, save_var, ensure_dirs, run_parallel, sample_quantile, ecdf_pit, cornish_fisher_cdf
 
 warnings.filterwarnings("ignore", category=RuntimeWarning)   # silence overflow warnings of trial parameters in the MLE
 SCRIPT = "iid"                                               # output sub-folder name
@@ -22,13 +26,17 @@ SCRIPT = "iid"                                               # output sub-folder
 
 # ------------------------------------------------------------------ single models
 def cornish_fisher_z(a, S, K):
-    """Cornish-Fisher expansion of the standard normal quantile z_a with skewness S and EXCESS kurtosis K."""
-    z = stats.norm.ppf(a)                                    # Gaussian quantile
+    """Cornish-Fisher expansion of the standard normal quantile z_a with skewness S and EXCESS kurtosis K.
+    [slides 8_qrm_09_14_MC p.19-20]: q_X(alpha) = mu_X + sigma_X [q + (q^2-1)S/6 + q(q^2-3)K/24 - q(2q^2-5)S^2/36],
+    with sample mean, variance, skewness and excess kurtosis [p.20]; it loses precision when S and K are large [p.20-21].
+    [slides 9_qrm_06_09_14_MC_addon p.27, 30]."""
+    z = stats.norm.ppf(a)                                    # Gaussian quantile q_Z,alpha
     return z + (z**2 - 1) * S / 6 + (z**3 - 3 * z) * K / 24 - (2 * z**3 - 5 * z) * S**2 / 36   # skewness and kurtosis corrections
 
 
 def fit_t(x, start=None):
-    """Student-t MLE (df, loc, scale). Warm start from the previous day's estimate: same optimum, much faster."""
+    """Student-t MLE (df, loc, scale). Warm start from the previous day's estimate: same optimum, much faster.
+    [slides 2_qrm_02 p.31]: VaR of t_nu(mu, sigma^2) = mu + sigma t_nu^-1(alpha)."""
     if start is None:
         return stats.t.fit(x)                                # first day: default starting values
     return stats.t.fit(x, start[0], loc=start[1], scale=start[2])   # next days: start from yesterday's estimate
@@ -44,7 +52,9 @@ def _gh_nll(th, x):
 
 
 def fit_gh(x, start=None):
-    """Generalized Hyperbolic MLE. First day: scipy's fit. Next days: Nelder-Mead started from the previous estimate
+    """Generalized Hyperbolic MLE. [slides 7_qrm_06_MC p.38-39]: normal mean-variance mixture X = mu + W gamma + sqrt(W) A Z
+    with W ~ generalised inverse Gaussian (GIG) gives the generalised hyperbolic distribution (scipy.stats.genhyperbolic,
+    Barndorff-Nielsen parametrisation). First day: scipy's fit. Next days: Nelder-Mead started from the previous estimate
     (checked on our data: same log-likelihood as scipy's fit, about 3x faster). Falls back to scipy if it fails."""
     if start is not None:
         p, a, b, loc, s = start
@@ -70,15 +80,22 @@ def run_series(name):
     win = sliding_window_view(x, W_ROLL)[pos - W_ROLL]       # row k = the W_ROLL returns before backtest day k
 
     out = pd.DataFrame(index=dates)                          # VaR forecasts, one column per model and alpha
+    rt = x[pos]                                              # realised return of each backtest day (used only for the PIT)
     # M01 Historical Simulation: empirical alpha-quantile of the window
+    # [slides 8_qrm_09_14_MC p.14-17]: VaR(t+1, alpha) = q(alpha) from the order statistics of the window
+    # [slides 2_qrm_02 p.20]: empirical distribution function of the historical losses
     for a in ALPHAS:
-        out[f"M01_HS_{a}"] = np.quantile(win, a, axis=1)
+        out[f"M01_HS_{a}"] = sample_quantile(win, a, axis=1)
+    out["PIT_M01_HS"] = ecdf_pit(win, rt)                    # empirical cdf of the window at r_t
     # M02 Normal and M05 Cornish-Fisher: sample moments of the window
+    # [slides 2_qrm_02 p.31]: VaR of N(mu, sigma^2) = mu + sigma Phi^-1(alpha); [slides 8_qrm_09_14_MC p.20]: sample moments
     mu, sd = win.mean(axis=1), win.std(axis=1, ddof=1)                                      # mean and st. dev.
     S, K = stats.skew(win, axis=1, bias=False), stats.kurtosis(win, axis=1, bias=False)     # skewness, excess kurtosis
     for a in ALPHAS:
         out[f"M02_N_{a}"] = mu + sd * stats.norm.ppf(a)                  # Gaussian VaR
-        out[f"M05_CF_{a}"] = mu + sd * cornish_fisher_z(a, S, K)         # Cornish-Fisher VaR
+        out[f"M05_CF_{a}"] = mu + sd * cornish_fisher_z(a, S, K)         # Cornish-Fisher VaR [slides 8_qrm_09_14_MC p.19]
+    out["PIT_M02_N"] = stats.norm.cdf((rt - mu) / sd)                     # Gaussian cdf at r_t
+    out["PIT_M05_CF"] = [cornish_fisher_cdf(xs, s_, k_) for xs, s_, k_ in zip((rt - mu) / sd, S, K)]   # inverse CF expansion
 
     # M03 Student-t and M04 GH: MLE every REFIT days, parameters kept in between
     par_t, par_gh, q_gh = [], [], []
@@ -93,6 +110,8 @@ def run_series(name):
     for j, a in enumerate(ALPHAS):
         out[f"M03_T_{a}"] = stats.t.ppf(a, par_t[:, 0], loc=par_t[:, 1], scale=par_t[:, 2])   # t quantile
         out[f"M04_GH_{a}"] = q_gh[:, j]                                                        # GH quantile
+    out["PIT_M03_T"] = stats.t.cdf(rt, par_t[:, 0], loc=par_t[:, 1], scale=par_t[:, 2])         # Student-t cdf at r_t
+    out["PIT_M04_GH"] = [stats.genhyperbolic.cdf(v, *p[:3], loc=p[3], scale=p[4]) for v, p in zip(rt, par_gh)]   # GH cdf at r_t
 
     save_var(SCRIPT, name, out)                              # -> outputs/var/iid/<series>.csv
     params = pd.DataFrame(np.c_[mu, sd, S, K, par_t, par_gh], index=dates,

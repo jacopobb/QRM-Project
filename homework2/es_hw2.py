@@ -1,4 +1,4 @@
-"""Homework 2, Point 4 - Expected Shortfall for the EWP and the market index: five approaches, three backtests,
+"""Homework 2, Point 4 - Expected Shortfall for the EWP and the market index: five approaches, four backtests,
 Responsible: member A (reviewer: D).
 a loss function for (VaR, ES) and the Model Confidence Set; full sample and each calendar year.
 Approaches (ES and the VaR it is paired with):
@@ -12,9 +12,15 @@ Tests (all based on the violation days or on the PIT u_t = F_t(r_t) of the model
      One-sided (H1: mean < 0, i.e. losses beyond VaR larger than predicted), bootstrap p-value (B = 10000).
   2. Du and Escanciano (2017) unconditional test U_ES: cumulative violations H_t = (a - u_t)/a * 1{u_t <= a} have mean a/2.
   3. Du and Escanciano (2017) conditional test C_ES(5): Box-Pierce on H_t (no autocorrelation of the cumulative violations).
+  4. Acerbi and Szekely (2014) Z1 and Z2 statistics with the traffic-light cut-offs of the course (Z2: -0.70 and -1.8).
 Loss: FZ0 of Patton, Ziegel and Chen (2019), member of the Fissler-Ziegel (2016) class of losses jointly
 strictly consistent for (VaR, ES): see fz0_loss below. Diebold-Mariano of each model vs HS and MCS (90%) on FZ0.
 Outputs: tables/es/T4.1_es_tests.csv, T4.2_es_mcs.csv, figures/F4.1_es_<series>_<alpha>.png
+Course references ("[slides X p.N]" = page N of the PDF X in "Market Risk Management slides"):
+  - ES definition and estimators: [slides 2_qrm_02 p.36-40], [slides VaR_ES_extra_slides p.4-5], [slides 8_qrm_09_14_MC p.49-50],
+    [slides 6_qrm_05_EVT p.69], [slides 9_qrm_06_09_14_MC_addon p.27, 29]
+  - ES backtesting: notation and H0 [slides ES_backtesting_slides p.2-3], Acerbi-Szekely [p.4, 13], McNeil-Frey [p.6],
+    Du-Escanciano [p.9], Fissler-Ziegel loss + Diebold-Mariano [p.11], traffic lights [p.12-13], comparison [p.14]
 """
 import os, sys, warnings
 import numpy as np
@@ -25,7 +31,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from settings_hw2 import *
-from common import load_returns, backtest_dates, load_var, ensure_dirs
+from common import load_returns, backtest_dates, load_var, ensure_dirs, sample_quantile, ecdf_pit
 import tests_lib as tl
 
 warnings.filterwarnings("ignore")
@@ -37,7 +43,10 @@ B_MF = 10000                                                 # bootstrap replica
 def fz0_loss(r, var, es, a):
     """FZ0 loss of Patton, Ziegel and Chen (2019, J. of Econometrics 211), from the Fissler-Ziegel (2016) class:
     L = -1/(a ES) 1{r <= VaR}(VaR - r) + VaR/ES + log(-ES) - 1, with VaR, ES < 0.
-    Jointly strictly consistent for (VaR, ES): the only kind of loss that can rank ES forecasts."""
+    Jointly strictly consistent for (VaR, ES): the only kind of loss that can rank ES forecasts.
+    [slides ES_backtesting_slides p.11]: S_t = 1{L_t >= VaR_t}(L_t - VaR_t)/(alpha ES_t) + VaR_t/ES_t + ln ES_t - 1 with
+    losses L = -X and positive VaR, ES; written here in return units (VaR, ES < 0) it is the same function.
+    ES alone is not elicitable, the pair (VaR, ES) is [slides ES_backtesting_slides p.2], [slides 2_qrm_02 p.37]."""
     return -1 / (a * es) * (r <= var) * (var - r) + var / es + np.log(-es) - 1
 
 
@@ -51,12 +60,12 @@ def es_inputs(name, r):
     g = pd.read_csv(os.path.join(OUT_DIR, "es_inputs", "garch", f"{name}.csv"), index_col=0, parse_dates=True)   # ES/PIT of GARCH models
     out = pd.DataFrame({"ret": x.loc[dates].values}, index=dates)
     rt = out.ret.values
-    out["PIT_HS"] = (win <= rt[:, None]).mean(axis=1)        # HS PIT: empirical cdf of the window at r_t
+    out["PIT_HS"] = ecdf_pit(win, rt)                        # HS PIT U_t = P_t(X_t): empirical cdf of the window at r_t [slides ES_backtesting_slides p.9]
     out["SIG_HS"] = win.std(axis=1, ddof=1)                  # HS scale (McNeil-Frey)
     for a in ALPHAS:
-        q = np.quantile(win, a, axis=1)                      # HS VaR
+        q = sample_quantile(win, a, axis=1)                  # HS VaR: empirical quantile [slides 8_qrm_09_14_MC p.16-17]
         out[f"VaR_HS_{a}"] = v[f"M01_HS_{a}"].values
-        out[f"ES_HS_{a}"] = np.nanmean(np.where(win <= q[:, None], win, np.nan), axis=1)   # HS ES: mean of the tail of the window
+        out[f"ES_HS_{a}"] = np.nanmean(np.where(win <= q[:, None], win, np.nan), axis=1)   # HS ES: average of the returns below the VaR [slides VaR_ES_extra_slides p.4], [slides 8_qrm_09_14_MC p.49]
         for m in ("AG_N", "AG_T", "AG_HS", "AG_GPD"):
             out[f"VaR_{m}_{a}"] = v[f"{ES_MODELS[m]}_{a}"].values
             out[f"ES_{m}_{a}"] = g[f"ES_{m}_{a}"].values
@@ -66,7 +75,9 @@ def es_inputs(name, r):
 
 
 def mcneil_frey(r, var, es, sig, rng):
-    """McNeil-Frey exceedance-residual test: H0 mean(e) = 0 vs H1 mean(e) < 0, bootstrap of the centred residuals."""
+    """McNeil-Frey exceedance-residual test: H0 mean(e) = 0 vs H1 mean(e) < 0, bootstrap of the centred residuals.
+    [slides ES_backtesting_slides p.6]: r_t = (L_t - ES_t)/sigma_t on exceedance days, H1 E[r_t] > 0 (ES underestimated),
+    one-sided t-test, with few exceedances a bootstrap of the centred residuals; in return units the sign is reversed."""
     hit = r < var
     e = ((r - es) / sig)[hit]                                # standardised exceedance residuals
     if len(e) < 3:                                           # too few violations
@@ -79,8 +90,10 @@ def mcneil_frey(r, var, es, sig, rng):
 
 
 def du_escanciano(u, a, m=5):
-    """Du-Escanciano (2017) unconditional (U_ES) and conditional (C_ES) backtests on the cumulative violations."""
-    H = (a - u) / a * (u <= a)                               # cumulative violation process
+    """Du-Escanciano (2017) unconditional (U_ES) and conditional (C_ES) backtests on the cumulative violations.
+    [slides ES_backtesting_slides p.9]: H_t(alpha) = (alpha - U_t)^+ / alpha, E[H_t] = alpha/2, Var(H_t) = alpha(1/3 - alpha/4);
+    UC_ES = sqrt(T)(H_bar - alpha/2)/sqrt(alpha(1/3 - alpha/4)) -> N(0,1); C_ES(m) = T sum_j rho_j^2 -> chi2(m)."""
+    H = (a - u) / a * (u <= a)                               # cumulative violation process H_t [p.9]
     n = len(H)
     U = np.sqrt(n) * (H.mean() - a / 2) / np.sqrt(a * (1 / 3 - a / 4))   # ~ N(0,1) under H0
     Hc = H - a / 2
@@ -88,6 +101,20 @@ def du_escanciano(u, a, m=5):
     rho = np.array([(Hc[j:] @ Hc[:-j]) / (n - j) / g0 for j in range(1, m + 1)])   # autocorrelations lags 1..m
     C = n * np.sum(rho**2)                                   # Box-Pierce ~ chi2(m) under H0
     return U, 2 * stats.norm.sf(abs(U)), C, stats.chi2.sf(C, m)
+
+
+def acerbi_szekely(r, var, es, a):
+    """Acerbi and Szekely (2014) statistics [slides ES_backtesting_slides p.4]:
+    Z1 = sum_t X_t I_t / (N_T ES_t) - 1 (size of the losses on exceedance days, ES only),
+    Z2 = sum_t X_t I_t / (T alpha ES_t) - 1 (joint test of VaR and ES), with ES > 0 and X the P&L;
+    in return units (ES < 0) they become Z = 1 - sum(...). H1 (ES underestimated): Z < 0.
+    Traffic light for Z2 [p.13]: green if Z2 > -0.70, yellow if -1.8 < Z2 <= -0.70, red if Z2 <= -1.8."""
+    I = r < var                                              # violation indicator I_t [p.3]
+    N = I.sum()
+    Z1 = 1 - np.sum(r[I] / es[I]) / N if N > 0 else np.nan
+    Z2 = 1 - np.sum(r[I] / es[I]) / (len(r) * a)
+    zone = "green" if Z2 > -0.70 else ("yellow" if Z2 > -1.8 else "red")   # cut-offs of [p.13]
+    return Z1, Z2, zone
 
 
 def evaluate(name, D, rng):
@@ -101,18 +128,19 @@ def evaluate(name, D, rng):
                 var, es, u, sig = (g[f"VaR_{m}_{a}"].values, g[f"ES_{m}_{a}"].values, g[f"PIT_{m}"].values, g[f"SIG_{m}"].values)
                 n_h, e_mean, t_mf, p_mf = mcneil_frey(r, var, es, sig, rng)   # test 1
                 U, pU, C, pC = du_escanciano(u, a)                           # tests 2 and 3
+                Z1, Z2, zone = acerbi_szekely(r, var, es, a)                  # test 4
                 FZ[m] = fz0_loss(r, var, es, a)                           # loss
                 hit = r < var
                 rows.append({"series": name, "period": period, "alpha": a, "model": m, "n": len(r), "hits": int(hit.sum()),
                              "avg_ES": es.mean(), "avg_loss_beyond_VaR": r[hit].mean() if hit.any() else np.nan,
                              "avg_ES_on_hit_days": es[hit].mean() if hit.any() else np.nan,
                              "MF_mean_resid": e_mean, "MF_t": t_mf, "MF_p": p_mf, "UES": U, "UES_p": pU,
-                             "CES5": C, "CES5_p": pC, "FZ0": FZ[m].mean()})
-            for m in ES_MODELS:                              # Diebold-Mariano on FZ0 against HS
+                             "CES5": C, "CES5_p": pC, "AS_Z1": Z1, "AS_Z2": Z2, "AS_Z2_zone": zone, "FZ0": FZ[m].mean()})
+            for m in ES_MODELS:                              # Diebold-Mariano on FZ0 against HS [slides ES_backtesting_slides p.11]
                 if m != "HS":
                     s, p = tl.diebold_mariano(FZ[m], FZ["HS"])
                     rows[-len(ES_MODELS) + list(ES_MODELS).index(m)].update({"DM_FZ0_vs_HS": s, "DM_FZ0_p": p})
-            p = tl.mcs(np.column_stack([FZ[m] for m in ES_MODELS]), list(ES_MODELS), 0.10, 1000, 10, SEED)   # 90% MCS on FZ0
+            p = tl.mcs(np.column_stack([FZ[m] for m in ES_MODELS]), list(ES_MODELS), 0.10, 1000, 10, SEED)   # 90% MCS on FZ0 [slides Slide_MCS p.6-10]
             for m in ES_MODELS:
                 mcs_rows.append({"series": name, "period": period, "alpha": a, "model": m, "FZ0": FZ[m].mean(),
                                  "MCS_p": p[m], "in_MCS_90": p[m] >= 0.10})

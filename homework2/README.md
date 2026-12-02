@@ -36,38 +36,54 @@ day (`REFIT = 1`); seed 42 for every simulation/bootstrap. Do not change them be
 | `var_plots.py` | 1 (comment) | VaR dynamics for SMI, EWP, UBS; spikes, staleness, lag w.r.t. volatility; local vs global violations | F1.1, V1–V3 | B |
 | `var_10d.py` | 3 | 10-day VaR: FHS vs √10 rule, violations, DM with HAC (≥10 lags) and on non-overlapping periods | T3.1, F3.1 | B |
 | `var_factors.py` | 1 | M16/M17 CCC/DCC Gaussian, M18/M19 CCC/DCC FHS, M21 X = b'f with skewed-t (stocks + EWP only); bonus 22+ | `outputs/var/factors*/` | C |
-| `tests_lib.py` | 2 | VaR tests (UC, IND, CC, Berkowitz, DQ), tick and Lopez losses, Diebold-Mariano, MCS | – | D |
+| `tests_lib.py` | 2 | VaR tests (UC, IND, CC, Berkowitz on the PIT, DQ), Lopez, quadratic absolute and check losses, Diebold-Mariano, MCS | – | D |
 | `backtest_var.py` | 2 | all tests on all models and series, full sample and by year; summaries | T2.1–T2.6 | D |
-| `es_hw2.py` | 4 | ES with HS, GARCH-N, GARCH-t, FHS, GARCH-GPD; McNeil-Frey, Du-Escanciano U_ES and C_ES; FZ0 loss, DM, MCS; by year | T4.1, T4.2, F4.1 | A |
+| `es_hw2.py` | 4 | ES with HS, GARCH-N, GARCH-t, FHS, GARCH-GPD; McNeil-Frey, Du-Escanciano U_ES and C_ES, Acerbi-Székely Z1/Z2; FZ0 loss, DM, MCS; by year | T4.1, T4.2, F4.1 | A |
 | `main_hw2.py`, `report/make_tables.py` | – | runs everything; LaTeX tables and figures | `report/tables`, `report/figures` | D |
 
 **Shared output format (week-1 agreement, already implemented):** every VaR script writes
 `outputs/var/<script>/<series>.csv` with dates as rows and one column per model and level, named `<code>_<alpha>`
-(e.g. `M04_GH_0.01`). VaR is always a **return quantile** (negative, %): violation on day *t* ⇔ `ret_t < VaR_t`.
+(e.g. `M04_GH_0.01`), plus one column `PIT_<code>` per model with the PIT u_t = F_t(r_t) used by the Berkowitz test. VaR is always a **return quantile** (negative, %): violation on day *t* ⇔ `ret_t < VaR_t`.
 `common.load_var(series)` merges all the VaR forecasts of a series with the realised return: the backtesting code
 only needs this function, so D can test it with any subset of models (e.g. HS only) before the others are ready.
 
 ## 4. Choices to justify in the report (the professor may ask)
-- **ARMA-GARCH = AR(1)-GJR-GARCH(1,1)** for every series: one specification for all, so differences between M09–M15
-  come only from the innovation quantile. GJR because the asymmetry (gamma) was significant for most series in HW1.
-  Gaussian QML parameters for M09, M11–M15; Student-t MLE for M10.
-- **Daily re-estimation** with warm start (previous day's estimate as starting value): same optimum, much faster.
-- **EVT on GARCH residuals (M13–M15)** uses the W-1 residuals of the window: only ~59 monthly maxima for the GEV.
-  The extremal index on residuals is ≈ 1 (GARCH removes the clustering) → M13 ≈ M14: a result to comment.
-- **Factors**: Europe 5 factors are in **USD**, our returns in **CHF**. We regress CHF log returns on the USD factors
-  (the exchange-rate effect stays in the betas/residuals). Alternative: convert returns to USD. **Ask the professor.**
-  RF is not used (stock returns are not in excess of RF, the intercept absorbs it).
-- **Mapping VaR includes the idiosyncratic variance** (b'Σb + s²_e); without it single-stock VaR would be far too small.
-  M21 (VaR of X = b'f only) deliberately ignores it → many violations on single stocks: comment on it.
-- **FHS on factors**: devolatilised and decorrelated factor innovations (Cholesky of R_t) are bootstrapped *together
-  with the mapping residuals of the same day*, so the dependence between factors and residuals is kept.
-- **Berkowitz test of independence**: implemented as in Berkowitz, Christoffersen and Pelletier (2011), Ljung-Box(5)
-  on the demeaned hit sequence. If the course slides define it differently, change `tests_lib.berkowitz_ind`.
-- **MCS**: Hansen-Lunde-Nason T_max, 90% confidence, circular block bootstrap (B = 1000, block 10).
-- **10-day VaR**: overlapping 10-day returns → DM uses Newey-West with ≥ 10 lags; coverage tests on non-overlapping periods.
-- **ES loss**: FZ0 of Patton, Ziegel and Chen (2019), *Journal of Econometrics* 211(2), from the Fissler and Ziegel
-  (2016, *Annals of Statistics*) class of losses jointly consistent for (VaR, ES). It is not a loss we designed:
-  cite it as taken from the literature.
+The code follows the course slides. Every line that implements something seen in class has a comment
+`[slides <file> p.<N>]`: `<file>` is the PDF in the course folder *Market Risk Management slides* (or
+*Systemic Risk (and Quantile Regression)* for `QR 2026.pdf`) and `<N>` is the **page of the PDF file**
+(not the slide number printed in the footer). Example: `[slides 8_qrm_09_14_MC p.90]` = Kupiec LR test.
+
+- **ARMA-GARCH = AR(1)-GJR-GARCH(1,1)** for every series (ARMA-GARCH [slides 4_qrm_04 p.31-32], GJR
+  [slides 5_qrm_03_04_addon p.40]): one specification for all, so differences between M09–M15 come only from the
+  innovation quantile. GJR because the asymmetry was significant for most series in HW1.
+  Gaussian QML for M09, M11–M15; Student-t MLE for M10.
+- **Daily re-estimation** on a 5-year rolling window ([slides Slide_MCS p.1]), with warm start: same optimum, faster.
+- **Historical Simulation quantile**: order statistics with interpolation at k = Tα ([slides 8_qrm_09_14_MC p.16-17]),
+  used for HS, FHS and all the simulated VaR.
+- **EVT** exactly as in [slides 6_qrm_05_EVT]: monthly block maxima (p.19), blocks estimator of the extremal index
+  (p.50-51), GEV VaR at the (1−α)^{mθ} quantile (p.51), GPD VaR and ES (p.68-69), GARCH + EVT on residuals (p.71).
+  On GARCH residuals θ ≈ 1 (GARCH removes the clustering) → M13 ≈ M14: a result to comment.
+- **Factors** ([slides 9_qrm_06_09_14_MC_addon p.32-33], [slides fama_french_slides p.4, 8]): time-series regression of
+  the **excess** returns r − rf on the five factors; AR(1)-GARCH(1,1) on each factor (diagonal VAR(1)-CCC/DCC-GARCH);
+  residuals η **independent Gaussian** in the Gaussian models (16–17); DCC recursion on the correlation matrix
+  P_{t-1} as in [slides 8_qrm_09_14_MC p.39-41]. Factors are in **USD**, our returns in **CHF**: **ask the professor**.
+- **Mapping VaR includes the idiosyncratic variance** (b'Σb + s²_η); M21 (VaR of X = b'f only) corresponds to η = 0
+  ([addon p.33]) → many violations on single stocks: comment on it.
+- **FHS on factors**: devolatilised factors (decorrelated with the Cholesky of P_s for the DCC,
+  [slides 8_qrm_09_14_MC p.25-26, 67]) bootstrapped *together with the mapping residuals of the same day*.
+- **Berkowitz test of independence** = Berkowitz (2001) as in [slides 8_qrm_09_14_MC p.94-97]: PIT u_t = F_t(r_t),
+  z_t = Φ⁻¹(u_t), AR(1) on z_t, LR test of φ = 0 (χ²₁). The joint test (χ²₃) and the tail test on z censored at
+  Φ⁻¹(α) (χ²₂) are also reported. Every VaR script therefore also writes the PIT of its models (`PIT_<model>`).
+  Tail models (GEV/GPD) use the empirical distribution in the body and the EVT tail beyond the GPD threshold.
+- **Diebold-Mariano** against HS with the **Lopez** and the **quadratic absolute** loss, the two losses of the course
+  example ([slides 9_qrm_06_09_14_MC_addon p.43-47], [slides 8_qrm_09_14_MC p.103, 106-107]).
+- **MCS**: range statistic t_R and elimination rule LF_i ([slides Slide_MCS p.7-9]), on the check loss
+  ([slides QR 2026 p.3-5, 61]); 90% confidence, circular block bootstrap (B = 1000, block 10).
+- **10-day VaR**: FHS paths ([slides VaR_ES_extra_slides p.1]) vs square-root rule 10μ + √10 σ q_Z (p.2); overlapping
+  10-day returns → DM with Newey-West ≥ 10 lags; coverage tests on non-overlapping periods.
+- **ES**: McNeil-Frey, Du-Escanciano UC and C, Acerbi-Székely Z1/Z2 with traffic light
+  ([slides ES_backtesting_slides p.4, 6, 9, 13]); loss FZ0 of Patton, Ziegel and Chen (2019), the Fissler-Ziegel loss of
+  [slides ES_backtesting_slides p.11]. It is not a loss we designed: cite it as taken from the literature.
 - The EWMA (M20) is also computed for the index (the assignment requires 15 models for the index, we report 16).
 
 ## 5. Division of work (replace A, B, C, D with the names, also in `report/sections/00_roles.tex`)

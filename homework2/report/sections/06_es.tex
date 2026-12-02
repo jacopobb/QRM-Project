@@ -24,6 +24,9 @@ Each ES is paired with the VaR of the same model (models 1, 9, 10, 11 and 15).
         $H_t = \frac{\alpha-u_t}{\alpha}\1\{u_t\le\alpha\}$ have mean $\alpha/2$;
         $U_{ES} = \sqrt n\,(\bar H - \alpha/2)/\sqrt{\alpha(1/3-\alpha/4)} \sim N(0,1)$.
   \item \textbf{Du--Escanciano conditional} \citep{du2017}: Box--Pierce statistic with 5 lags on $H_t-\alpha/2$, $\chi^2_5$.
+  \item \textbf{Acerbi--Sz\'ekely} \citep{acerbi2014}: $Z_2 = 1 - \sum_t r_t I_t/(T\alpha\,\ES_t)$ (in return units),
+        which has mean zero under H$_0$ and is negative when the ES is underestimated; traffic light with the cut-offs
+        reported by the authors: green if $Z_2 > -0.70$, yellow if $-1.8 < Z_2 \le -0.70$, red if $Z_2 \le -1.8$.
 \end{itemize}
 
 \subsection{Loss function}

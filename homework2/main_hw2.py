@@ -11,7 +11,7 @@ STEP       POINT  SCRIPT          WHAT IT DOES
   evt      1      var_evt.py      M06-M08 (GEV, GEV with extremal index, GPD; expanding)           [A]
   garch    1      var_garch.py    M09-M15 (AR(1)-GJR-GARCH + 7 innovation quantiles), M20 EWMA     [B]
   factors  1      var_factors.py  M16-M19 (factors + CCC/DCC, Gaussian/FHS), M21 (X skew-t)       [C]
-  backtest 2      backtest_var.py UC/IND/CC, BCP, DQ, Diebold-Mariano vs HS, MCS, by year          [D]
+  backtest 2      backtest_var.py UC/IND/CC, Berkowitz, DQ, Diebold-Mariano vs HS, MCS, by year    [D]
   plots    1      var_plots.py    VaR dynamics of index/EWP/UBS, local vs global violations        [B]
   var10    3      var_10d.py      10-day VaR: FHS vs square-root rule, Diebold-Mariano             [B]
   es       4      es_hw2.py       ES with 5 approaches, McNeil-Frey, Du-Escanciano, FZ0 + MCS      [A]

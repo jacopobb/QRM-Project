@@ -1,15 +1,18 @@
 % !TEX root = ../main.tex
 % Responsible: C -- Reviewer: B   (see homework2/README.md, Division of work)
 \subsection{Factor models (16--19, 21)}
-Each stock is mapped on the five factors by OLS on the window, $r_{i,t} = a_i + \bm b_i'\bm f_t + e_{i,t}$; the EWP
-has $\bm b_{EWP} = \frac1{16}\sum_i \bm b_i$. Each factor follows the AR(1)-GJR-GARCH of~\eqref{eq:garch} and the
-correlation of the standardised factor residuals is either constant, CCC \citep{bollerslev1990}, or DCC(1,1)
-\citep{engle2002}. With $\bm\Sigma_{f,t}$ the predicted factor covariance:
+Each stock is mapped on the five factors by a time-series OLS regression of its excess return on the window,
+$r_{i,t} - r_{f,t} = a_i + \bm b_i'\bm f_t + \eta_{i,t}$ \citep{fama2015}; the EWP has $\bm b_{EWP} = \frac1{16}\sum_i \bm b_i$.
+Each factor follows an AR(1)-GARCH(1,1) (a diagonal VAR(1)-GARCH), and the correlation of the devolatilised factors
+$\bm Y_t = \bm\Delta_t^{-1}(\bm f_t - \bm\mu_t)$ is either constant, CCC \citep{bollerslev1990}, or follows the DCC(1,1)
+recursion $\bm P_t = \wp\big((1-a-b)\bm P_c + a\,\bm Y_{t-1}\bm Y_{t-1}' + b\,\bm P_{t-1}\big)$, where $\wp(\cdot)$
+extracts the correlation matrix \citep{engle2002,mcneil2015}. With $\bm\Sigma_{f,t} = \bm\Delta_t\bm P_t\bm\Delta_t$ the
+predicted factor covariance and $\hat r_{f}$ the last known risk-free rate:
 \begin{itemize}
-  \item \textbf{Gaussian (16--17)}: $\VaR_{i,t}^\alpha = a_i + \bm b_i'\bm\mu_{f,t} + z_\alpha\sqrt{\bm b_i'\bm\Sigma_{f,t}\bm b_i + s^2_{e,i}}$,
-        including the idiosyncratic variance $s^2_{e,i}$ (for the EWP, $\bm w'\widehat{\mathrm{Cov}}(\bm e)\bm w$).
-  \item \textbf{FHS (18--19)}: the factor innovations are devolatilised and decorrelated with the Cholesky factor of
-        $\bm R_s$, resampled together with the mapping residuals of the same day, and recombined with the
+  \item \textbf{Gaussian (16--17)}: $\VaR_{i,t}^\alpha = \hat r_f + a_i + \bm b_i'\bm\mu_{f,t} + z_\alpha\sqrt{\bm b_i'\bm\Sigma_{f,t}\bm b_i + s^2_{\eta,i}}$,
+        with independent Gaussian residuals $\eta_{i,t}$ (for the EWP the residual variance is $\sum_i w_i^2 s^2_{\eta,i}$).
+  \item \textbf{FHS (18--19)}: the devolatilised factors (for the DCC also decorrelated with the Cholesky factor of
+        $\bm P_s$) are resampled together with the mapping residuals of the same day, and recombined with the
         volatilities and correlation predicted for day $t$; the VaR is the empirical quantile of 10{,}000 simulated returns.
   \item \textbf{Model 21}: $X_{i,t} = \bm b_i'\bm f_t$ is modelled with an AR(1)-GJR-GARCH(1,1) with skewed-$t$
         innovations \citep{hansen1994}, and the VaR of $X_{i,t}$ is used as VaR of the stock. Since $X$ contains no

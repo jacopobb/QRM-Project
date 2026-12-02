@@ -25,7 +25,7 @@ LAB = {"M01_HS": "(1) HS", "M02_N": "(2) Normal", "M03_T": "(3) Student-$t$", "M
        "M16_CCC_N": "(16) CCC-Normal", "M17_DCC_N": "(17) DCC-Normal", "M18_CCC_FHS": "(18) CCC-FHS",
        "M19_DCC_FHS": "(19) DCC-FHS", "M20_EWMA": "(20) EWMA", "M21_X_SKT": "(21) X skew-$t$",
        "HS": "HS", "AG_N": "AG-Normal", "AG_T": "AG-$t$", "AG_HS": "AG-FHS", "AG_GPD": "AG-GPD",
-       "FHS10": "FHS 10-day", "SRR10": r"$\sqrt{10}\times$ FHS 1-day"}
+       "FHS10": "FHS 10-day", "SRR10": r"$10\hat\mu + \sqrt{10}\hat\sigma \hat q_Z$"}
 
 
 # ------------------------------------------------------------------ formatting helpers
@@ -92,17 +92,18 @@ def tab_bt_full(series):
     t = pd.read_csv(f, index_col=0)
     for a in ALPHAS:
         s = t[t.alpha == a]
-        rows = [[LAB[m], f"{int(r.hits)}", fn(100 * r.hit_rate), fp(r.UC_p), fp(r.IND_p), fp(r.CC_p), fp(r.BCP_p),
-                 fp(r.DQ_p), fdm(r.get("DM_tick"), r.get("DM_tick_p")), fdm(r.get("DM_lopez"), r.get("DM_lopez_p")),
+        rows = [[LAB[m], f"{int(r.hits)}", fn(100 * r.hit_rate), fp(r.UC_p), fp(r.IND_p), fp(r.CC_p), fp(r.BERK_IND_p),
+                 fp(r.BERK_TAIL_p), fp(r.DQ_p), fdm(r.get("DM_lopez"), r.get("DM_lopez_p")), fdm(r.get("DM_qa"), r.get("DM_qa_p")),
                  fmcs(r.MCS_p, r.in_MCS)] for m, r in s.iterrows()]
-        write(f"tab_bt_{series}_{a}", "lrrrrrrrrrr",
-              r"Model & Hits & Rate \% & UC & IND & CC & BCP & DQ & DM tick & DM Lopez & MCS", rows,
+        write(f"tab_bt_{series}_{a}", "lrrrrrrrrrrr",
+              r"Model & Hits & Rate \% & UC & IND & CC & Berk. & Berk. tail & DQ & DM Lopez & DM QA & MCS", rows,
               f"Backtesting of the {pct(a)} VaR, {series}, 1/10/2021--30/09/2026 ({int(s.n.iloc[0])} days).",
               f"tab:bt_{series}_{a}",
-              note=r"UC, IND, CC: Kupiec and Christoffersen; BCP: Ljung-Box(5) on the hits (Berkowitz, Christoffersen "
-                   r"and Pelletier, 2011); DQ: Engle-Manganelli. p-values in bold: rejection at 5\%. DM: Diebold-Mariano "
-                   r"statistic against HS (negative = lower loss than HS, $^{*}$ significant at 5\%). MCS: p-value of the "
-                   r"Model Confidence Set on the tick loss, $^\dagger$ = in the 90\% MCS.")
+              note=r"UC, IND, CC: Kupiec and Christoffersen; Berk.: Berkowitz (2001) test of independence (AR(1) on "
+                   r"$z_t=\Phi^{-1}(u_t)$); Berk. tail: Berkowitz tail test; DQ: Engle-Manganelli. p-values in bold: rejection "
+                   r"at 5\%. DM: Diebold-Mariano statistic against HS with the Lopez and the quadratic absolute (QA) loss "
+                   r"(negative = lower loss than HS, $^{*}$ significant at 5\%). MCS: p-value of the Model Confidence Set "
+                   r"($t_R$ statistic) on the check loss, $^\dagger$ = in the 90\% MCS.")
 
 
 def tab_assets():
@@ -113,15 +114,17 @@ def tab_assets():
     for a in ALPHAS:
         s = t[t.alpha == a]
         rows = [[LAB[m], fn(100 * r.avg_hit_rate), *[f"{int(r[c])}" for c in ("reject_UC", "reject_IND", "reject_CC",
-                 "reject_BCP", "reject_DQ", "no_rejection", "in_MCS", "DM_tick_better_than_HS", "DM_tick_worse_than_HS")]]
+                 "reject_BERK", "reject_DQ", "no_rejection", "in_MCS", "DM_lopez_better_than_HS", "DM_lopez_worse_than_HS",
+                 "DM_qa_better_than_HS", "DM_qa_worse_than_HS")]]
                 for m, r in s.iterrows()]
-        write(f"tab_assets_{a}", "lrrrrrrrrrr",
-              r"Model & Rate \% & UC & IND & CC & BCP & DQ & None & MCS & DM$+$ & DM$-$", rows,
+        write(f"tab_assets_{a}", "lrrrrrrrrrrrr",
+              r"Model & Rate \% & UC & IND & CC & Berk. & DQ & None & MCS & L$+$ & L$-$ & QA$+$ & QA$-$", rows,
               f"Backtesting of the {pct(a)} VaR on the 16 stocks: number of stocks for which each test rejects at 5\\%.",
               f"tab:assets_{a}",
-              note=r"Rate: average violation rate. None: stocks with no rejection. MCS: stocks for which the model is in "
-                   r"the 90\% MCS. DM$+$ / DM$-$: stocks for which the model has a significantly lower / higher tick loss "
-                   r"than HS.")
+              note=r"Rate: average violation rate. Berk.: Berkowitz test of independence. None: stocks with no rejection "
+                   r"(UC, CC, Berk., DQ). MCS: stocks for which the model is in the 90\% MCS. L$+$ / L$-$ and QA$+$ / QA$-$: "
+                   r"stocks for which the model has a significantly lower / higher Lopez or quadratic absolute loss than HS "
+                   r"(Diebold-Mariano at 5\%).")
 
 
 def tab_ranking():
@@ -221,16 +224,17 @@ def tab_var10():
         if last is not None and r.series != last:
             rows.append("MIDRULE")
         last = r.series
-        dm = fdm(r.DM_tick_FHS_vs_SRR, r.DM_tick_p) if r.model == "SRR10" else ""
         dml = fdm(r.DM_lopez_FHS_vs_SRR, r.DM_lopez_p) if r.model == "SRR10" else ""
+        dmq = fdm(r.DM_qa_FHS_vs_SRR, r.DM_qa_p) if r.model == "SRR10" else ""
+        dmt = fdm(r.DM_tick_FHS_vs_SRR, r.DM_tick_p) if r.model == "SRR10" else ""
         rows.append([r.series, pct(r.alpha), LAB[r.model], fn(100 * r.hit_rate), f"{int(r.hits_nonoverlap)}/{int(r.n_nonoverlap)}",
-                     fp(r.UC_p_nonoverlap), fp(r.CC_p_nonoverlap), fn(r.avg_VaR), fn(r.tick_loss, 3), dm, dml])
+                     fp(r.UC_p_nonoverlap), fp(r.CC_p_nonoverlap), fn(r.avg_VaR), dml, dmq, dmt])
     write("tab_var10", "lllrrrrrrrr",
-          r"Series & $\alpha$ & Model & Rate \% & Hits n.o. & UC & CC & Mean VaR & Tick & DM tick & DM Lopez", rows,
+          r"Series & $\alpha$ & Model & Rate \% & Hits n.o. & UC & CC & Mean VaR & DM Lopez & DM QA & DM check", rows,
           "10-day VaR: Filtered Historical Simulation over 10 days vs square-root-of-time rule.", "tab:var10",
           note=r"Rate: violation rate on all (overlapping) 10-day periods. Hits n.o., UC, CC: on non-overlapping periods. "
-               r"DM: Diebold-Mariano of FHS 10-day against the square-root rule (Newey-West with at least 10 lags), "
-               r"negative = FHS better, $^{*}$ significant at 5\%.")
+               r"DM: Diebold-Mariano of FHS 10-day against the square-root rule (Newey-West with at least 10 lags) with "
+               r"the Lopez, quadratic absolute and check losses on 10-day returns; negative = FHS better, $^{*}$ significant at 5\%.")
 
 
 # ------------------------------------------------------------------ Point 4: Expected Shortfall
@@ -249,14 +253,15 @@ def tab_es():
         last = key
         mcs = fmcs(r.MCS_p, r.in_MCS_90)
         rows.append([r.series, pct(r.alpha), LAB[r.model], f"{int(r.hits)}", fn(r.avg_ES), fn(r.avg_loss_beyond_VaR),
-                     fn(r.avg_ES_on_hit_days), fp(r.MF_p), fp(r.UES_p), fp(r.CES5_p), fn(r.FZ0, 3),
-                     fdm(r.get("DM_FZ0_vs_HS"), r.get("DM_FZ0_p")), mcs])
-    write("tab_es", "lllrrrrrrrrrr",
-          r"Series & $\alpha$ & Model & Hits & ES & Loss$|$hit & ES$|$hit & MF & U$_{ES}$ & C$_{ES}$ & FZ0 & DM & MCS", rows,
+                     fn(r.avg_ES_on_hit_days), fp(r.MF_p), fp(r.UES_p), fp(r.CES5_p), f"{fn(r.AS_Z2)} ({r.AS_Z2_zone[0].upper()})",
+                     fn(r.FZ0, 3), fdm(r.get("DM_FZ0_vs_HS"), r.get("DM_FZ0_p")), mcs])
+    write("tab_es", "lllrrrrrrrrrrr",
+          r"Series & $\alpha$ & Model & Hits & ES & Loss$|$hit & ES$|$hit & MF & U$_{ES}$ & C$_{ES}$ & $Z_2$ & FZ0 & DM & MCS", rows,
           "Expected Shortfall: backtests, FZ0 loss and Model Confidence Set, 1/10/2021--30/09/2026.", "tab:es",
           note=r"ES: average ES (\%). Loss$|$hit, ES$|$hit: average return and average ES on violation days. MF: McNeil-Frey "
                r"(one-sided, bootstrap); U$_{ES}$, C$_{ES}$: Du-Escanciano unconditional and conditional tests; p-values in "
-               r"bold: rejection at 5\%. FZ0: average loss of Patton, Ziegel and Chen (2019). DM: against HS on FZ0. "
+               r"bold: rejection at 5\%. $Z_2$: Acerbi-Szekely statistic with traffic light (G: $Z_2>-0.70$, Y, R: "
+               r"$Z_2\le-1.8$). FZ0: average loss of Patton, Ziegel and Chen (2019). DM: against HS on FZ0. "
                r"MCS on FZ0, $^\dagger$ = in the 90\% MCS.", size=r"\scriptsize")
     # FZ0 by calendar year
     y = t[t.period != "all"]
