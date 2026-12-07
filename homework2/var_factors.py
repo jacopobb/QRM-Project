@@ -1,14 +1,16 @@
 """Homework 2, Point 1 - factor-based VaR (stocks and EWP only, NOT the market index):
 Responsible: member C (reviewer: B). Bonus models (22+), if any, go in this script.
     mapping   r_i,t - rf_t = a_i + b_i' f_t + eta_i,t   (OLS on the 5-year rolling window, f = Fama-French Europe 5 factors)
-    M16 / M17  CCC / DCC(1,1) on the factors, Gaussian, eta independent Gaussian:
+    M16 / M17  CCC / DCC(1,1) on the factors, Gaussian, eta Gaussian and independent of the factors:
                VaR_i = rf + a_i + b_i' mu_f + z_alpha * sqrt(b_i' Sigma_f b_i + s2_eta,i)
     M18 / M19  CCC / DCC + Filtered Historical Simulation: devolatilised (and, for DCC, decorrelated) factor innovations
                bootstrapped jointly with the mapping residuals of the same day, to build N_SIM returns for day t
     M21        X_i,t = b_i' f_t ; AR(1)-GJR-GARCH(1,1) with Hansen skewed-t innovations on X_i, VaR_i = VaR of X_i
 Each factor follows an AR(1)-GARCH(1,1) (Gaussian QML): a diagonal VAR(1)-CCC/DCC-GARCH. EWP: weights 1/16 on the
-stocks, so b_EWP = mean of the b_i and, with independent eta, its residual variance is sum_i w_i^2 s2_eta,i.
-Factors and rf are in % (simple returns, USD, as published); stock returns are log returns in % (CHF) - see README.
+stocks, so b_EWP = mean of the b_i and its residual is w'eta_t, whose sample variance (which includes the covariances of the
+residuals across stocks) is used in the Gaussian models; in the FHS models the residuals of the same day are resampled jointly.
+Factors and rf are in % (simple returns, USD, as published); stock returns are log returns in %, converted to USD
+(settings_hw2.CURRENCY) so that returns, factors and risk-free rate are in the same currency - see README.
 Also writes the PIT u_t = F_t(r_t) of every model (columns PIT_<model>) for the Berkowitz test of Point 2.
 
 Course references ("[slides X p.N]" = page N of the PDF X in "Market Risk Management slides"):
@@ -140,6 +142,10 @@ def stage_a(stocks, F, r_all, dates):
             ab, _ = fit_dcc(Z, ab)                              # DCC parameters (a, b)
         R_path, R_dcc = dcc_filter(ab, Z, np.corrcoef(Z.T))     # DCC correlations in the window and forecast for day t
         row, s2_e = {}, E.var(axis=0, ddof=1)                   # variances of the mapping residuals eta_i
+        s2_ep = np.var(E @ w, ddof=1)                           # variance of the EWP residual w'eta_t: keeps the covariances of the
+                                                                # residuals of different stocks (sector / Swiss market / FX effects not
+                                                                # captured by the European factors); sum_i w_i^2 s2_eta,i would assume
+                                                                # them uncorrelated and understate the EWP risk
         mean_i = rf_next + A + B @ mu_f                         # predicted mean return of every stock
         rng = np.random.default_rng([SEED, k])                  # same draws whatever the machine
         idx = rng.integers(0, len(Z), N_SIM)                    # bootstrapped days (common to CCC and DCC)
@@ -147,7 +153,7 @@ def stage_a(stocks, F, r_all, dates):
             Sig = np.outer(sd_f, sd_f) * R                      # Sigma_t = Delta_t P_t Delta_t [slides 8_qrm_09_14_MC p.36-37]
             v_i = np.einsum("ij,jk,ik->i", B, Sig, B) + s2_e    # stock variance: b' Sigma b + independent eta [addon p.33]
             bp = w @ B                                          # EWP betas
-            v_p = bp @ Sig @ bp + np.sum(w**2 * s2_e)           # EWP variance with independent eta [addon p.33]
+            v_p = bp @ Sig @ bp + s2_ep                         # EWP variance: b_p' Sigma b_p + variance of the EWP residual w'eta
             # FHS [slides 8_qrm_09_14_MC p.25-26, 67]: e_s = L_s^-1 Y_s (L_s Cholesky of P_s), f* = mu + sd * (L_t e_s),
             # r* = rf + a + B f* + eta_s. With CCC, L_s = L_t and this is the bootstrap of Y_s itself [p.25-26].
             Ls = np.linalg.cholesky(R if decor is None else decor[idx])   # CCC: one matrix; DCC: P of each drawn day
@@ -204,8 +210,11 @@ def stage_b(name):
         if k % REFIT == 0:
             th = gc.fit(X, "skewt", th)                         # AR(1)-GJR-GARCH with skewed-t on X
         _, m, s = gc.forecast(th, X)                            # forecast for day t
-        row = {f"M21_X_SKT_{a}": m + s * gc.skewt_ppf(a, th[6], th[7]) for a in ALPHAS}   # (21): mu + sigma q_skt(alpha)
-        row["PIT_M21_X_SKT"] = float(gc.skewt_cdf((r_all.loc[t, name] - m) / s, th[6], th[7]))   # PIT of the realised return
+        # X has no constant and no risk-free rate: they are added back, so the VaR refers to the total return
+        # r = rf + a + b'f (+ eta = 0), consistently with the mapping r - rf = a + b'f + eta
+        shift = J.loc[J.index < t, "RF"].iloc[-1] + bet.loc[t, "alpha"]   # rf known at t-1 + intercept a of the window
+        row = {f"M21_X_SKT_{a}": shift + m + s * gc.skewt_ppf(a, th[6], th[7]) for a in ALPHAS}   # (21): rf + a + mu + sigma q_skt(alpha)
+        row["PIT_M21_X_SKT"] = float(gc.skewt_cdf((r_all.loc[t, name] - shift - m) / s, th[6], th[7]))   # PIT of the realised return
         rows.append(row)
     d = os.path.join(VAR_DIR, SCRIPT + "_x"); os.makedirs(d, exist_ok=True)
     save_var(SCRIPT + "_x", name, pd.DataFrame(rows, index=dates))   # -> outputs/var/factors_x/<series>.csv
