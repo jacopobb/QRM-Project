@@ -1,6 +1,6 @@
 """Homework 2, Point 4 - Expected Shortfall for the EWP and the market index: five approaches, four backtests,
-Responsible: member A (reviewer: D).
 a loss function for (VaR, ES) and the Model Confidence Set; full sample and each calendar year.
+Responsible: member A (reviewer: D).
 Approaches (ES and the VaR it is paired with):
   HS      Historical Simulation, rolling 5y: ES = mean of the window returns below the HS VaR          (VaR M01)
   AG_N    AR(1)-GJR-GARCH + Normal:   ES = mu - sigma * phi(z_a)/a                                       (VaR M09)
