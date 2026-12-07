@@ -1,0 +1,19 @@
+var_garch: models M09-M15, M20 on 18 series, AR(1)-GJR-GARCH(1,1), window 1260, refit every 1 day(s)
+  Zurich           done in   52.2s
+  Nestle           done in   53.3s
+  SwissLife        done in   53.9s
+  Geberit          done in   54.1s
+  SwissRe          done in   54.8s
+  Givaudan         done in   54.8s
+  ABB              done in   55.1s
+  Richemont        done in   55.5s
+  Sika             done in   55.5s
+  Holcim           done in   56.3s
+  Roche            done in   57.5s
+  Novartis         done in   57.5s
+  Lonza            done in   57.5s
+  UBS              done in   58.1s
+  Swisscom         done in   58.3s
+  SMI              done in   26.1s
+  HelvetiaBaloise  done in   28.7s
+  EWP              done in   27.9s

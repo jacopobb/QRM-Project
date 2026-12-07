@@ -1,0 +1,19 @@
+var_iid: models M01-M05 on 18 series, window 1260, refit every 1 day(s), 15 processes
+  SwissRe          done in  256.8s
+  UBS              done in  276.8s
+  SwissLife        done in  279.8s
+  Zurich           done in  304.4s
+  Holcim           done in  319.0s
+  Geberit          done in  324.2s
+  ABB              done in  347.5s
+  Givaudan         done in  348.0s
+  Richemont        done in  359.6s
+  Sika             done in  372.2s
+  Nestle           done in  396.3s
+  Swisscom         done in  440.6s
+  Roche            done in  448.7s
+  HelvetiaBaloise  done in  251.1s
+  Lonza            done in  541.2s
+  Novartis         done in  624.3s
+  EWP              done in  436.6s
+  SMI              done in  542.6s

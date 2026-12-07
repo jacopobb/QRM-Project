@@ -1,0 +1,31 @@
+var_factors: 16 stocks + EWP, factors 1990-07-02 - 2026-10-30, 3767 common days
+  stage A day 1/1256 (2021-10-01), 0s
+  stage A day 101/1256 (2022-02-22), 12s
+  stage A day 201/1256 (2022-07-18), 24s
+  stage A day 301/1256 (2022-12-06), 36s
+  stage A day 401/1256 (2023-05-02), 48s
+  stage A day 501/1256 (2023-09-22), 59s
+  stage A day 601/1256 (2024-02-15), 71s
+  stage A day 701/1256 (2024-07-11), 83s
+  stage A day 801/1256 (2024-11-29), 96s
+  stage A day 901/1256 (2025-04-30), 110s
+  stage A day 1001/1256 (2025-09-23), 122s
+  stage A day 1101/1256 (2026-02-18), 135s
+  stage A day 1201/1256 (2026-07-15), 147s
+  M21 Lonza            done in   60.1s
+  M21 Sika             done in   62.5s
+  M21 Geberit          done in   63.1s
+  M21 Givaudan         done in   66.2s
+  M21 Richemont        done in   67.1s
+  M21 Roche            done in   69.4s
+  M21 Nestle           done in   69.8s
+  M21 ABB              done in   70.2s
+  M21 Novartis         done in   73.8s
+  M21 Holcim           done in   76.5s
+  M21 Swisscom         done in   77.7s
+  M21 SwissLife        done in   78.0s
+  M21 SwissRe          done in   78.5s
+  M21 Zurich           done in   78.7s
+  M21 UBS              done in   78.7s
+  M21 EWP              done in   26.1s
+  M21 HelvetiaBaloise  done in   30.3s
