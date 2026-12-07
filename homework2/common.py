@@ -18,17 +18,45 @@ def load_index():
     return (100 * np.log(px).diff()).dropna().rename(INDEX_NAME)   # daily log return in % [slides 5_qrm_03_04_addon p.8]
 
 
+def load_fx():
+    """Daily log change of the USD/CHF rate in % (CHF per 1 USD), dlog(USDCHF)_t = 100 log(S_t / S_t-1).
+    Not needed when CURRENCY = "CHF"."""
+    if not os.path.exists(FX_FILE):
+        raise FileNotFoundError(f"{FX_FILE} not found: CURRENCY = 'USD' needs the USD/CHF closes (columns Date, Close, "
+                                f"CHF per 1 USD, from 26/09/2011 to 30/09/2026). Download them or set CURRENCY = 'CHF'.")
+    fx = pd.read_csv(FX_FILE, index_col=0, parse_dates=True).sort_index().iloc[:, 0].astype(float)   # first column = Close
+    return fx[~fx.index.duplicated()].dropna()
+
+
+def to_usd(r):
+    """Converts daily CHF log returns in % into USD log returns in %.
+    Value in USD of a CHF asset: P_USD = P_CHF / S, with S = CHF per 1 USD, so r_USD = r_CHF - 100 dlog(S).
+    The FX close is taken on the same days as the returns (last available close if the FX market has no quote that
+    day), so the FX change covers exactly the same interval as each stock return."""
+    fx = load_fx()
+    days = fx.index.union(r.index)
+    s = fx.reindex(days).ffill().reindex(r.index)            # FX close on each return day (forward fill on missing days)
+    if s.isna().any():
+        first = s.index[s.isna()][-1].date()
+        warnings.warn(f"USD/CHF rate missing up to {first}: those days are dropped.")
+    dfx = 100 * np.log(s).diff()                             # FX log change between two consecutive return days
+    return r.sub(dfx, axis=0).dropna(how="all")              # r_USD = r_CHF - dlog(USDCHF); first day (no FX change) dropped
+
+
 def load_returns(with_index=True):
-    """Daily log returns in %: the 16 stocks (company names), the EWP and, if available, the market index.
+    """Daily log returns in % (in CURRENCY, see settings): the 16 stocks (company names), the EWP and, if available, the market index.
     EWP = simple average of the 16 log returns, as in HW1 (data_prep.equal_weighted_portfolio).
     The index is aligned to the trading days of the stocks (inner join), so all series share the same dates."""
     r = pd.read_csv(RET_FILE, index_col=0, parse_dates=True).sort_index()   # HW1 returns, one column per RIC
     r = r.rename(columns=RIC_TO_NAME)[list(RIC_TO_NAME.values())]           # RIC -> company name, fixed column order
-    r[EWP] = r.mean(axis=1)                                                  # equally weighted portfolio (weights 1/16): historical portfolio returns [slides 9_qrm_06_09_14_MC_addon p.31]
     if with_index:                                                           # add the market index when requested
         ix = load_index()
         if ix is not None:
             r = r.join(ix, how="inner")                                      # keep only days on which both exist
+    if CURRENCY == "USD":                                                    # same currency as the Fama-French factors
+        r = to_usd(r)                                                        # stocks and index converted to USD
+    stocks = list(RIC_TO_NAME.values())
+    r.insert(len(stocks), EWP, r[stocks].mean(axis=1))                       # equally weighted portfolio (weights 1/16): historical portfolio returns [slides 9_qrm_06_09_14_MC_addon p.31]
     return r
 
 
