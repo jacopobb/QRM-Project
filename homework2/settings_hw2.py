@@ -22,6 +22,10 @@ RET_FILE = os.path.join(ROOT, "data", "returns.csv")        # HW1 daily log retu
 INDEX_FILE = os.path.join(HERE, "data", "index_prices.csv")  # market index closes: columns Date, Close (from LSEG)
 INDEX_NAME = "SMI"                                           # label of the market index in tables and figures
 FACTORS_FILE = os.path.join(HERE, "data", "Europe_5_Factors_Daily.csv")  # Kenneth French Europe 5 factors (models 16-21)
+FX_FILE = os.path.join(HERE, "data", "usdchf.csv")           # USD/CHF exchange rate (CHF per 1 USD): columns Date, Close
+CURRENCY = "USD"     # currency of ALL return series (stocks, EWP, index). The Fama-French Europe factors are in USD, so the
+                     # returns are converted to USD to make the factor mapping (models 16-21) consistent; every model uses the
+                     # same USD series, so the backtests compare all models on the same returns. "CHF" = original HW1 returns.
 
 # RIC -> company name: same 16 stocks as HW1, copied here so that HW2 does not import the HW1 settings
 RIC_TO_NAME = {
