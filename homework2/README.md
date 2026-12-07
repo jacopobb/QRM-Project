@@ -2,7 +2,7 @@
 
 Everything for Homework 2 lives in this folder. **No Homework 1 file is modified**: the scripts only *read*
 `../data/returns.csv` (HW1 log returns, in %) and write their results in `homework2/outputs/`.
-Only numpy, pandas, scipy and matplotlib are needed (the GARCH, DCC and skewed-t are written in `garch_core.py`
+Only numpy, pandas, scipy, matplotlib (and openpyxl, to read the Excel file of USD/CHF) are needed (the GARCH, DCC and skewed-t are written in `garch_core.py`
 and `var_factors.py`, so every formula is visible and no `arch`/`statsmodels` version issue can change the numbers).
 
 ```bash
@@ -16,9 +16,10 @@ The code runs unchanged on macOS and Windows (on Windows use `py` instead of `py
 | File | Content | Source | Who |
 |---|---|---|---|
 | `index_prices.csv` | two columns `Date,Close`: daily closes of the **SMI** (RIC `.SSMI`), 26/09/2011–30/09/2026 | LSEG Workspace | A |
+| `usdchf.xlsx` (or `usdchf.csv`) | daily closes of **USD/CHF** (CHF per 1 USD, RIC `CHF=`), 26/09/2011–30/09/2026: the Excel export of LSEG as downloaded, date in the first column and close in the second (header rows and newest-first order are handled) | LSEG Workspace | A |
 | `Europe_5_Factors_Daily.csv` | Fama-French **Europe 5 Factors [Daily]**, csv as downloaded (unzipped), not edited | [Kenneth French data library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) → *Developed Market Factors and Returns* | C |
 
-Without the index file the index is skipped (warning); without the factor file the step `factors` stops with a message.
+Without the index file the index is skipped (warning); without `usdchf.xlsx`/`usdchf.csv` every step stops with a message (or set `CURRENCY = "CHF"` to use the original HW1 returns); without the factor file the step `factors` stops with a message.
 
 ## 2. Settings (`settings_hw2.py`)
 Backtest 1/10/2021–30/09/2026; rolling window 1260 days (5y); alpha 1% and 5%; GEV block 21 days (1 month);
@@ -66,7 +67,7 @@ The code follows the course slides. Every line that implements something seen in
 - **Factors** ([slides 9_qrm_06_09_14_MC_addon p.32-33], [slides fama_french_slides p.4, 8]): time-series regression of
   the **excess** returns r − rf on the five factors; AR(1)-GARCH(1,1) on each factor (diagonal VAR(1)-CCC/DCC-GARCH);
   residuals η **independent Gaussian** in the Gaussian models (16–17); DCC recursion on the correlation matrix
-  P_{t-1} as in [slides 8_qrm_09_14_MC p.39-41]. Factors are in **USD**, our returns in **CHF**: **ask the professor**.
+  P_{t-1} as in [slides 8_qrm_09_14_MC p.39-41]. Factors are in **USD**: all returns (stocks, EWP, SMI) are converted from CHF to USD in `common.load_returns` (`CURRENCY = "USD"` in `settings_hw2.py`), r_USD = r_CHF − 100·Δlog(USDCHF). The Gaussian VaR of the EWP uses the variance of the EWP residual w'η (covariances across stocks included).
 - **Mapping VaR includes the idiosyncratic variance** (b'Σb + s²_η); M21 (VaR of X = b'f only) corresponds to η = 0
   ([addon p.33]) → many violations on single stocks: comment on it.
 - **FHS on factors**: devolatilised factors (decorrelated with the Cholesky of P_s for the DCC,
@@ -96,7 +97,7 @@ professor's questions on it (anyone may be asked about the choices of §4). **Re
 |---|---|---|---|---|---|
 | **A** | Data; Point 1 models 1–8; Point 4 (ES) | `common.py`, `var_iid.py`, `var_evt.py`, `es_hw2.py` | `01_data.tex`, `02a_unconditional.tex`, `06_es.tex` | download the SMI (LSEG); owns the shared data module | D (`04_backtesting.tex`) |
 | **B** | Point 1 models 9–15, 20; Point 1 comment (VaR evolution); Point 3 | `garch_core.py`, `var_garch.py`, `var_plots.py`, `var_10d.py` | `02b_conditional.tex`, `03_var_dynamics.tex`, `05_var10.tex` | check the event dates of the figures | C (`02c_factor.tex`) |
-| **C** | Point 1 models 16–19, 21, bonus 22+ | `var_factors.py` | `02c_factor.tex` | download the Fama-French factors; ask the professor about CHF returns vs USD factors | B (`02b`, `03`, `05`) |
+| **C** | Point 1 models 16–19, 21, bonus 22+ | `var_factors.py` | `02c_factor.tex` | download the Fama-French factors | B (`02b`, `03`, `05`) |
 | **D** | Point 2; integration; AI section | `tests_lib.py`, `backtest_var.py`, `main_hw2.py`, `report/make_tables.py` | `04_backtesting.tex`, `02_var_models.tex` (intro), `00_roles.tex`, `07_conclusions.tex`, `08_ai.tex`, `09_appendix.tex`, `main.tex` | check the Berkowitz test against the course slides; final run of the code; commit of `report/tables` and `report/figures`; final PDF | A (`01`, `02a`, `06`) |
 
 Review pairs: **A ↔ D** and **B ↔ C**.

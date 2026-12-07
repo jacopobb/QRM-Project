@@ -8,24 +8,49 @@ from settings_hw2 import *                                   # paths, sample dat
 
 
 # ------------------------------------------------------------------ data
+def read_prices(path):
+    """Daily price series from an Excel (.xlsx/.xls) or csv file: date in the first column, close in the second.
+    Robust to the header rows of an LSEG export (title, RIC, column names): only the rows whose first cell is a date
+    and whose second cell is a number are kept. If `path` does not exist, the same name with the other extension
+    (.xlsx <-> .csv) is tried. Returns a float Series sorted by date, without duplicated dates."""
+    base, ext = os.path.splitext(path)
+    cands = [path] + [base + e for e in (".xlsx", ".xls", ".csv") if base + e != path]
+    f = next((c for c in cands if os.path.exists(c)), None)
+    if f is None:
+        raise FileNotFoundError(f"none of {cands} found")
+    if f.endswith((".xlsx", ".xls")):
+        raw = pd.read_excel(f, header=None)                  # first sheet, no header: the header rows are filtered below
+    else:
+        raw = pd.read_csv(f, header=None)
+    as_date = lambda v: pd.NaT if isinstance(v, (int, float)) else pd.to_datetime(v, errors="coerce")   # numbers are not dates
+    dates = raw.iloc[:, 0].map(as_date)                      # date column (text cells such as titles become NaT)
+    close = pd.to_numeric(raw.iloc[:, 1], errors="coerce")  # close column
+    ok = dates.notna() & close.notna()                       # data rows only (drops titles, RIC and column names)
+    s = pd.Series(close[ok].values, index=pd.DatetimeIndex(dates[ok]), name="Close").sort_index()   # LSEG exports newest first
+    return s[~s.index.duplicated()].astype(float)
+
+
 def load_index():
     """Market index prices -> log returns in % (same unit as the stock returns). None if the file is not there yet."""
-    if not os.path.exists(INDEX_FILE):                       # index not downloaded yet
+    try:
+        px = read_prices(INDEX_FILE)                         # data/index_prices.csv (or .xlsx): date, close
+    except FileNotFoundError:                                # index not downloaded yet
         warnings.warn(f"{INDEX_FILE} not found: the market index is skipped until it is downloaded.")
         return None                                          # the other series still run
-    px = pd.read_csv(INDEX_FILE, index_col=0, parse_dates=True).sort_index().iloc[:, 0].astype(float)  # first column = Close
-    px = px[~px.index.duplicated()].dropna()                 # drop duplicated dates and missing prices
     return (100 * np.log(px).diff()).dropna().rename(INDEX_NAME)   # daily log return in % [slides 5_qrm_03_04_addon p.8]
 
 
 def load_fx():
     """Daily log change of the USD/CHF rate in % (CHF per 1 USD), dlog(USDCHF)_t = 100 log(S_t / S_t-1).
     Not needed when CURRENCY = "CHF"."""
-    if not os.path.exists(FX_FILE):
-        raise FileNotFoundError(f"{FX_FILE} not found: CURRENCY = 'USD' needs the USD/CHF closes (columns Date, Close, "
-                                f"CHF per 1 USD, from 26/09/2011 to 30/09/2026). Download them or set CURRENCY = 'CHF'.")
-    fx = pd.read_csv(FX_FILE, index_col=0, parse_dates=True).sort_index().iloc[:, 0].astype(float)   # first column = Close
-    return fx[~fx.index.duplicated()].dropna()
+    try:
+        fx = read_prices(FX_FILE)                            # data/usdchf.xlsx (or data/usdchf.csv)
+    except FileNotFoundError:
+        raise FileNotFoundError(f"{FX_FILE} not found: CURRENCY = 'USD' needs the USD/CHF closes (date, close = CHF per "
+                                f"1 USD, from 26/09/2011 to 30/09/2026), as .xlsx or .csv. Download them or set CURRENCY = 'CHF'.")
+    if fx.median() < 0.5 or fx.median() > 2.0:               # USD/CHF has been between ~0.75 and ~1.05 since 2011
+        warnings.warn(f"USD/CHF median {fx.median():.3f}: check that the file holds CHF per 1 USD.")
+    return fx
 
 
 def to_usd(r):
