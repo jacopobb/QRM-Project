@@ -118,34 +118,36 @@ def start_values(r, dist):
     return np.array(th + {"normal": [], "t": [8.0], "skewt": [8.0, -0.05]}[dist])   # + nu (+ lam)
 
 
-def bounds(r, dist, gjr=True):
+def bounds(r, dist, gjr=True, ar=True):
     """Box constraints of the optimiser. gjr=False fixes gamma = 0 (plain GARCH(1,1) [slides 4_qrm_04 p.26-27])."""
     v = r.var()
-    b = [(-abs(r.mean()) - 1, abs(r.mean()) + 1), (-0.99, 0.99), (1e-6 * v, 2 * v), (0.0, 0.5),
+    b = [(-abs(r.mean()) - 1, abs(r.mean()) + 1), (-0.99, 0.99) if ar else (0.0, 0.0), (1e-6 * v, 2 * v), (0.0, 0.5),
          (-0.5, 0.5) if gjr else (0.0, 0.0), (0.0, 0.999)]
     return b + {"normal": [], "t": [(2.1, 100.0)], "skewt": [(2.1, 100.0), (-0.95, 0.95)]}[dist]   # nu > 2: finite variance
 
 
-def fit(r, dist="normal", start=None, gjr=True):
+def fit(r, dist="normal", start=None, gjr=True, ar=True):
     """MLE (Gaussian = QML) with SLSQP under the constraints alpha + gamma >= 0 and alpha + gamma/2 + beta <= 0.999.
     `start` = previous estimate (warm start); a cold start is tried too if the warm start fails.
     gjr=False: plain AR(1)-GARCH(1,1) (gamma = 0), used for the factors as in [slides 9_qrm_06_09_14_MC_addon p.32].
-    Stationarity alpha + beta < 1 [slides 4_qrm_04 p.30]; Gaussian likelihood = QML [slides 6_qrm_05_EVT p.60]."""
+    Stationarity alpha + beta < 1 [slides 4_qrm_04 p.30]; Gaussian likelihood = QML, two-stage estimation (dynamics by
+    QMLE, then the innovation distribution from the standardised residuals) [slides 4_qrm_04 p.37]."""
     r = np.asarray(r, float)
     cons = [{"type": "ineq", "fun": lambda th: th[3] + th[4]},                       # news impact >= 0 for negative shocks
             {"type": "ineq", "fun": lambda th: 0.999 - th[3] - th[4] / 2 - th[5]}]   # covariance stationarity
     f = lambda th: -loglik(th, r, dist) / len(r)             # objective: minus the average log-likelihood
-    bnd = bounds(r, dist, gjr)
+    bnd = bounds(r, dist, gjr, ar)
     lo, hi = [b[0] for b in bnd], [b[1] for b in bnd]
     best = None
     for th0 in ([start] if start is not None else []) + [start_values(r, dist)]:   # warm start first, then cold start
         th0 = np.clip(th0, lo, hi)                           # starting point inside the bounds
         res = optimize.minimize(f, th0, method="SLSQP", bounds=bnd, constraints=cons,
                                 options={"maxiter": 300, "ftol": 1e-9})
-        if best is None or res.fun < best.fun:               # keep the best optimum found
+        if best is None or (res.success, -res.fun) > (best.success, -best.fun):   # a converged optimum first, then the likelihood
             best = res
         if res.success and start is not None:                # warm start converged: no need for the cold start
             break
+    fit.converged = bool(best.success)                       # read by var_garch.py right after the call (saved in params/)
     return best.x
 
 
