@@ -85,6 +85,67 @@ def tab_models():
           "VaR models of Point 1 (AG = AR(1)-GJR-GARCH(1,1)).", "tab:models")
 
 
+def tab_iid_params():
+    """Point 1, models 2-8: estimated parameters, averaged over the 1,256 backtest days (one estimate per day).
+    Inputs: outputs/params/iid/<series>.csv (var_iid.py) and outputs/params/evt/<series>.csv (var_evt.py)."""
+    d_iid, d_evt = os.path.join(OUT_DIR, "params", "iid"), os.path.join(OUT_DIR, "params", "evt")
+    series = [s for s in [INDEX_NAME, EWP] + list(RIC_TO_NAME.values())
+              if os.path.isfile(os.path.join(d_iid, f"{s}.csv")) and os.path.isfile(os.path.join(d_evt, f"{s}.csv"))]
+    if not series:
+        return
+    rows = []
+    for s in series:
+        p = pd.read_csv(os.path.join(d_iid, f"{s}.csv"), index_col=0)   # rolling-window estimates (models 2-5)
+        e = pd.read_csv(os.path.join(d_evt, f"{s}.csv"), index_col=0)   # expanding-window EVT estimates (models 6-8)
+        rows.append([s, fn(p["std"].mean()), fn(p["skew"].mean()),
+                     f"{p['exkurt'].mean():.1f} ({p['exkurt'].min():.1f}--{p['exkurt'].max():.1f})",
+                     f"{p['t_df'].mean():.1f} ({p['t_df'].min():.1f}--{p['t_df'].max():.1f})",
+                     fn(p["gh_p"].mean()), fn(p["gh_b"].mean() / p["gh_a"].mean()),   # GH lambda; skewness beta/alpha
+                     fn(e["gev_xi"].mean()), f"{e['theta'].mean():.2f} ({e['theta'].min():.2f}--{e['theta'].max():.2f})",
+                     fn(e["gpd_xi"].mean()), fn(e["gpd_u"].mean()), fn(e["gpd_beta"].mean())])
+        if s == EWP:
+            rows.append("MIDRULE")                           # index and EWP first, then the 16 stocks
+    write("tab_iid_params", "lrrrrrrrrrrr",
+          r"Series & $\hat\sigma$ & $S$ & $K$ (min--max) & $\hat\nu_t$ (min--max) & GH $\lambda$ & GH $\beta/\alpha$ & "
+          r"GEV $\hat\xi$ & $\hat\theta$ (min--max) & GPD $\hat\xi$ & $u$ & $\hat\beta$", rows,
+          "Models 2--8: estimated parameters, average over the backtest days (range in brackets).", "tab:iid_params",
+          note=r"$\hat\sigma$, $S$, $K$: standard deviation (\%), skewness and excess kurtosis of the 5-year window "
+               r"(models 2, 5). $\hat\nu_t$: degrees of freedom of the Student-$t$ (3). GH: index $\lambda$ (scipy $p$) and "
+               r"skewness $\beta/\alpha$ (4); $\beta/\alpha<0$ = left skew. GEV $\hat\xi$: shape of the monthly loss maxima "
+               r"(6, 7); $\hat\theta$: extremal index, blocks estimator (7). GPD: shape $\hat\xi$, threshold $u$ (90\% loss "
+               r"quantile, \%) and scale $\hat\beta$ (8). Models 2--5: rolling 5-year window; 6--8: expanding window.",
+          size=r"\scriptsize")
+
+
+def tab_iid_var(series_list=(INDEX_NAME, EWP, "UBS")):
+    """Point 1, models 1-8: average VaR and violation rate over the backtest, for the index, the EWP and one stock."""
+    mods = [m for m in MODELS if m[:3] in ("M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08")]
+    cols, data = [], {}
+    for s in series_list:
+        f = os.path.join(BT, f"T2.1_full_{s}.csv")
+        if not os.path.isfile(f):
+            continue
+        t = pd.read_csv(f).set_index(["model", "alpha"])
+        cols.append(s); data[s] = t
+    if not cols:
+        return
+    rows = []
+    for m in mods:
+        r = [LAB[m]]
+        for s in cols:
+            for a in sorted(ALPHAS):
+                x = data[s].loc[(m, a)] if (m, a) in data[s].index else None
+                r += ["--", "--"] if x is None else [fn(x["avg_VaR"]), fn(100 * x["hit_rate"], 1)]
+        rows.append(r)
+    head = "Model & " + " & ".join(rf"\multicolumn{{4}}{{c}}{{{s}}}" for s in cols) + r" \\ " + \
+           " ".join(rf"\cmidrule(lr){{{2 + 4 * i}-{5 + 4 * i}}}" for i in range(len(cols))) + " \n & " + \
+           " & ".join([rf"VaR {pct(a)} & Hit {pct(a)}" for a in sorted(ALPHAS)] * len(cols))
+    write("tab_iid_var", "l" + "rrrr" * len(cols), head, rows,
+          "Models 1--8: average VaR and violation rate over the backtest sample.", "tab:iid_var",
+          note=r"VaR: average over the 1{,}256 backtest days (\% return). Hit: violation rate (\%), to be compared with "
+               r"1\% and 5\%. Formal tests in Section~\ref{sec:backtesting}.")
+
+
 # ------------------------------------------------------------------ Point 2: backtesting
 def tab_bt_full(series):
     f = os.path.join(BT, f"T2.1_full_{series}.csv")
@@ -310,7 +371,7 @@ def copy_figures():
 
 if __name__ == "__main__":
     copy_figures()
-    tab_models()
+    tab_models(); tab_iid_params(); tab_iid_var()
     for s in (EWP, INDEX_NAME):
         tab_bt_full(s)
     tab_assets(); tab_ranking(); tab_years()
