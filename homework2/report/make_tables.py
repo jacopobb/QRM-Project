@@ -16,6 +16,7 @@ from settings_hw2 import *
 OUT = os.path.join(REPORT_DIR, "tables")                           # generated .tex tables
 BT = os.path.join(TABLE_DIR, "backtest")                     # csv inputs of Point 2
 SIG = 0.05                                                   # p-values below SIG are printed in bold
+MIN_HITS_CES = 5                                             # yearly ES table: C_ES reported only with at least 5 violations
 
 # short labels of the models, number of the assignment in brackets
 LAB = {"M01_HS": "(1) HS", "M02_N": "(2) Normal", "M03_T": "(3) Student-$t$", "M04_GH": "(4) GH",
@@ -275,6 +276,29 @@ def tab_es():
         rows.append([se, pct(a), LAB[m], *[(fn(v.loc[p, "FZ0"], 3) + (r"$^\dagger$" if v.loc[p, "in_MCS_90"] else "")) for p in years]])
     write("tab_es_years", "lll" + "r" * len(years), r"Series & $\alpha$ & Model & " + " & ".join(years), rows,
           r"Expected Shortfall by calendar year: average FZ0 loss ($^\dagger$ = in the 90\% MCS of that year).", "tab:es_years")
+    # ES backtests by calendar year, one table per series (appendix)
+    for se, ys in y.groupby("series", sort=False):
+        rows, last = [], None
+        for (a, m), gg in ys.groupby(["alpha", "model"], sort=False):
+            if last is not None and a != last:
+                rows.append("MIDRULE")
+            last = a
+            v = gg.set_index("period")
+            cells = []
+            for p in years:
+                r = v.loc[p]
+                rej = ("M" if r.MF_p < SIG else "") + ("U" if r.UES_p < SIG else "") \
+                    + ("C" if (r.hits >= MIN_HITS_CES and r.CES5_p < SIG) else "")   # MF_p is NaN with < 3 hits: not a rejection
+                cells.append(f"{int(r.hits)} / {fn(r.AS_Z2)} {r.AS_Z2_zone[0].upper()} / " + (rf"\textbf{{{rej}}}" if rej else "--"))
+            rows.append([pct(a), LAB[m], *cells])
+        write(f"tab_es_years_tests_{se}", "ll" + "c" * len(years), r"$\alpha$ & Model & " + " & ".join(years), rows,
+              f"{se}: Expected Shortfall backtests by calendar year.", f"tab:es_years_tests_{se}",
+              note=r"Each cell: number of VaR violations / Acerbi-Szekely $Z_2$ with traffic light (G, Y, R) / tests that "
+                   r"reject at 5\%: M = McNeil-Frey (only with at least 3 violations), U = Du-Escanciano unconditional, "
+                   rf"C = Du-Escanciano conditional (only with at least {MIN_HITS_CES} violations: with fewer the cumulative "
+                   r"violations $H_t$ are almost constant, their autocorrelation is close to one and the test rejects "
+                   r"mechanically); -- = no rejection. 2021: October--December; 2026: January--September.",
+              size=r"\scriptsize")
 
 
 def copy_figures():
