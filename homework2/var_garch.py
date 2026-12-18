@@ -67,16 +67,18 @@ def run_series(name):
     r = load_returns()[name].dropna()
     dates = backtest_dates(r.to_frame())
     pos = r.index.get_indexer(dates)
+    if pos[0] < W_ROLL:                                      # the first rolling window must be complete (same check as var_iid.py)
+        raise ValueError(f"{name}: not enough history before {BT_START} for a {W_ROLL}-day window")
     x = r.values
 
-    m_ew, s2_ew = ewma_mean_var(x)                           # M20: EWMA forecasts (element i-1 = forecast for day i)
+    m_ew, s2_ew = ewma_mean_var(x)                          # M20: EWMA forecasts (element i-1 = forecast for day i)
     var_rows, es_rows, par_rows = [], [], []                 # VaR and PIT, ES/PIT inputs of Point 4, parameters
     thN = thT = pg = pp = None                               # previous estimates (warm start)
     for k, i in enumerate(pos):
         w = x[i - W_ROLL:i]                                  # rolling window: the W_ROLL returns before day t [slides 8_qrm_09_14_MC p.78]
         if k % REFIT == 0:                                   # re-estimation day
-            thN = gc.fit(w, "normal", thN)                   # Gaussian QML (M09, M11-M15) [slides 4_qrm_04 p.33-35]
-            thT = gc.fit(w, "t", thT)                        # Student-t MLE (M10) [slides 5_qrm_03_04_addon p.43]
+            thN = gc.fit(w, "normal", thN); convN = gc.fit.converged   # Gaussian QML (M09, M11-M15) [slides 4_qrm_04 p.33-35]
+            thT = gc.fit(w, "t", thT); convT = gc.fit.converged        # Student-t MLE (M10) [slides 5_qrm_03_04_addon p.43]
         z, mu, sig = gc.forecast(thN, w)                     # residuals z_t = (r_t - mu_t)/sigma_t and forecasts mu_t+1, sigma_t+1
         _, muT, sigT = gc.forecast(thT, w)                   # Student-t model: forecast for day t
         nu = thT[6]                                          # degrees of freedom
@@ -87,6 +89,7 @@ def run_series(name):
             u = sample_quantile(L, GPD_U_Q)                  # GPD threshold (M15)
             pp = fit_gpd(L, u, pp)                           # GPD on the excesses of -z
             N_u = int((L > u).sum())                         # number of exceedances
+            assert N_u / len(L) >= max(ALPHAS), "GPD_U_Q too high: the GPD quantile needs alpha <= N_u/N [slides 8_qrm_09_14_MC p.50]"
         S, K = stats.skew(z, bias=False), stats.kurtosis(z, bias=False)   # moments of z (M12) [slides 8_qrm_09_14_MC p.68]
         rt = x[i]                                            # realised return of day t (used only for the PIT)
         zr = (rt - mu) / sig                                 # realised standardised residual
@@ -125,7 +128,7 @@ def run_series(name):
         erow["SIG_AG_T"] = sigT
         var_rows.append(vrow); es_rows.append(erow)
         par_rows.append(dict(zip([f"N_{n}" for n in gc.PARAM_NAMES], thN)) | dict(zip([f"T_{n}" for n in gc.PARAM_NAMES + ["nu"]], thT))
-                        | {"mu": mu, "sigma": sig, "z_skew": S, "z_exkurt": K, "gev_xi": -pg[0], "theta": theta,
+                        | {"N_conv": convN, "T_conv": convT, "mu": mu, "sigma": sig, "z_mean": z.mean(), "z_var": z.var(), "z_skew": S, "z_exkurt": K, "gev_xi": -pg[0], "theta": theta,
                            "gpd_u": u, "gpd_xi": pp[0], "gpd_beta": pp[1],
                            "ewma_mean": m_ew[i - 1], "ewma_sd": np.sqrt(s2_ew[i - 1])})   # parameters of the day
 
