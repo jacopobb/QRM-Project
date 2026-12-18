@@ -26,7 +26,8 @@ Each ES is paired with the VaR of the same model (models 1, 9, 10, 11 and 15).
   \item \textbf{Du--Escanciano conditional} \citep{du2017}: Box--Pierce statistic with 5 lags on $H_t-\alpha/2$, $\chi^2_5$.
   \item \textbf{Acerbi--Sz\'ekely} \citep{acerbi2014}: $Z_2 = 1 - \sum_t r_t I_t/(T\alpha\,\ES_t)$ (in return units),
         which has mean zero under H$_0$ and is negative when the ES is underestimated; traffic light with the cut-offs
-        reported by the authors: green if $Z_2 > -0.70$, yellow if $-1.8 < Z_2 \le -0.70$, red if $Z_2 \le -1.8$.
+        reported by the authors: green if $Z_2 > -0.70$, yellow if $-1.8 < Z_2 \le -0.70$, red if $Z_2 \le -1.8$. These cut-offs were
+        calibrated by the authors for the 2.5\% ES, so at 1\% and 5\% the zones are only indicative.
 \end{itemize}
 
 \subsection{Loss function}
@@ -36,7 +37,23 @@ jointly strictly consistent for (VaR, ES) characterised by \citet{fissler2016}:
   L^{FZ0}(r_t,\VaR_t,\ES_t) = -\frac{1}{\alpha\,\ES_t}\,\1\{r_t\le\VaR_t\}(\VaR_t - r_t) + \frac{\VaR_t}{\ES_t} + \log(-\ES_t) - 1 .
 \end{equation}
 ES alone is not elicitable, so no loss function can rank ES forecasts by themselves; the FZ0 loss ranks the pair
-(VaR, ES) correctly in expectation. The loss is taken from the literature, it is not designed by the group.
+(VaR, ES) correctly in expectation.
+
+\emph{Origin of the loss.} The loss is taken from the literature, it is not designed by the group. It was suggested by
+an AI tool (Claude, see Section~\ref{sec:ai}) and checked by the group against the original paper of
+\citet{patton2019}, against \citet{fissler2016}, and against the course slides on ES backtesting, which present the same
+Fissler--Ziegel scoring function together with the Diebold--Mariano test. Since the loss already exists in the
+literature, no new loss is proposed.
+
+\emph{Why FZ0 among the Fissler--Ziegel losses.} The Fissler--Ziegel class contains infinitely many losses that are
+jointly consistent for (VaR, ES). \citet{patton2019} show that FZ0 is the only member whose loss differences are
+homogeneous of degree zero: multiplying returns, VaR and ES by the same constant changes every loss by the same
+additive constant, so the ranking of the models and the Diebold--Mariano and MCS statistics do not depend on the scale
+of the returns. This matters here because volatility changes a lot across the calendar years we compare (2022 against
+2023--2024) and between the EWP and the SMI; with a loss that is not scale-free the comparison would be dominated by the
+most volatile days. FZ0 also needs no tuning parameter and is the loss used by \citet{patton2019} for the same kind of
+GARCH-based ES forecasts. Its limits are that it requires $\ES_t < 0$ (always the case here) and that, being a joint
+loss, it can also penalise a model for a poor VaR rather than a poor ES.
 We compare the models with the Diebold--Mariano test against HS and with the 90\% Model Confidence Set, on the full
 sample and on each calendar year.
 
@@ -47,5 +64,55 @@ sample and on each calendar year.
 \safegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{F4.1_es_EWP_0.01.png}
 \caption{EWP: 1\% VaR and ES of the five approaches; red dots are VaR violations.}\label{fig:es_EWP}
 \end{figure}
-\todo{comment: which approach passes the tests, which is in the MCS; is the size of the losses beyond the VaR
-captured (compare Loss$|$hit with ES$|$hit); stability over the years; SMI figure in the Appendix.}
+\paragraph{EWP, full sample (Table~\ref{tab:es}).} At 1\% the ES ranges from $-2.68\%$ (AG-Normal) to $-4.56\%$ (HS). The
+historical ES is very conservative (realised average loss on violation days $-4.18\%$, average predicted ES on the same
+days $-4.28\%$) but it fails the conditional Du--Escanciano test ($C_{ES} = 133$, $p<0.001$): its tail violations cluster,
+like those of the HS VaR. The AG-Normal ES is too small: on its 24 violation days the average return is $-2.98\%$ against
+a predicted ES of $-2.64\%$, so the McNeil--Frey test ($p = 0.003$) and the unconditional Du--Escanciano test ($p<0.001$)
+reject, and $Z_2 = -1.18$ is in the yellow zone. The thin Gaussian tail underestimates both the frequency and the size of
+the extreme losses. AG-$t$, AG-FHS and AG-GPD pass every test: the realised losses beyond the VaR ($-2.95\%$ to $-3.46\%$)
+are in line with the predicted ES, the McNeil--Frey residuals have a mean close to zero and $Z_2$ is green. On the FZ0 loss
+the three of them are significantly better than HS (Diebold--Mariano $-2.5$ to $-3.0$, $p \le 0.012$), and the 90\% MCS
+contains AG-FHS (best), AG-$t$, AG-GPD and AG-Normal, while HS is excluded ($p = 0.018$). At 5\% all approaches are in
+the green zone and in the MCS; the McNeil--Frey test still rejects the AG-Normal ($p<0.001$) and HS fails the conditional
+test, and the three non-Gaussian GARCH approaches are again significantly better than HS on the FZ0 loss.
+
+\paragraph{Calendar years (Table~\ref{tab:es_years}).} The FZ0 loss is highest in 2022 for every approach, and in that year
+the AG-Normal is the worst at 1\% (FZ0 2.06, 10 violations, $Z_2 = -3.42$, red zone) and is excluded from the MCS, while
+the historical ES does relatively well because its large and stable ES protects in a volatile year. In the calm years
+(2021, 2023, 2024) the conditional approaches have much lower losses than HS, whose ES is too far from the realised
+returns; in 2025 HS has the highest FZ0 (1.80 at 1\%) because the tariff shock came after a calm window. AG-FHS and
+AG-$t$ are in the MCS in every year except the short 2021 sample, where at 1\% there are no violations at all and the
+comparison is uninformative.
+
+The ES backtests by year (Tables~\ref{tab:es_years_tests_EWP} and \ref{tab:es_years_tests_SMI} in the Appendix) tell
+the same story. Almost all rejections of the GARCH approaches are concentrated in 2022: for the EWP the AG-Normal is
+rejected by McNeil--Frey and by the unconditional Du--Escanciano test at both levels, and the AG-$t$ by the
+unconditional test, while AG-FHS and AG-GPD are never rejected in 2022 and only in the yellow zone at 1\%. In the calm
+years 2023--2024 no GARCH approach is rejected. HS shows the opposite problem: it is rejected by the unconditional test
+in 2022 (too many violations, 30 at 5\%) and in 2023 (too few, 3 at 5\%), and by the conditional test in 2024--2026,
+because its violations come in clusters. In 2026 McNeil--Frey rejects all the GARCH approaches of the EWP at 5\%: the
+losses beyond the VaR were larger than predicted after the calm 2025 window. The SMI gives the same picture, with the
+AG-Normal again rejected in 2022 and the AG-Normal and AG-$t$ rejected by the unconditional test at 1\% in 2026. Within a
+single year the tests have very little power: at 1\% there are 0--10 violations per year, McNeil--Frey cannot be computed
+with fewer than three, and the conditional test is not reported with fewer than five violations because with an almost
+constant $H_t$ it rejects mechanically.
+
+\paragraph{Shortcomings.} HS reacts too slowly and its tail losses cluster; AG-Normal underestimates the tail; AG-$t$
+imposes a symmetric tail although the residuals are negatively skewed; AG-FHS can never predict a loss larger than
+the worst standardised residual of the window; AG-GPD depends on the choice of the threshold and is estimated on only
+about 126 exceedances. ES backtests also have low power: at 1\% the ES is assessed on 10--24 days, which is why the
+traffic light and the MCS are useful complements to the formal tests. Since returns are in USD, the ES measures the
+tail risk of a USD-based investor and includes the currency risk.
+\paragraph{SMI.} The results for the index are similar. At 1\% the AG-Normal ES is rejected by McNeil--Frey and by the
+unconditional Du--Escanciano test ($p<0.001$): on its 17 violation days the average return is $-3.10\%$ against a
+predicted ES of $-2.51\%$, and $Z_2 = -0.70$ is at the border of the yellow zone. The AG-$t$ ES is also rejected by
+McNeil--Frey ($p = 0.024$), since the symmetric $t$ tail underestimates the size of the losses of the index. HS passes the
+McNeil--Frey and unconditional tests but fails the conditional one ($C_{ES} = 158$, $p<0.001$). AG-FHS and AG-GPD pass
+every test (realised loss beyond the VaR $-3.15\%$ for both, against an average ES on the same days of $-3.11\%$ and
+$-2.98\%$). The differences in FZ0 loss are smaller than for the EWP, so no model is significantly better than HS in the
+Diebold--Mariano test at 1\% and the MCS keeps all five approaches (AG-$t$ has the lowest loss). At 5\% the AG-Normal is
+again rejected by McNeil--Frey ($p = 0.002$), HS by the conditional test, and all approaches are in the green zone and in
+the MCS. By calendar year the SMI shows the same pattern as the EWP: in 2022 the AG-Normal has the highest FZ0 at 1\%
+and the most negative $Z_2$ ($-2.06$, red zone), and in 2025 HS has the highest loss (2.02 at 1\%), because the tariff
+shock came after a calm window (Figure in the Appendix).
