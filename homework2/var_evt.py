@@ -88,6 +88,18 @@ def gev_sf(x, u, pg, m_theta, T, N_u):
     return N_u / T * (1 - H(x)) / max(1 - H(u), 1e-300)
 
 
+def gev_pit(x, u, pg, m_theta, body, T, N_u):
+    """PIT of a return with loss x under the GEV model, CONSISTENT with its VaR: PIT < alpha <=> violation of the VaR.
+    Tail (x > u): P(L > x) = 1 - H(x), H(x) = G(x)^(1/(m theta)) [slides 6_qrm_05_EVT p.48-51], the same daily distribution
+    whose quantile is the VaR. Body (x <= u): the empirical PIT `body`, rescaled linearly from [N(u)/T, 1] to
+    [1 - H(u), 1], so that the distribution function is continuous at u."""
+    H = lambda v: genextreme.cdf(v, *pg) ** (1 / m_theta)    # daily loss cdf implied by the GEV of the maxima
+    if x > u:
+        return 1 - H(x)
+    p_u, q_u = 1 - H(u), N_u / T                             # P(L > u): GEV model and empirical
+    return min(p_u + max(body - q_u, 0.0) * (1 - p_u) / (1 - q_u), 1 - 1e-6)
+
+
 def run_series(name):
     t0 = time.time()
     r = load_returns()[name].dropna()
@@ -101,21 +113,22 @@ def run_series(name):
         if k % REFIT == 0:                                   # re-estimation day
             M = block_maxima(L)                              # monthly maxima
             pg = fit_gev(M, pg)                              # GEV fit (M06, M07)
-            theta = extremal_index(L)                        # extremal index (M07)
+            theta = {a: extremal_index(L, u_q=1 - a) for a in ALPHAS}   # extremal index (M07), threshold u = 1 - alpha [slides 6_qrm_05_EVT p.52], as in HW1
             u = sample_quantile(L, GPD_U_Q)                  # GPD threshold (M08): loss quantile [slides 6_qrm_05_EVT p.70]
             pp = fit_gpd(L, u, pp)                           # GPD fit
             T, N_u = len(L), int((L > u).sum())              # sample size and number of exceedances
         row = {"n_obs": len(L), "n_blocks": len(L) // BLOCK, "gev_xi": -pg[0], "gev_mu": pg[1], "gev_sigma": pg[2],
-               "theta": theta, "gpd_u": u, "gpd_xi": pp[0], "gpd_beta": pp[1], "gpd_Nu": N_u}   # parameters of the day
+               "theta": theta[max(ALPHAS)], "theta99": theta[min(ALPHAS)], "gpd_u": u, "gpd_xi": pp[0], "gpd_beta": pp[1], "gpd_Nu": N_u}   # parameters of the day
         for a in ALPHAS:
             p = 1 - a                                        # loss quantile level
             row[f"M06_GEV_{a}"] = -genextreme.ppf(p ** BLOCK, *pg)                    # F(x)=G(x)^(1/m), i.i.d. case [p.46]
-            row[f"M07_GEVT_{a}"] = -genextreme.ppf(p ** (BLOCK * theta), *pg) if np.isfinite(theta) else np.nan   # (1-alpha)^(m theta) quantile of the GEV [p.51]
+            row[f"M07_GEVT_{a}"] = -genextreme.ppf(p ** (BLOCK * theta[a]), *pg) if np.isfinite(theta[a]) else np.nan   # (1-alpha)^(m theta) quantile of the GEV [p.51]
             row[f"M08_GPD_{a}"] = -var_gpd(u, pp[0], pp[1], T, N_u, a)                # GPD tail quantile [p.68]
         # PIT of the realised return r_t = -L_t: empirical cdf of the past returns in the body, EVT tail beyond u
         xt, body = Lall[i], ecdf_pit(-L, -Lall[i])            # loss of day t, empirical PIT of r_t
-        row["PIT_M06_GEV"] = gev_sf(xt, u, pg, BLOCK, T, N_u) if xt > u else body
-        row["PIT_M07_GEVT"] = (gev_sf(xt, u, pg, BLOCK * theta, T, N_u) if xt > u else body) if np.isfinite(theta) else np.nan
+        row["PIT_M06_GEV"] = gev_pit(xt, u, pg, BLOCK, body, T, N_u)          # consistent with the VaR of M06
+        th5 = theta[max(ALPHAS)]                              # the PIT needs one distribution: theta at the 95% threshold
+        row["PIT_M07_GEVT"] = gev_pit(xt, u, pg, BLOCK * th5, body, T, N_u) if np.isfinite(th5) else np.nan
         row["PIT_M08_GPD"] = gpd_sf(xt, u, pp[0], pp[1], T, N_u) if xt > u else body
         rows.append(row)
 
