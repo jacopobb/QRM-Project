@@ -11,7 +11,8 @@ have no complete 10-day return and are dropped from the evaluation.
   - Diebold-Mariano on all days with a Newey-West (Bartlett) variance with DM_LAGS = 2H = 20 lags. With only H lags the
     Bartlett weight of lag 9 is 1 - 9/11 = 0.18, so the MA(9) long-run variance is underestimated and the test
     over-rejects; TABLE T3.2 shows how the DM statistic changes with the number of lags (0 = no HAC correction);
-  - coverage: (i) t-test of H0: E[hit] = alpha on ALL days with a Newey-West variance (DM_LAGS lags);
+  - coverage: (i) z-test of H0: E[hit] = alpha on ALL days, with the long-run variance of overlapping hits computed
+    UNDER H0 (hit_rate_overlap). A Newey-West variance estimated on a handful of clustered hits is far too small;
     (ii) Kupiec UC and Christoffersen IND/CC on the non-overlapping sub-samples, repeated on all H = 10 possible
     offsets (days o, o+10, o+20, ...; o = 0..9), TABLE T3.3; T3.1 reports offset 0 and the range over the offsets.
     With ~125 non-overlapping 10-day periods only ~1.25 hits are expected at 1%: these tests have very low power
@@ -89,16 +90,30 @@ def run_series(name):
 
 
 # ------------------------------------------------------------------ tests for overlapping 10-day hits
-def hit_rate_hac(I, a, lags=DM_LAGS):
-    """t-test of H0: E[I_t] = alpha on ALL (overlapping) days. The hits of overlapping 10-day windows are
-    autocorrelated up to lag H-1, so the variance of the mean hit is the Newey-West long-run variance [slides Slide_MCS p.4].
-    Returns (t statistic, two-sided p-value); NaN if the hits have no variation (e.g. no hit at all)."""
+def overlap_factor(a, h=H):
+    """Variance inflation of the mean hit due to the overlap: 1 + 2 sum_{k<h} rho_k. Two h-day returns k days apart share
+    h-k days, so under H0 (serially uncorrelated daily returns) their correlation is 1 - k/h; rho_k = correlation of the
+    two hits, from the bivariate Normal probability below the alpha-quantile (reference case, no estimation on the few observed hits)."""
+    q = stats.norm.ppf(a)
+    x = np.linspace(q - 12, q, 20001); fx = stats.norm.pdf(x)   # P(X < q, Y < q) = integral of phi(x) Phi((q - rho x)/sqrt(1-rho^2))
+    p11 = []
+    for k in range(1, h):
+        rho = 1 - k / h
+        y = fx * stats.norm.cdf((q - rho * x) / np.sqrt(1 - rho**2))
+        p11.append(float(np.sum((y[1:] + y[:-1]) / 2) * (x[1] - x[0])))   # trapezoidal rule
+    return 1 + 2 * sum((p - a**2) / (a * (1 - a)) for p in p11)
+
+
+OVERLAP = {a: overlap_factor(a) for a in ALPHAS}             # about 4.2 at 1% and 5.5 at 5% for h = 10
+
+
+def hit_rate_overlap(I, a):
+    """z-test of H0: E[I_t] = alpha on ALL (overlapping) days: z = (hit rate - alpha) / sqrt(OVERLAP alpha (1-alpha) / n).
+    The variance is the one implied by H0, as in the binomial score test [slides 8_qrm_09_14_MC p.112], times the overlap
+    factor; it is defined also with zero hits. Returns (z statistic, two-sided p-value)."""
     I = np.asarray(I, float)
-    v = tl.nw_lrv(I, lags)
-    if v <= 0:
-        return np.nan, np.nan
-    t = (I.mean() - a) / np.sqrt(v / len(I))
-    return t, 2 * stats.norm.sf(abs(t))
+    z = (I.mean() - a) / np.sqrt(OVERLAP[a] * a * (1 - a) / len(I))
+    return z, 2 * stats.norm.sf(abs(z))
 
 
 def offset_tests(I, a):
@@ -149,13 +164,13 @@ def evaluate(name):
         for m, _ in MODELS10:
             v = d[f"{m}_{a}"].values
             I = (R < v).astype(int)                          # 10-day hits (overlapping)
-            t_hac, p_hac = hit_rate_hac(I, a)                # (i) all days, Newey-West variance
+            z_ov, p_ov = hit_rate_overlap(I, a)              # (i) all days, overlap-corrected variance under H0
             ot = offset_tests(I, a)                          # (ii) the 10 non-overlapping sub-samples
             offs.append(ot.assign(series=name, alpha=a, model=m))
             o0 = ot.iloc[0]                                  # offset 0 (days 0, 10, 20, ...), as in the previous version
             L[m] = {"lopez": tl.lopez_loss(R, v), "qa": tl.qa_loss(R, v), "tick": tl.tick_loss(R, v, a)}   # 1-day losses applied to 10-day returns
             rows.append({"series": name, "alpha": a, "model": m, "n": len(I), "hit_rate": I.mean(),
-                         "hitrate_HAC_t": t_hac, "hitrate_HAC_p": p_hac, "HAC_lags": DM_LAGS,
+                         "hitrate_overlap_z": z_ov, "hitrate_overlap_p": p_ov, "DM_HAC_lags": DM_LAGS,
                          "n_nonoverlap": int(o0.n), "hits_nonoverlap": int(o0.hits),
                          "UC_p_nonoverlap": o0.UC_p, "CC_p_nonoverlap": o0.CC_p,     # offset 0 [slides 8_qrm_09_14_MC p.17]
                          "UC_p_offsets_min": ot.UC_p.min(), "UC_p_offsets_median": ot.UC_p.median(),
