@@ -1,469 +1,469 @@
-Date,n_stocks_violating,SMI_violates,EWP_violates,type,stocks,event
-2025-04-07,15,True,True,GLOBAL,"Roche, Novartis, Nestle, ABB, Zurich, Richemont, SwissRe, Lonza, Givaudan, Holcim, Sika, SwissLife, Geberit, Swisscom, HelvetiaBaloise",US tariff sell-off
-2022-01-24,14,True,True,GLOBAL,"Roche, Novartis, Nestle, UBS, ABB, Zurich, Richemont, Lonza, Givaudan, Holcim, Sika, SwissLife, Geberit, HelvetiaBaloise",
-2026-03-03,13,True,True,GLOBAL,"Novartis, Nestle, UBS, ABB, Zurich, Richemont, SwissRe, Lonza, Givaudan, Sika, SwissLife, Geberit, HelvetiaBaloise",
-2025-04-04,13,True,True,GLOBAL,"Roche, Novartis, Nestle, ABB, Zurich, Richemont, SwissRe, Lonza, Holcim, Sika, SwissLife, Geberit, HelvetiaBaloise",US tariff sell-off
-2022-12-15,13,True,True,GLOBAL,"Roche, Novartis, Nestle, UBS, ABB, Zurich, Richemont, SwissRe, Lonza, Holcim, Sika, SwissLife, Geberit",
-2023-03-15,13,True,True,GLOBAL,"Roche, UBS, ABB, Zurich, Richemont, SwissRe, Lonza, Holcim, Sika, SwissLife, Geberit, Swisscom, HelvetiaBaloise",Credit Suisse crisis
-2022-02-24,12,True,True,GLOBAL,"Novartis, Nestle, UBS, Zurich, Richemont, SwissRe, Holcim, Sika, SwissLife, Geberit, Swisscom, HelvetiaBaloise",Russia invades Ukraine
-2025-04-09,12,True,True,GLOBAL,"Roche, Novartis, Nestle, UBS, ABB, Zurich, Richemont, SwissRe, Lonza, Holcim, Sika, HelvetiaBaloise",
-2022-05-09,11,True,True,GLOBAL,"Novartis, Nestle, UBS, Zurich, Richemont, Lonza, Givaudan, Holcim, Sika, Geberit, Swisscom",
-2026-03-02,10,True,True,GLOBAL,"Roche, Nestle, ABB, Zurich, Richemont, SwissRe, Holcim, SwissLife, Geberit, HelvetiaBaloise",
-2022-06-10,10,True,True,GLOBAL,"Novartis, UBS, ABB, Zurich, SwissRe, Holcim, Sika, SwissLife, Geberit, Swisscom",
-2022-04-19,9,True,True,GLOBAL,"Roche, Nestle, Zurich, SwissRe, Lonza, Givaudan, SwissLife, Geberit, Swisscom",
-2022-03-04,9,True,True,GLOBAL,"Novartis, UBS, ABB, Zurich, Richemont, Lonza, Holcim, Sika, Geberit",
-2022-07-05,9,True,True,GLOBAL,"UBS, Zurich, Richemont, SwissRe, Holcim, Sika, SwissLife, Swisscom, HelvetiaBaloise",
-2022-09-01,9,True,True,GLOBAL,"Nestle, UBS, Zurich, Richemont, Givaudan, Sika, SwissLife, Geberit, HelvetiaBaloise",
-2023-03-07,8,True,True,GLOBAL,"Roche, UBS, SwissRe, Lonza, Sika, SwissLife, Swisscom, HelvetiaBaloise",
-2022-01-10,8,True,True,GLOBAL,"Roche, Nestle, ABB, Richemont, Lonza, Givaudan, Sika, Geberit",
-2026-06-01,8,True,True,GLOBAL,"Roche, Novartis, Nestle, Givaudan, Sika, SwissLife, Geberit, HelvetiaBaloise",
-2024-08-02,7,True,True,GLOBAL,"UBS, ABB, SwissRe, Lonza, Holcim, Sika, Geberit","Global sell-off (US jobs, yen carry)"
-2025-05-12,7,False,False,SECTOR/MIXED,"Nestle, SwissRe, Lonza, SwissLife, Geberit, Swisscom, HelvetiaBaloise",
-2025-11-18,7,True,True,GLOBAL,"Novartis, ABB, Zurich, Richemont, Holcim, SwissLife, Geberit",
-2022-06-13,7,False,False,SECTOR/MIXED,"Novartis, UBS, ABB, Lonza, SwissLife, Geberit, HelvetiaBaloise",US inflation / Fed sell-off
-2022-09-22,7,True,True,GLOBAL,"UBS, SwissRe, Givaudan, Holcim, Sika, SwissLife, Geberit",
-2024-01-03,7,False,True,GLOBAL,"UBS, ABB, Richemont, Givaudan, Holcim, Sika, Geberit",
-2024-08-05,7,True,True,GLOBAL,"Roche, Novartis, Zurich, SwissRe, SwissLife, Swisscom, HelvetiaBaloise",Yen carry-trade unwind
-2021-11-26,7,False,False,SECTOR/MIXED,"UBS, ABB, Zurich, Richemont, SwissRe, SwissLife, HelvetiaBaloise",Omicron variant
-2026-09-09,7,True,True,GLOBAL,"Nestle, ABB, Richemont, Lonza, Holcim, Sika, Geberit",
-2022-09-23,6,False,False,SECTOR/MIXED,"UBS, Zurich, SwissRe, Holcim, SwissLife, HelvetiaBaloise",
-2022-09-13,6,True,True,GLOBAL,"Novartis, ABB, Lonza, Givaudan, Sika, Geberit",
-2022-11-03,6,True,True,GLOBAL,"Nestle, Lonza, Givaudan, Sika, Geberit, Swisscom",
-2025-03-31,6,True,True,GLOBAL,"Roche, UBS, ABB, Zurich, Richemont, Lonza",
-2024-11-06,6,True,True,GLOBAL,"Roche, Nestle, Lonza, Givaudan, Geberit, Swisscom",
-2022-04-25,6,False,False,SECTOR/MIXED,"ABB, Richemont, Lonza, Sika, SwissLife, HelvetiaBaloise",
-2022-08-05,6,True,False,GLOBAL,"Nestle, ABB, Richemont, Lonza, Givaudan, Geberit",
-2023-08-02,6,True,True,GLOBAL,"UBS, Richemont, SwissRe, Givaudan, SwissLife, HelvetiaBaloise",
-2023-05-17,5,False,False,SECTOR/MIXED,"Novartis, Zurich, Lonza, Givaudan, Swisscom",
-2023-09-05,5,True,False,GLOBAL,"Roche, Novartis, Nestle, Sika, Swisscom",
-2024-11-12,5,False,False,SECTOR/MIXED,"ABB, Zurich, Holcim, SwissLife, Swisscom",
-2024-12-18,5,True,True,GLOBAL,"Roche, Nestle, SwissRe, Givaudan, Swisscom",
-2026-01-07,5,False,False,SECTOR/MIXED,"Nestle, Zurich, Richemont, SwissLife, HelvetiaBaloise",
-2022-02-14,5,False,False,SECTOR/MIXED,"UBS, Zurich, SwissRe, SwissLife, HelvetiaBaloise",
-2022-03-01,5,False,False,SECTOR/MIXED,"UBS, Zurich, Richemont, SwissRe, HelvetiaBaloise",
-2021-12-17,5,False,True,GLOBAL,"UBS, ABB, Richemont, Sika, Geberit",
-2022-01-06,5,True,True,GLOBAL,"ABB, Richemont, Givaudan, Sika, Geberit",
-2022-03-08,5,False,False,SECTOR/MIXED,"Novartis, Nestle, Lonza, Givaudan, Geberit",
-2024-04-02,5,True,True,GLOBAL,"Novartis, Holcim, Sika, Geberit, Swisscom",
-2023-06-09,5,False,False,SECTOR/MIXED,"SwissRe, Lonza, Givaudan, Sika, Geberit",
-2023-03-13,5,False,False,SECTOR/MIXED,"UBS, Richemont, SwissRe, Holcim, HelvetiaBaloise",
-2026-03-18,4,True,False,GLOBAL,"Roche, Novartis, Nestle, Swisscom",
-2022-04-06,4,False,False,SECTOR/MIXED,"Richemont, Holcim, Sika, Geberit",
-2025-07-28,4,True,True,GLOBAL,"Nestle, Zurich, Swisscom, HelvetiaBaloise",
-2025-03-11,4,True,True,GLOBAL,"Roche, Novartis, Nestle, Zurich",
-2025-04-03,4,False,False,SECTOR/MIXED,"UBS, ABB, Richemont, Holcim",US tariffs announced
-2023-07-06,4,True,True,GLOBAL,"Roche, UBS, Richemont, Holcim",
-2023-05-24,4,False,True,GLOBAL,"Zurich, SwissRe, Lonza, HelvetiaBaloise",
-2025-03-04,4,False,False,SECTOR/MIXED,"UBS, ABB, Holcim, Sika",
-2026-07-08,4,False,True,GLOBAL,"Givaudan, Holcim, Sika, Geberit",
-2022-01-14,4,False,False,SECTOR/MIXED,"ABB, Lonza, Givaudan, Sika",
-2026-07-06,4,False,False,SECTOR/MIXED,"Roche, Novartis, Geberit, Swisscom",
-2023-02-02,4,False,False,SECTOR/MIXED,"Roche, Novartis, ABB, Zurich",
-2021-11-23,4,False,False,SECTOR/MIXED,"Roche, Lonza, Givaudan, Geberit",
-2024-01-17,4,False,True,GLOBAL,"Zurich, Lonza, SwissLife, Geberit",
-2022-10-19,4,True,False,GLOBAL,"Novartis, Nestle, Lonza, Geberit",
-2024-02-08,4,False,False,SECTOR/MIXED,"Novartis, Zurich, SwissRe, HelvetiaBaloise",
-2023-10-20,4,False,False,SECTOR/MIXED,"Zurich, SwissRe, Holcim, SwissLife",
-2024-04-30,4,False,True,GLOBAL,"UBS, Lonza, Holcim, Swisscom",
-2024-02-13,4,True,True,GLOBAL,"Richemont, Holcim, Sika, Geberit",
-2024-09-20,4,True,False,GLOBAL,"Nestle, Richemont, Holcim, Sika",
-2022-05-06,4,False,False,SECTOR/MIXED,"Lonza, Givaudan, Sika, Geberit",
-2026-01-28,4,True,True,GLOBAL,"Roche, Novartis, UBS, Lonza",
-2022-04-12,4,True,False,GLOBAL,"Roche, Novartis, UBS, Givaudan",
-2022-06-14,4,False,False,SECTOR/MIXED,"Novartis, Givaudan, Sika, Geberit",
-2022-04-26,3,False,False,SECTOR/MIXED,"Nestle, SwissLife, Geberit",
-2025-10-29,3,False,True,GLOBAL,"Givaudan, Geberit, Swisscom",
-2025-11-04,3,False,False,SECTOR/MIXED,"ABB, Richemont, Swisscom",
-2025-05-08,3,False,False,SECTOR/MIXED,"Roche, SwissRe, Swisscom",
-2025-03-27,3,False,False,SECTOR/MIXED,"Roche, UBS, Holcim",
-2021-12-20,3,False,False,SECTOR/MIXED,"SwissRe, SwissLife, HelvetiaBaloise",
-2026-03-19,3,False,False,SECTOR/MIXED,"Richemont, Sika, Geberit",
-2026-04-22,3,False,False,SECTOR/MIXED,"Zurich, SwissRe, HelvetiaBaloise",
-2021-12-14,3,True,False,GLOBAL,"Roche, Sika, Geberit",
-2026-03-12,3,False,False,SECTOR/MIXED,"Roche, Holcim, SwissLife",
-2026-04-21,3,False,False,SECTOR/MIXED,"Novartis, Nestle, Lonza",
-2026-01-21,3,False,False,SECTOR/MIXED,"Nestle, Zurich, SwissRe",
-2025-09-02,3,False,False,SECTOR/MIXED,"UBS, ABB, Sika",
-2024-12-10,3,True,True,GLOBAL,"Nestle, UBS, Sika",
-2024-12-19,3,False,False,SECTOR/MIXED,"Roche, UBS, ABB",
-2022-08-22,3,False,True,GLOBAL,"ABB, Richemont, Lonza",
-2022-09-16,3,False,False,SECTOR/MIXED,"UBS, ABB, Richemont",
-2022-09-26,3,False,False,SECTOR/MIXED,"Roche, SwissRe, Swisscom",
-2022-08-23,3,False,False,SECTOR/MIXED,"Roche, Novartis, Nestle",
-2024-03-21,3,False,False,SECTOR/MIXED,"Roche, Zurich, HelvetiaBaloise",
-2024-04-05,3,True,False,GLOBAL,"Roche, Novartis, Nestle",
-2024-04-16,3,True,True,GLOBAL,"SwissRe, Swisscom, HelvetiaBaloise",
-2024-07-15,3,False,False,SECTOR/MIXED,"Nestle, Richemont, Givaudan",
-2024-05-28,3,False,False,SECTOR/MIXED,"Lonza, Sika, HelvetiaBaloise",
-2024-06-21,3,True,True,GLOBAL,"UBS, ABB, Holcim",
-2024-04-12,3,False,False,SECTOR/MIXED,"Zurich, Richemont, Givaudan",
-2024-03-14,3,True,True,GLOBAL,"Roche, SwissLife, HelvetiaBaloise",
-2024-04-10,3,False,False,SECTOR/MIXED,"UBS, Lonza, Geberit",
-2023-09-27,3,False,False,SECTOR/MIXED,"Nestle, UBS, SwissLife",
-2023-05-10,3,False,False,SECTOR/MIXED,"Novartis, Nestle, Swisscom",
-2023-05-23,3,False,False,SECTOR/MIXED,"Richemont, Holcim, Sika",
-2023-06-19,3,False,False,SECTOR/MIXED,"Lonza, Sika, Geberit",
-2023-06-07,3,False,False,SECTOR/MIXED,"Roche, Lonza, Givaudan",
-2023-06-20,3,False,False,SECTOR/MIXED,"UBS, Sika, Geberit",
-2023-10-19,3,False,False,SECTOR/MIXED,"Roche, Novartis, Nestle",
-2023-12-14,3,False,False,SECTOR/MIXED,"Roche, Zurich, SwissRe",
-2023-07-31,3,False,False,SECTOR/MIXED,"Zurich, SwissRe, Holcim",
-2023-04-05,3,False,False,SECTOR/MIXED,"Holcim, Sika, Geberit",
-2023-04-17,3,False,False,SECTOR/MIXED,"UBS, SwissRe, HelvetiaBaloise",
-2023-04-26,3,True,False,GLOBAL,"Roche, Novartis, ABB",
-2022-12-16,3,False,False,SECTOR/MIXED,"Zurich, Swisscom, HelvetiaBaloise",
-2023-01-26,3,False,False,SECTOR/MIXED,"Roche, Novartis, Nestle",
-2023-03-10,3,False,False,SECTOR/MIXED,"UBS, ABB, Zurich",
-2023-02-28,3,True,False,GLOBAL,"Novartis, Nestle, Givaudan",
-2021-11-19,3,False,False,SECTOR/MIXED,"UBS, Zurich, SwissLife",
-2026-09-28,2,False,False,LOCAL,"Swisscom, HelvetiaBaloise",
-2026-09-22,2,False,False,LOCAL,"UBS, Zurich",
-2026-07-23,2,False,False,LOCAL,"Nestle, Givaudan",
-2021-10-21,2,False,False,LOCAL,"ABB, HelvetiaBaloise",
-2026-07-21,2,False,False,LOCAL,"Nestle, SwissRe",
-2026-07-16,2,False,False,LOCAL,"UBS, ABB",
-2026-05-28,2,False,False,LOCAL,"Zurich, SwissLife",
-2026-05-21,2,False,False,LOCAL,"SwissRe, HelvetiaBaloise",
-2026-05-12,2,False,False,LOCAL,"ABB, SwissRe",
-2026-05-04,2,False,False,LOCAL,"Holcim, HelvetiaBaloise",
-2026-04-29,2,False,False,LOCAL,"SwissRe, SwissLife",
-2026-04-24,2,False,False,LOCAL,"Novartis, Lonza",
-2023-01-05,2,False,False,LOCAL,"Roche, Zurich",
-2023-05-03,2,False,False,LOCAL,"SwissLife, HelvetiaBaloise",
-2026-09-18,2,False,False,LOCAL,"Nestle, Swisscom",
-2026-09-14,2,False,False,LOCAL,"UBS, ABB",
-2026-09-07,2,False,False,LOCAL,"Novartis, SwissRe",
-2026-04-20,2,False,False,LOCAL,"Nestle, Lonza",
-2026-03-05,2,False,False,LOCAL,"Novartis, Geberit",
-2026-02-04,2,False,False,LOCAL,"UBS, Holcim",
-2026-01-15,2,False,False,LOCAL,"Richemont, Geberit",
-2022-04-05,2,False,False,LOCAL,"UBS, Holcim",
-2022-03-07,2,False,False,LOCAL,"Nestle, SwissLife",
-2023-05-30,2,False,False,LOCAL,"Novartis, Nestle",
-2023-02-24,2,True,False,GLOBAL,"Roche, Richemont",
-2023-02-09,2,False,False,LOCAL,"Zurich, Givaudan",
-2023-02-06,2,False,False,LOCAL,"Richemont, Geberit",
-2023-01-19,2,False,False,LOCAL,"UBS, ABB",
-2022-02-04,2,False,False,LOCAL,"Zurich, SwissRe",
-2025-12-05,2,False,False,LOCAL,"SwissRe, HelvetiaBaloise",
-2025-11-14,2,False,False,LOCAL,"SwissRe, Holcim",
-2025-11-03,2,False,False,LOCAL,"Lonza, Sika",
-2025-10-31,2,False,False,LOCAL,"Zurich, SwissRe",
-2025-10-28,2,False,False,LOCAL,"Novartis, Sika",
-2025-10-16,2,False,False,LOCAL,"Zurich, HelvetiaBaloise",
-2025-09-25,2,False,False,LOCAL,"UBS, HelvetiaBaloise",
-2025-09-24,2,True,True,GLOBAL,"Lonza, Sika",
-2025-08-06,2,False,False,LOCAL,"Roche, Novartis",
-2025-07-30,2,False,False,LOCAL,"Nestle, SwissRe",
-2025-07-17,2,False,False,LOCAL,"Novartis, Richemont",
-2025-07-11,2,True,False,GLOBAL,"Roche, Novartis",
-2023-08-17,2,False,False,LOCAL,"ABB, Geberit",
-2023-08-11,2,False,False,LOCAL,"Zurich, SwissRe",
-2023-07-20,2,False,False,LOCAL,"Nestle, Givaudan",
-2023-06-28,2,False,False,LOCAL,"SwissLife, HelvetiaBaloise",
-2025-06-13,2,True,True,GLOBAL,"Holcim, Sika",
-2022-06-08,2,False,False,LOCAL,"UBS, Zurich",
-2022-05-31,2,False,False,LOCAL,"ABB, Givaudan",
-2022-05-19,2,False,False,LOCAL,"Nestle, Zurich",
-2022-05-05,2,False,False,LOCAL,"SwissRe, Swisscom",
-2022-04-22,2,False,False,LOCAL,"ABB, SwissLife",
-2025-03-14,2,False,False,LOCAL,"Givaudan, SwissLife",
-2025-03-10,2,False,False,LOCAL,"Richemont, Lonza",
-2025-02-19,2,False,True,GLOBAL,"SwissRe, Holcim",
-2025-01-10,2,True,True,GLOBAL,"Nestle, Zurich",
-2023-10-17,2,False,False,LOCAL,"Lonza, Sika",
-2023-10-12,2,False,False,LOCAL,"Nestle, HelvetiaBaloise",
-2023-10-03,2,False,False,LOCAL,"Novartis, Holcim",
-2023-09-21,2,False,False,LOCAL,"Roche, UBS",
-2023-09-06,2,False,False,LOCAL,"UBS, Richemont",
-2024-11-08,2,False,False,LOCAL,"Richemont, Sika",
-2024-10-29,2,True,False,GLOBAL,"Novartis, Nestle",
-2022-07-22,2,False,False,LOCAL,"Lonza, Sika",
-2022-07-14,2,False,False,LOCAL,"Givaudan, Swisscom",
-2022-07-12,2,False,False,LOCAL,"Lonza, Givaudan",
-2024-10-03,2,False,False,LOCAL,"Sika, Geberit",
-2024-09-04,2,False,False,LOCAL,"Nestle, Richemont",
-2024-07-23,2,False,False,LOCAL,"Roche, Givaudan",
-2024-07-18,2,True,False,GLOBAL,"Novartis, ABB",
-2024-06-13,2,False,False,LOCAL,"UBS, Sika",
-2024-04-24,2,False,False,LOCAL,"Roche, UBS",
-2023-10-18,2,False,False,LOCAL,"ABB, Geberit",
-2022-09-20,2,False,False,LOCAL,"Swisscom, HelvetiaBaloise",
-2022-08-11,2,False,False,LOCAL,"Roche, Novartis",
-2022-08-09,2,False,False,LOCAL,"Sika, Geberit",
-2024-02-01,2,False,False,LOCAL,"Roche, UBS",
-2024-01-31,2,False,False,LOCAL,"Novartis, Holcim",
-2024-01-23,2,True,False,GLOBAL,"Nestle, Givaudan",
-2022-11-29,2,False,False,LOCAL,"Nestle, Givaudan",
-2022-11-14,2,False,False,LOCAL,"Roche, Sika",
-2022-10-28,2,False,False,LOCAL,"Richemont, SwissRe",
-2022-10-27,2,False,False,LOCAL,"Roche, Lonza",
-2026-06-18,2,False,False,LOCAL,"Roche, Novartis",
-2022-01-28,2,False,False,LOCAL,"ABB, Givaudan",
-2026-08-18,2,False,False,LOCAL,"ABB, Holcim",
-2021-11-22,2,False,False,LOCAL,"Lonza, Geberit",
-2021-11-05,2,False,False,LOCAL,"Lonza, Givaudan",
-2026-09-30,1,False,False,LOCAL,Holcim,
-2021-11-11,1,False,False,LOCAL,Zurich,
-2021-11-15,1,False,False,LOCAL,Geberit,
-2021-11-16,1,False,False,LOCAL,Geberit,
-2021-11-18,1,False,False,LOCAL,Holcim,
-2021-11-30,1,False,False,LOCAL,Nestle,
-2026-08-03,1,False,False,LOCAL,Novartis,
-2026-08-06,1,False,False,LOCAL,Zurich,
-2026-05-11,1,False,False,LOCAL,SwissLife,
-2026-05-07,1,False,False,LOCAL,SwissRe,
-2026-04-27,1,False,False,LOCAL,Swisscom,
-2022-12-30,1,False,False,LOCAL,SwissRe,
-2023-04-27,1,False,False,LOCAL,Nestle,
-2023-04-25,1,False,False,LOCAL,Lonza,
-2023-04-14,1,False,False,LOCAL,SwissRe,
-2023-04-12,1,False,False,LOCAL,Zurich,
-2023-03-30,1,False,False,LOCAL,Swisscom,
-2023-03-24,1,False,False,LOCAL,Geberit,
-2023-03-09,1,False,False,LOCAL,Novartis,
-2026-09-15,1,False,False,LOCAL,UBS,
-2026-09-08,1,True,False,GLOBAL,Novartis,
-2026-09-04,1,False,False,LOCAL,Lonza,
-2026-04-23,1,False,False,LOCAL,UBS,
-2026-04-15,1,False,False,LOCAL,Novartis,
-2024-02-16,1,False,False,LOCAL,SwissRe,
-2024-02-09,1,False,False,LOCAL,Nestle,
-2024-02-06,1,False,False,LOCAL,UBS,
-2024-01-25,1,False,False,LOCAL,Lonza,
-2024-01-19,1,False,False,LOCAL,ABB,
-2024-01-11,1,False,False,LOCAL,Nestle,
-2024-01-10,1,False,False,LOCAL,Sika,
-2024-01-09,1,False,False,LOCAL,Swisscom,
-2023-12-18,1,False,False,LOCAL,Holcim,
-2022-12-12,1,False,False,LOCAL,HelvetiaBaloise,
-2022-12-05,1,False,False,LOCAL,Nestle,
-2022-11-11,1,False,False,LOCAL,Novartis,
-2022-11-01,1,False,False,LOCAL,Lonza,
-2021-10-29,1,False,False,LOCAL,Givaudan,
-2026-07-13,1,False,False,LOCAL,Roche,
-2026-07-07,1,False,False,LOCAL,ABB,
-2023-11-16,1,False,False,LOCAL,HelvetiaBaloise,
-2023-11-10,1,False,False,LOCAL,Richemont,
-2023-11-08,1,False,False,LOCAL,SwissLife,
-2023-11-06,1,False,False,LOCAL,Geberit,
-2023-11-02,1,False,False,LOCAL,Swisscom,
-2023-10-31,1,False,False,LOCAL,Roche,
-2023-10-27,1,False,False,LOCAL,Novartis,
-2024-03-13,1,False,False,LOCAL,Geberit,
-2024-03-07,1,False,False,LOCAL,Novartis,
-2024-02-28,1,False,False,LOCAL,Swisscom,
-2024-02-22,1,False,False,LOCAL,Nestle,
-2022-09-14,1,False,False,LOCAL,Nestle,
-2022-09-08,1,False,False,LOCAL,HelvetiaBaloise,
-2022-09-05,1,False,False,LOCAL,Holcim,
-2022-08-26,1,False,False,LOCAL,Richemont,
-2022-08-15,1,False,False,LOCAL,Zurich,
-2024-06-10,1,False,False,LOCAL,Nestle,
-2024-05-21,1,False,False,LOCAL,Lonza,
-2024-05-17,1,False,False,LOCAL,SwissLife,
-2024-05-13,1,False,False,LOCAL,Holcim,
-2024-04-04,1,False,False,LOCAL,Givaudan,
-2024-04-03,1,False,False,LOCAL,SwissRe,
-2024-03-25,1,False,False,LOCAL,ABB,
-2024-03-18,1,False,False,LOCAL,Richemont,
-2022-10-21,1,False,False,LOCAL,Sika,
-2022-10-11,1,False,False,LOCAL,Givaudan,
-2022-10-07,1,False,False,LOCAL,Geberit,
-2022-10-06,1,False,False,LOCAL,SwissRe,
-2022-10-05,1,False,False,LOCAL,Swisscom,
-2022-09-29,1,False,False,LOCAL,Richemont,
-2023-12-01,1,False,False,LOCAL,SwissRe,
-2023-11-22,1,False,False,LOCAL,HelvetiaBaloise,
-2024-10-04,1,False,False,LOCAL,Givaudan,
-2024-10-01,1,False,False,LOCAL,Roche,
-2024-09-30,1,False,False,LOCAL,Geberit,
-2024-09-19,1,False,False,LOCAL,Swisscom,
-2024-09-11,1,False,False,LOCAL,Novartis,
-2024-09-09,1,False,False,LOCAL,Roche,
-2024-09-05,1,False,False,LOCAL,Novartis,
-2024-09-03,1,False,False,LOCAL,Roche,
-2024-08-15,1,False,False,LOCAL,Geberit,
-2024-07-29,1,False,False,LOCAL,Holcim,
-2024-07-25,1,False,False,LOCAL,Nestle,
-2024-07-19,1,False,False,LOCAL,Zurich,
-2024-07-02,1,False,False,LOCAL,SwissRe,
-2024-06-28,1,False,False,LOCAL,Givaudan,
-2024-06-26,1,False,False,LOCAL,Roche,
-2024-06-25,1,False,False,LOCAL,UBS,
-2023-09-13,1,False,False,LOCAL,ABB,
-2023-09-11,1,False,False,LOCAL,HelvetiaBaloise,
-2023-08-24,1,False,False,LOCAL,Sika,
-2024-12-03,1,False,False,LOCAL,SwissLife,
-2024-11-15,1,False,False,LOCAL,Lonza,
-2024-10-31,1,False,False,LOCAL,Swisscom,
-2024-10-30,1,False,False,LOCAL,UBS,
-2024-10-07,1,False,False,LOCAL,SwissRe,
-2022-08-03,1,False,False,LOCAL,Swisscom,
-2022-08-02,1,False,False,LOCAL,Holcim,
-2022-07-29,1,False,False,LOCAL,Roche,
-2022-07-26,1,False,False,LOCAL,UBS,
-2022-07-20,1,False,False,LOCAL,Nestle,
-2022-06-23,1,False,False,LOCAL,Swisscom,
-2022-06-16,1,False,False,LOCAL,SwissLife,
-2022-06-09,1,False,False,LOCAL,Lonza,
-2025-01-22,1,False,False,LOCAL,Swisscom,
-2025-01-17,1,False,False,LOCAL,Novartis,
-2025-01-16,1,False,False,LOCAL,Geberit,
-2025-01-13,1,False,False,LOCAL,Holcim,
-2025-01-03,1,False,False,LOCAL,Richemont,
-2024-12-13,1,False,False,LOCAL,Lonza,
-2024-12-12,1,False,False,LOCAL,HelvetiaBaloise,
-2024-12-04,1,False,False,LOCAL,Novartis,
-2023-10-11,1,False,False,LOCAL,Richemont,
-2023-10-06,1,False,False,LOCAL,Nestle,
-2023-10-02,1,False,False,LOCAL,Zurich,
-2023-09-26,1,False,False,LOCAL,Nestle,
-2023-09-25,1,False,False,LOCAL,Swisscom,
-2023-09-22,1,False,False,LOCAL,Holcim,
-2023-09-20,1,False,False,LOCAL,HelvetiaBaloise,
-2023-09-18,1,False,True,GLOBAL,Lonza,
-2025-03-20,1,False,False,LOCAL,Richemont,
-2025-03-19,1,False,False,LOCAL,Swisscom,
-2025-03-07,1,False,False,LOCAL,Richemont,
-2025-03-06,1,False,False,LOCAL,Richemont,
-2025-03-05,1,False,False,LOCAL,Givaudan,
-2025-02-26,1,False,False,LOCAL,Novartis,
-2025-02-24,1,False,False,LOCAL,ABB,
-2025-02-18,1,False,False,LOCAL,Lonza,
-2025-02-14,1,False,False,LOCAL,Novartis,
-2025-02-13,1,False,False,LOCAL,Swisscom,
-2025-02-04,1,False,False,LOCAL,UBS,
-2025-02-03,1,False,False,LOCAL,Sika,
-2025-01-31,1,False,False,LOCAL,Nestle,
-2025-01-29,1,False,False,LOCAL,Lonza,
-2025-01-27,1,False,False,LOCAL,ABB,
-2025-01-24,1,False,False,LOCAL,Givaudan,
-2023-06-02,1,False,False,LOCAL,Swisscom,
-2023-06-01,1,False,False,LOCAL,HelvetiaBaloise,
-2025-06-10,1,False,False,LOCAL,UBS,
-2025-06-03,1,False,False,LOCAL,SwissRe,
-2025-05-20,1,False,False,LOCAL,UBS,
-2025-05-19,1,False,False,LOCAL,Holcim,
-2025-05-16,1,False,False,LOCAL,SwissLife,
-2025-05-07,1,False,False,LOCAL,Roche,
-2022-06-07,1,False,False,LOCAL,Swisscom,
-2022-05-20,1,False,False,LOCAL,Richemont,
-2022-05-18,1,False,False,LOCAL,Nestle,
-2022-05-11,1,False,False,LOCAL,Roche,
-2022-05-02,1,False,False,LOCAL,ABB,
-2025-03-28,1,False,False,LOCAL,Swisscom,
-2025-03-24,1,False,False,LOCAL,Nestle,
-2025-03-21,1,False,False,LOCAL,Givaudan,
-2025-07-22,1,False,False,LOCAL,Givaudan,
-2025-07-03,1,False,False,LOCAL,Novartis,
-2025-07-02,1,False,False,LOCAL,Zurich,
-2025-06-25,1,False,False,LOCAL,Nestle,
-2025-06-17,1,False,False,LOCAL,ABB,
-2025-06-16,1,False,False,LOCAL,Roche,
-2023-08-10,1,False,False,LOCAL,ABB,
-2023-08-07,1,False,False,LOCAL,Sika,
-2023-08-03,1,False,False,LOCAL,Swisscom,
-2023-07-21,1,False,False,LOCAL,Lonza,
-2023-07-17,1,False,False,LOCAL,Richemont,
-2023-07-07,1,False,False,LOCAL,Novartis,
-2023-07-04,1,False,False,LOCAL,Holcim,
-2023-07-03,1,False,False,LOCAL,Novartis,
-2023-06-26,1,False,False,LOCAL,Novartis,
-2023-06-12,1,False,False,LOCAL,Swisscom,
-2025-10-09,1,False,False,LOCAL,Richemont,
-2025-10-08,1,False,False,LOCAL,Sika,
-2025-10-07,1,False,False,LOCAL,Lonza,
-2025-10-03,1,False,False,LOCAL,Holcim,
-2025-09-18,1,False,False,LOCAL,Swisscom,
-2025-09-12,1,False,False,LOCAL,Novartis,
-2025-09-10,1,False,False,LOCAL,Givaudan,
-2025-09-09,1,False,False,LOCAL,Nestle,
-2025-09-01,1,False,False,LOCAL,HelvetiaBaloise,
-2025-08-28,1,False,False,LOCAL,Swisscom,
-2025-08-21,1,False,False,LOCAL,Geberit,
-2025-08-20,1,False,False,LOCAL,Geberit,
-2025-08-14,1,False,False,LOCAL,SwissRe,
-2025-08-08,1,False,False,LOCAL,SwissRe,
-2025-07-29,1,False,False,LOCAL,Sika,
-2025-07-24,1,False,False,LOCAL,Nestle,
-2023-02-03,1,False,False,LOCAL,Holcim,
-2023-01-11,1,False,False,LOCAL,SwissRe,
-2023-01-10,1,False,False,LOCAL,Novartis,
-2022-02-03,1,False,False,LOCAL,Roche,
-2026-01-13,1,False,True,GLOBAL,Sika,
-2026-01-08,1,False,False,LOCAL,ABB,
-2026-01-05,1,False,False,LOCAL,Nestle,
-2025-12-17,1,False,False,LOCAL,Holcim,
-2025-12-11,1,False,False,LOCAL,Givaudan,
-2025-12-03,1,False,False,LOCAL,SwissRe,
-2025-12-01,1,False,False,LOCAL,HelvetiaBaloise,
-2025-11-17,1,False,False,LOCAL,Givaudan,
-2025-10-27,1,False,False,LOCAL,Sika,
-2025-10-23,1,False,False,LOCAL,Roche,
-2025-10-17,1,False,False,LOCAL,UBS,
-2025-10-13,1,False,False,LOCAL,Swisscom,
-2026-01-29,1,False,False,LOCAL,Givaudan,
-2026-01-16,1,False,False,LOCAL,Richemont,
-2022-04-08,1,False,False,LOCAL,Zurich,
-2022-04-04,1,False,False,LOCAL,Zurich,
-2022-04-01,1,False,False,LOCAL,Swisscom,
-2022-03-31,1,False,False,LOCAL,Swisscom,
-2022-03-30,1,False,False,LOCAL,ABB,
-2022-02-25,1,False,False,LOCAL,SwissRe,
-2023-05-31,1,False,False,LOCAL,Richemont,
-2023-05-25,1,False,False,LOCAL,Novartis,
-2023-05-11,1,False,False,LOCAL,SwissLife,
-2023-05-09,1,False,False,LOCAL,Holcim,
-2023-05-04,1,False,False,LOCAL,Swisscom,
-2023-02-23,1,False,False,LOCAL,Sika,
-2023-02-16,1,False,False,LOCAL,Nestle,
-2023-02-10,1,False,False,LOCAL,Givaudan,
-2026-04-14,1,False,False,LOCAL,SwissRe,
-2026-04-13,1,False,False,LOCAL,Swisscom,
-2026-04-10,1,False,False,LOCAL,Zurich,
-2026-04-07,1,False,False,LOCAL,Novartis,
-2026-03-27,1,False,False,LOCAL,Swisscom,
-2026-03-26,1,False,False,LOCAL,ABB,
-2026-03-20,1,False,False,LOCAL,Swisscom,
-2026-03-11,1,False,False,LOCAL,Givaudan,
-2026-03-10,1,False,False,LOCAL,Novartis,
-2026-03-09,1,False,False,LOCAL,Roche,
-2026-02-26,1,False,False,LOCAL,Holcim,
-2026-02-23,1,False,False,LOCAL,Lonza,
-2026-02-18,1,False,False,LOCAL,SwissRe,
-2026-02-12,1,False,False,LOCAL,Holcim,
-2026-02-10,1,False,False,LOCAL,Zurich,
-2026-01-30,1,False,False,LOCAL,Lonza,
-2026-08-12,1,False,False,LOCAL,Richemont,
-2021-10-12,1,False,False,LOCAL,Givaudan,
-2026-09-23,1,False,False,LOCAL,HelvetiaBaloise,
-2021-10-19,1,False,False,LOCAL,Nestle,
-2026-07-31,1,False,False,LOCAL,Holcim,
-2021-10-27,1,False,False,LOCAL,Novartis,
-2026-07-22,1,False,False,LOCAL,Lonza,
-2021-10-28,1,False,False,LOCAL,Swisscom,
-2026-07-20,1,False,False,LOCAL,SwissRe,
-2022-01-04,1,False,False,LOCAL,Lonza,
-2022-01-03,1,False,False,LOCAL,Lonza,
-2026-06-05,1,False,False,LOCAL,ABB,
-2026-06-03,1,False,False,LOCAL,Zurich,
-2026-05-27,1,False,False,LOCAL,HelvetiaBaloise,
-2026-05-15,1,False,False,LOCAL,Holcim,
-2026-05-13,1,False,False,LOCAL,Givaudan,
-2026-07-01,1,False,False,LOCAL,Swisscom,
-2026-06-29,1,False,False,LOCAL,Holcim,
-2026-06-23,1,False,False,LOCAL,ABB,
-2026-06-17,1,False,False,LOCAL,Swisscom,
-2026-06-09,1,False,False,LOCAL,ABB,
-2022-02-02,1,False,False,LOCAL,Novartis,
-2022-01-21,1,False,False,LOCAL,Richemont,
-2022-01-19,1,False,False,LOCAL,SwissLife,
-2022-01-18,1,False,False,LOCAL,Holcim,
-2022-01-13,1,False,False,LOCAL,Geberit,
-2022-01-05,1,False,False,LOCAL,Nestle,
-2026-08-31,1,False,False,LOCAL,Holcim,
-2026-08-27,1,False,False,LOCAL,Givaudan,
-2026-08-24,1,False,False,LOCAL,ABB,
-2026-08-20,1,False,False,LOCAL,HelvetiaBaloise,
-2026-08-17,1,False,False,LOCAL,Nestle,
+Date,n_stocks_violating,n_stocks_missing_VaR,SMI_violates,EWP_violates,type,stocks,event,USDCHF_dlog,USDCHF_z
+2025-04-07,15,0,True,True,GLOBAL,"Roche, Novartis, Nestle, ABB, Zurich, Richemont, SwissRe, Lonza, Givaudan, Holcim, Sika, SwissLife, Geberit, Swisscom, HelvetiaBaloise",US tariffs announced (d=+2); US tariff sell-off (d=+1); US tariff sell-off (d=+0),-0.09301244711957257,-0.19163059072814592
+2022-01-24,14,0,True,True,GLOBAL,"Roche, Novartis, Nestle, UBS, ABB, Zurich, Richemont, Lonza, Givaudan, Holcim, Sika, SwissLife, Geberit, HelvetiaBaloise",Fed and Ukraine fears (d=+0),0.2630426768773342,0.6237079585128739
+2026-03-03,13,0,True,True,GLOBAL,"Novartis, Nestle, UBS, ABB, Zurich, Richemont, SwissRe, Lonza, Givaudan, Sika, SwissLife, Geberit, HelvetiaBaloise",Iran war sell-off (d=+0),0.3332481935628351,0.5514583740929115
+2025-04-04,13,0,True,True,GLOBAL,"Roche, Novartis, Nestle, ABB, Zurich, Richemont, SwissRe, Lonza, Holcim, Sika, SwissLife, Geberit, HelvetiaBaloise",US tariffs announced (d=+1); US tariff sell-off (d=+0); US tariff sell-off (d=-1),0.16282860075833572,0.3355624725710416
+2022-12-15,13,0,True,True,GLOBAL,"Roche, Novartis, Nestle, UBS, ABB, Zurich, Richemont, SwissRe, Lonza, Holcim, Sika, SwissLife, Geberit","Fed, SNB, ECB rate hikes (d=+0)",0.39946072011215056,0.6790256199346162
+2023-03-15,13,0,True,True,GLOBAL,"Roche, UBS, ABB, Zurich, Richemont, SwissRe, Lonza, Holcim, Sika, SwissLife, Geberit, Swisscom, HelvetiaBaloise",Credit Suisse crisis (d=+0),2.0574629393193837,3.3265896448124157
+2022-02-24,12,0,True,True,GLOBAL,"Novartis, Nestle, UBS, Zurich, Richemont, SwissRe, Holcim, Sika, SwissLife, Geberit, Swisscom, HelvetiaBaloise",Russia invades Ukraine (d=+0),0.8459920304347015,2.026995411349449
+2025-04-09,12,0,True,True,GLOBAL,"Roche, Novartis, Nestle, UBS, ABB, Zurich, Richemont, SwissRe, Lonza, Holcim, Sika, HelvetiaBaloise",US tariff sell-off (d=+2),1.2547804620616332,2.54710639244586
+2022-05-09,11,0,True,True,GLOBAL,"Novartis, Nestle, UBS, Zurich, Richemont, Lonza, Givaudan, Holcim, Sika, Geberit, Swisscom",May 2022 sell-off (d=+0),0.4943762276127064,1.1850908175192247
+2026-03-02,10,0,True,True,GLOBAL,"Roche, Nestle, ABB, Zurich, Richemont, SwissRe, Holcim, SwissLife, Geberit, HelvetiaBaloise",Iran war sell-off (d=-1),1.3181891570816562,2.200255676473396
+2022-06-10,10,0,True,True,GLOBAL,"Novartis, UBS, ABB, Zurich, SwissRe, Holcim, Sika, SwissLife, Geberit, Swisscom",US inflation / Fed sell-off (d=-1),0.6810699769884706,1.5623692258389572
+2022-04-19,9,0,True,True,GLOBAL,"Roche, Nestle, Zurich, SwissRe, Lonza, Givaudan, SwissLife, Geberit, Swisscom",,1.0033352374180486,2.457702601196075
+2022-03-04,9,0,True,True,GLOBAL,"Novartis, UBS, ABB, Zurich, Richemont, Lonza, Holcim, Sika, Geberit",Ukraine war sell-off (d=+0),-0.06544502851388578,-0.15835346348709345
+2022-07-05,9,0,True,True,GLOBAL,"UBS, Zurich, Richemont, SwissRe, Holcim, Sika, SwissLife, Swisscom, HelvetiaBaloise",Recession fears (d=+0),0.746349478824685,1.5853315856126748
+2022-09-01,9,0,True,True,GLOBAL,"Nestle, UBS, Zurich, Richemont, Givaudan, Sika, SwissLife, Geberit, HelvetiaBaloise",Rate and growth fears (d=+0),0.46953235184113773,0.9626195947240308
+2023-03-07,8,0,True,True,GLOBAL,"Roche, UBS, SwissRe, Lonza, Sika, SwissLife, Swisscom, HelvetiaBaloise",Powell testimony (d=+0),1.1537356905542349,1.9051589349328377
+2022-01-10,8,0,True,True,GLOBAL,"Roche, Nestle, ABB, Richemont, Lonza, Givaudan, Sika, Geberit",,0.910082121059884,2.212277396248082
+2026-06-01,8,0,True,True,GLOBAL,"Roche, Novartis, Nestle, Givaudan, Sika, SwissLife, Geberit, HelvetiaBaloise",Middle East escalation (d=+0),0.701757265864647,1.472789949717267
+2024-08-02,7,0,True,True,GLOBAL,"UBS, ABB, SwissRe, Lonza, Holcim, Sika, Geberit","Global sell-off (US jobs, yen carry) (d=+0); Yen carry-trade unwind (d=-1)",-2.351151289206804,-5.664551030813098
+2025-05-12,7,0,False,False,SECTOR/MIXED,"Nestle, SwissRe, Lonza, SwissLife, Geberit, Swisscom, HelvetiaBaloise",,1.6941469375901463,2.9168471191451393
+2025-11-18,7,0,True,True,GLOBAL,"Novartis, ABB, Zurich, Richemont, Holcim, SwissLife, Geberit",,0.4513548284394958,0.7825449882809353
+2022-06-13,7,0,False,False,SECTOR/MIXED,"Novartis, UBS, ABB, Lonza, SwissLife, Geberit, HelvetiaBaloise",US inflation / Fed sell-off (d=+0),1.058104294198447,2.438868134424734
+2022-09-22,7,0,True,True,GLOBAL,"UBS, SwissRe, Givaudan, Holcim, Sika, SwissLife, Geberit",Fed and SNB rate hikes (d=+0),1.10157082409134,2.2301441776653936
+2024-01-03,7,0,False,True,SECTOR/MIXED,"UBS, ABB, Richemont, Givaudan, Holcim, Sika, Geberit",,0.8873172680486541,1.797415453870221
+2024-08-05,7,0,True,True,GLOBAL,"Roche, Novartis, Zurich, SwissRe, SwissLife, Swisscom, HelvetiaBaloise","Global sell-off (US jobs, yen carry) (d=+1); Yen carry-trade unwind (d=+0)",-0.6082601511843172,-1.3798146483706677
+2021-11-26,7,0,False,False,SECTOR/MIXED,"UBS, ABB, Zurich, Richemont, SwissRe, SwissLife, HelvetiaBaloise",Omicron variant (d=+0),-1.2904792486511232,-3.17883056081118
+2026-09-09,7,0,True,True,GLOBAL,"Nestle, ABB, Richemont, Lonza, Holcim, Sika, Geberit",Oil price and rate fears (d=+0),0.061755081317893534,0.13155222746068365
+2022-09-23,6,0,False,False,SECTOR/MIXED,"UBS, Zurich, SwissRe, Holcim, SwissLife, HelvetiaBaloise",Fed and SNB rate hikes (d=+1),0.530992772181315,1.0659481475252117
+2022-09-13,6,0,True,True,GLOBAL,"Novartis, ABB, Lonza, Givaudan, Sika, Geberit",,0.804223876068521,1.6261217827802992
+2022-11-03,6,0,True,True,GLOBAL,"Nestle, Lonza, Givaudan, Sika, Geberit, Swisscom",,1.0120137964545042,1.901130378158526
+2025-03-31,6,0,True,True,GLOBAL,"Roche, UBS, ABB, Zurich, Richemont, Lonza",,0.4307419944898333,0.9359846911299219
+2024-11-06,6,0,True,True,GLOBAL,"Roche, Nestle, Lonza, Givaudan, Geberit, Swisscom",US election (USD jump) (d=+0),1.54096885475431,3.3738393883683906
+2022-04-25,6,0,False,False,SECTOR/MIXED,"ABB, Richemont, Lonza, Sika, SwissLife, HelvetiaBaloise",,0.2504436245893894,0.6041420777750984
+2022-08-05,6,0,True,False,GLOBAL,"Nestle, ABB, Richemont, Lonza, Givaudan, Geberit",,0.6471838873081823,1.343014216162547
+2023-08-02,6,0,True,True,GLOBAL,"UBS, Richemont, SwissRe, Givaudan, SwissLife, HelvetiaBaloise",,0.6630869156728308,1.108796516547924
+2023-05-17,5,0,False,False,SECTOR/MIXED,"Novartis, Zurich, Lonza, Givaudan, Swisscom",,0.26740963010118135,0.4320586606204246
+2023-09-05,5,0,True,False,GLOBAL,"Roche, Novartis, Nestle, Sika, Swisscom",,0.5976899664837304,1.014225419007061
+2024-11-12,5,0,False,False,SECTOR/MIXED,"ABB, Zurich, Holcim, SwissLife, Swisscom",,0.1135073901664091,0.24189881116849735
+2024-12-18,5,0,True,True,GLOBAL,"Roche, Nestle, SwissRe, Givaudan, Swisscom",,0.9033686594527607,1.9275878530995232
+2026-01-07,5,0,False,False,SECTOR/MIXED,"Nestle, Zurich, Richemont, SwissLife, HelvetiaBaloise",,0.30128066977159473,0.5318742111085752
+2022-02-14,5,0,False,False,SECTOR/MIXED,"UBS, Zurich, SwissRe, SwissLife, HelvetiaBaloise",,-0.12972974792411357,-0.30876684513324104
+2022-03-01,5,0,False,False,SECTOR/MIXED,"UBS, Zurich, Richemont, SwissRe, HelvetiaBaloise",,0.20707325801566784,0.49463464007008134
+2021-12-17,5,0,False,True,SECTOR/MIXED,"UBS, ABB, Richemont, Sika, Geberit",,0.49924132345005173,1.2091716992113957
+2022-01-06,5,0,True,True,GLOBAL,"ABB, Richemont, Givaudan, Sika, Geberit",,0.4679262033714854,1.140948385458384
+2022-03-08,5,0,False,False,SECTOR/MIXED,"Novartis, Nestle, Lonza, Givaudan, Geberit",Ukraine war sell-off (d=+2),0.39907295588539893,0.9628471980289051
+2024-04-02,5,0,True,True,GLOBAL,"Novartis, Holcim, Sika, Geberit, Swisscom",,0.6853127296798794,1.5579230400949824
+2023-06-09,5,0,False,False,SECTOR/MIXED,"SwissRe, Lonza, Givaudan, Sika, Geberit",,0.599269355294596,0.9798442306193267
+2023-03-13,5,0,False,False,SECTOR/MIXED,"UBS, Richemont, SwissRe, Holcim, HelvetiaBaloise",Credit Suisse crisis (d=-2),-1.047587057500099,-1.6998473509904168
+2026-03-18,4,0,True,False,GLOBAL,"Roche, Novartis, Nestle, Swisscom",,1.0650538105266005,1.7626367566944954
+2022-04-06,4,0,False,False,SECTOR/MIXED,"Richemont, Holcim, Sika, Geberit",,0.3328504710430988,0.8204873989717405
+2025-07-28,4,0,True,True,GLOBAL,"Nestle, Zurich, Swisscom, HelvetiaBaloise",,1.0886674499905546,1.8071833203692562
+2025-03-11,4,0,True,True,GLOBAL,"Roche, Novartis, Nestle, Zurich",,0.19282033989815456,0.4138593275387885
+2025-04-03,4,0,False,False,SECTOR/MIXED,"UBS, ABB, Richemont, Holcim",US tariffs announced (d=+0); US tariff sell-off (d=-1); US tariff sell-off (d=-2),-2.562622276387577,-5.59893743345279
+2023-07-06,4,0,True,True,GLOBAL,"Roche, UBS, Richemont, Holcim",,-0.4125556389472415,-0.7006557645246393
+2023-05-24,4,0,False,True,SECTOR/MIXED,"Zurich, SwissRe, Lonza, HelvetiaBaloise",,0.4098593386348423,0.6655204438475177
+2025-03-04,4,0,False,False,SECTOR/MIXED,"UBS, ABB, Holcim, Sika",,-0.7949434461684057,-1.7252718011729866
+2026-07-08,4,0,False,True,SECTOR/MIXED,"Givaudan, Holcim, Sika, Geberit",,0.03713560728448584,0.07948840217065149
+2022-01-14,4,0,False,False,SECTOR/MIXED,"ABB, Lonza, Givaudan, Sika",,0.3397822088571395,0.8073294686373642
+2026-07-06,4,0,False,False,SECTOR/MIXED,"Roche, Novartis, Geberit, Swisscom",,0.18655561657078268,0.39937196807352987
+2023-02-02,4,0,False,False,SECTOR/MIXED,"Roche, Novartis, ABB, Zurich",,0.5161726907184361,0.8601613878679929
+2021-11-23,4,0,False,False,SECTOR/MIXED,"Roche, Lonza, Givaudan, Geberit",,-0.01071868804285725,-0.026295381203090155
+2024-01-17,4,0,False,True,SECTOR/MIXED,"Zurich, Lonza, SwissLife, Geberit",,0.31291675298484034,0.6418666554107911
+2022-10-19,4,0,True,False,GLOBAL,"Novartis, Nestle, Lonza, Geberit",,1.0009091667291181,1.89732104580871
+2024-02-08,4,0,False,False,SECTOR/MIXED,"Novartis, Zurich, SwissRe, HelvetiaBaloise",,-0.0800961196204597,-0.16748270217132621
+2023-10-20,4,0,False,False,SECTOR/MIXED,"Zurich, SwissRe, Holcim, SwissLife",,0.056088396781424354,0.10123114559943734
+2024-04-30,4,0,False,True,SECTOR/MIXED,"UBS, Lonza, Holcim, Swisscom",,0.9838295358465865,2.2486414546862687
+2024-02-13,4,0,True,True,GLOBAL,"Richemont, Holcim, Sika, Geberit",,1.2935616660871576,2.7103046839414215
+2024-09-20,4,0,True,False,GLOBAL,"Nestle, Richemont, Holcim, Sika",,0.2827190008953262,0.6144862207243038
+2022-05-06,4,0,False,False,SECTOR/MIXED,"Lonza, Givaudan, Sika, Geberit",May 2022 sell-off (d=-1),0.395237403284353,0.9397363681380464
+2026-01-28,4,0,True,True,GLOBAL,"Roche, Novartis, UBS, Lonza",,0.9416758050118545,1.60049619798219
+2022-04-12,4,0,True,False,GLOBAL,"Roche, Novartis, UBS, Givaudan",,0.27903001576708997,0.6884083110071801
+2022-06-14,4,0,False,False,SECTOR/MIXED,"Novartis, Givaudan, Sika, Geberit",US inflation / Fed sell-off (d=+1),0.39017607400462634,0.8919263764277641
+2022-04-26,3,0,False,False,SECTOR/MIXED,"Nestle, SwissLife, Geberit",,0.312175071418469,0.7550571457261155
+2025-10-29,3,0,False,True,SECTOR/MIXED,"Givaudan, Geberit, Swisscom",,0.8162285536971015,1.393265544560766
+2025-11-04,3,0,False,False,SECTOR/MIXED,"ABB, Richemont, Swisscom",,0.2966627639277797,0.5035163247331086
+2025-05-08,3,0,False,False,SECTOR/MIXED,"Roche, SwissRe, Swisscom",,1.039033148540422,1.8006472680678864
+2025-03-27,3,0,False,False,SECTOR/MIXED,"Roche, UBS, Holcim",,-0.24932016541362872,-0.5407352165316656
+2021-12-20,3,0,False,False,SECTOR/MIXED,"SwissRe, SwissLife, HelvetiaBaloise",,-0.2927307343257454,-0.7087093626754745
+2026-03-19,3,0,False,False,SECTOR/MIXED,"Richemont, Sika, Geberit",,-0.61990204204741,-1.0201184712354285
+2026-04-22,3,0,False,False,SECTOR/MIXED,"Zurich, SwissRe, HelvetiaBaloise",,0.51098731522706,1.0088388189033477
+2021-12-14,3,0,True,False,GLOBAL,"Roche, Sika, Geberit",,0.15164647620172778,0.36870366833681445
+2026-03-12,3,0,False,False,SECTOR/MIXED,"Roche, Holcim, SwissLife",,0.7152010051803298,1.1913779598420189
+2026-04-21,3,0,False,False,SECTOR/MIXED,"Novartis, Nestle, Lonza",,0.33354745484295845,0.651358104291446
+2026-01-21,3,0,False,False,SECTOR/MIXED,"Nestle, Zurich, SwissRe",,0.7192006270055007,1.2634936956357417
+2025-09-02,3,0,False,False,SECTOR/MIXED,"UBS, ABB, Sika",,0.4237294475515324,0.7278767877103094
+2024-12-10,3,0,True,True,GLOBAL,"Nestle, UBS, Sika",,0.4429057265772543,0.9426986766817672
+2024-12-19,3,0,False,False,SECTOR/MIXED,"Roche, UBS, ABB",,-0.23342421536375613,-0.4946932418382373
+2022-08-22,3,0,False,True,SECTOR/MIXED,"ABB, Richemont, Lonza",,0.571935214738055,1.1707170199137134
+2022-09-16,3,0,False,False,SECTOR/MIXED,"UBS, ABB, Richemont",,0.321894260603707,0.6514612526128435
+2022-09-26,3,0,False,False,SECTOR/MIXED,"Roche, SwissRe, Swisscom",Fed and SNB rate hikes (d=+2),1.1442583458767004,2.298475696981939
+2022-08-23,3,0,False,False,SECTOR/MIXED,"Roche, Novartis, Nestle",,-0.06223421007836641,-0.127249567349666
+2024-03-21,3,0,False,False,SECTOR/MIXED,"Roche, Zurich, HelvetiaBaloise",,1.1993642620277467,2.7532905662705858
+2024-04-05,3,0,True,False,GLOBAL,"Roche, Novartis, Nestle",,0.011094469418379549,0.02518547765004199
+2024-04-16,3,0,True,True,GLOBAL,"SwissRe, Swisscom, HelvetiaBaloise",,0.142536069304941,0.3239005470324048
+2024-07-15,3,0,False,False,SECTOR/MIXED,"Nestle, Richemont, Givaudan",,0.17881095510855483,0.4278826038743316
+2024-05-28,3,0,False,False,SECTOR/MIXED,"Lonza, Sika, HelvetiaBaloise",,-0.14237995943418985,-0.32290400964594274
+2024-06-21,3,0,True,True,GLOBAL,"UBS, ABB, Holcim",,0.29134937686721984,0.6670436780340115
+2024-04-12,3,0,False,False,SECTOR/MIXED,"Zurich, Richemont, Givaudan",,0.46057763182462685,1.044200271573017
+2024-03-14,3,0,True,True,GLOBAL,"Roche, SwissLife, HelvetiaBaloise",,0.5787250194842095,1.321299684030984
+2024-04-10,3,0,False,False,SECTOR/MIXED,"UBS, Lonza, Geberit",,1.0459770562685349,2.3711771001519377
+2023-09-27,3,0,False,False,SECTOR/MIXED,"Nestle, UBS, SwissLife",,0.6098243879624543,1.0739835939498523
+2023-05-10,3,0,False,False,SECTOR/MIXED,"Novartis, Nestle, Swisscom",,-0.07865610833076159,-0.12546975370105556
+2023-05-23,3,0,False,False,SECTOR/MIXED,"Richemont, Holcim, Sika",,0.3558326894751482,0.5781605961805476
+2023-06-19,3,0,False,False,SECTOR/MIXED,"Lonza, Sika, Geberit",,0.2012073113420082,0.3408642032417042
+2023-06-07,3,0,False,False,SECTOR/MIXED,"Roche, Lonza, Givaudan",,0.31908482813795963,0.521866188460811
+2023-06-20,3,0,False,False,SECTOR/MIXED,"UBS, Sika, Geberit",,0.2676482025996546,0.45383036506684576
+2023-10-19,3,0,False,False,SECTOR/MIXED,"Roche, Novartis, Nestle",,-0.8602924406334076,-1.5585610250235193
+2023-12-14,3,0,False,False,SECTOR/MIXED,"Roche, Zurich, SwissRe",,-0.4715633558809884,-0.9623348768323431
+2023-07-31,3,0,False,False,SECTOR/MIXED,"Zurich, SwissRe, Holcim",,0.22967396407541918,0.3835657860068991
+2023-04-05,3,0,False,False,SECTOR/MIXED,"Holcim, Sika, Geberit",,0.1434483004603665,0.22556314072363393
+2023-04-17,3,0,False,False,SECTOR/MIXED,"UBS, SwissRe, HelvetiaBaloise",,0.5244669724262518,0.8272291851760437
+2023-04-26,3,0,True,False,GLOBAL,"Roche, Novartis, ABB",,-0.06730985221596597,-0.10616853587478782
+2022-12-16,3,0,False,False,SECTOR/MIXED,"Zurich, Swisscom, HelvetiaBaloise","Fed, SNB, ECB rate hikes (d=+1)",0.5801477380430131,0.9857117860975487
+2023-01-26,3,0,False,False,SECTOR/MIXED,"Roche, Novartis, Nestle",,0.2611535760635164,0.4376815279647473
+2023-03-10,3,0,False,False,SECTOR/MIXED,"UBS, ABB, Zurich",,-1.2299216427690316,-2.0116406644805434
+2023-02-28,3,0,True,False,GLOBAL,"Novartis, Nestle, Givaudan",,0.6923391344598178,1.1438452558150642
+2021-11-19,3,0,False,False,SECTOR/MIXED,"UBS, Zurich, SwissLife",,0.2265250955167733,0.5568491263145288
+2026-09-28,2,0,False,False,LOCAL,"Swisscom, HelvetiaBaloise",,0.4337356197344322,0.9370498252935798
+2026-09-22,2,0,False,False,LOCAL,"UBS, Zurich",,-0.04873888240748414,-0.10497607288698074
+2026-07-23,2,0,False,False,LOCAL,"Nestle, Givaudan",,0.29437038305877017,0.6283382278243279
+2021-10-21,2,0,False,False,LOCAL,"ABB, HelvetiaBaloise",,-0.06532389998214483,-0.1582055861449856
+2026-07-21,2,0,False,False,LOCAL,"Nestle, SwissRe",,0.33286106058318665,0.709234505021741
+2026-07-16,2,0,False,False,LOCAL,"UBS, ABB",,0.44620797881070595,0.9491258203853111
+2026-05-28,2,0,False,False,LOCAL,"Zurich, SwissLife",Middle East escalation (d=-2),-0.38202007493729206,-0.7977568361637463
+2026-05-21,2,0,False,False,LOCAL,"SwissRe, HelvetiaBaloise",,-0.012713749937665053,-0.026342680044852938
+2026-05-12,2,0,False,False,LOCAL,"ABB, SwissRe",,0.3594355602726834,0.7261772021942009
+2026-05-04,2,0,False,False,LOCAL,"Holcim, HelvetiaBaloise",,0.31955034541339966,0.6411950908673798
+2026-04-29,2,0,False,False,LOCAL,"SwissRe, SwissLife",,0.24049122406645806,0.48443359446618833
+2026-04-24,2,0,False,False,LOCAL,"Novartis, Lonza",,-0.2037698107015401,-0.40364925078461
+2023-01-05,2,0,False,False,LOCAL,"Roche, Zurich",,0.7183091726821091,1.2088026470513504
+2023-05-03,2,0,False,False,LOCAL,"SwissLife, HelvetiaBaloise",,-1.035695399921198,-1.653218985528481
+2026-09-18,2,0,False,False,LOCAL,"Nestle, Swisscom",,-0.3037484869872542,-0.6529144279336054
+2026-09-14,2,0,False,False,LOCAL,"UBS, ABB",,0.12245899154645634,0.2614126388355847
+2026-09-07,2,0,False,False,LOCAL,"Novartis, SwissRe",Oil price and rate fears (d=-2),-0.03706678240993633,-0.07807784117173751
+2026-04-20,2,0,False,False,LOCAL,"Nestle, Lonza",,-0.44874746758314654,-0.8697783437374236
+2026-03-05,2,0,False,False,LOCAL,"Novartis, Geberit",Iran war sell-off (d=+2),0.21801868206116348,0.36165904461498144
+2026-02-04,2,0,False,False,LOCAL,"UBS, Holcim",,0.2835053445292002,0.4727742422163715
+2026-01-15,2,0,False,False,LOCAL,"Richemont, Geberit",,0.3993017534043797,0.7054595723663831
+2022-04-05,2,0,False,False,LOCAL,"UBS, Holcim",,0.3879315209832701,0.9576574397163293
+2022-03-07,2,0,False,False,LOCAL,"Nestle, SwissLife",Ukraine war sell-off (d=+1),0.95559419752249,2.320895745673981
+2023-05-30,2,0,False,False,LOCAL,"Novartis, Nestle",,0.022089684207336757,0.03587752657882367
+2023-02-24,2,0,True,False,INDEX-ONLY,"Roche, Richemont",,0.7468294607525828,1.2384662888158249
+2023-02-09,2,0,False,False,LOCAL,"Zurich, Givaudan",,0.15192623649323556,0.24936985876318485
+2023-02-06,2,0,False,False,LOCAL,"Richemont, Geberit",,0.2588998209905366,0.42614725919733615
+2023-01-19,2,0,False,False,LOCAL,"UBS, ABB",,0.02183167785114598,0.036423902469712686
+2022-02-04,2,0,False,False,LOCAL,"Zurich, SwissRe",,0.6178546564247336,1.466042126583731
+2025-12-05,2,0,False,False,LOCAL,"SwissRe, HelvetiaBaloise",,0.1119472720929715,0.19532350917813004
+2025-11-14,2,0,False,False,LOCAL,"SwissRe, Holcim",,0.11345730810516652,0.1961876217810768
+2025-11-03,2,0,False,False,LOCAL,"Lonza, Sika",,0.4466508666138763,0.7586314240338234
+2025-10-31,2,0,False,False,LOCAL,"Zurich, SwissRe",,0.3113521414267767,0.529185926153344
+2025-10-28,2,0,False,False,LOCAL,"Novartis, Sika",,-0.26443382530903503,-0.45146540576426
+2025-10-16,2,0,False,False,LOCAL,"Zurich, HelvetiaBaloise",,-0.46555604691905506,-0.7956329708236678
+2025-09-25,2,0,False,False,LOCAL,"UBS, HelvetiaBaloise",,0.5520024052906358,0.937164098189122
+2025-09-24,2,0,True,True,INDEX-ONLY,"Lonza, Sika",,0.49183528114130903,0.8359423647889258
+2025-08-06,2,0,False,False,LOCAL,"Roche, Novartis",,-0.1486804882987025,-0.2511802158865726
+2025-07-30,2,0,False,False,LOCAL,"Nestle, SwissRe",,1.0985730431161966,1.8120357396847273
+2025-07-17,2,0,False,False,LOCAL,"Novartis, Richemont",,0.5110000525496483,0.8445514376037903
+2025-07-11,2,0,True,False,INDEX-ONLY,"Roche, Novartis",,-0.06276282136612743,-0.1037849411554296
+2023-08-17,2,0,False,False,LOCAL,"ABB, Geberit",,-0.20475493446351078,-0.3465853596450268
+2023-08-11,2,0,False,False,LOCAL,"Zurich, SwissRe",,0.011407060983109618,0.019254665306704933
+2023-07-20,2,0,False,False,LOCAL,"Nestle, Givaudan",,0.962270482381053,1.6222097461572258
+2023-06-28,2,0,False,False,LOCAL,"SwissLife, HelvetiaBaloise",,0.3574624002959312,0.604799096585323
+2025-06-13,2,0,True,True,INDEX-ONLY,"Holcim, Sika",,0.11102203077088535,0.1846962157115901
+2022-06-08,2,0,False,False,LOCAL,"UBS, Zurich",,0.5125587848812279,1.1625327415687507
+2022-05-31,2,0,False,False,LOCAL,"ABB, Givaudan",,0.19827817609969836,0.4568205380755451
+2022-05-19,2,0,False,False,LOCAL,"Nestle, Zurich",,-1.4994925728076611,-3.575450101007935
+2022-05-05,2,0,False,False,LOCAL,"SwissRe, Swisscom",May 2022 sell-off (d=-2),1.3082770409804714,3.1580556475051127
+2022-04-22,2,0,False,False,LOCAL,"ABB, SwissLife",,0.4188049258280625,1.011926611300934
+2025-03-14,2,0,False,False,LOCAL,"Givaudan, SwissLife",,0.36219620806961367,0.7771241425928667
+2025-03-10,2,0,False,False,LOCAL,"Richemont, Lonza",,0.14770212308574393,0.316351640765792
+2025-02-19,2,0,False,True,LOCAL,"SwissRe, Holcim",,0.14386103294490166,0.3158082234311087
+2025-01-10,2,0,True,True,INDEX-ONLY,"Nestle, Zurich",,0.49226156397205734,1.0669883348443885
+2023-10-17,2,0,False,False,LOCAL,"Lonza, Sika",,0.022222222313668383,0.040186009195286185
+2023-10-12,2,0,False,False,LOCAL,"Nestle, HelvetiaBaloise",,0.6960969492188246,1.2520237250452146
+2023-10-03,2,0,False,False,LOCAL,"Novartis, Holcim",,0.2936540258018497,0.5257146793918553
+2023-09-21,2,0,False,False,LOCAL,"Roche, UBS",,0.6545760322201055,1.1344737502423758
+2023-09-06,2,0,False,False,LOCAL,"UBS, Richemont",,0.1685109650002084,0.285706110482201
+2024-11-08,2,0,False,False,LOCAL,"Richemont, Sika",US election (USD jump) (d=+2),0.32040306618099923,0.6857186363581321
+2024-10-29,2,0,True,False,INDEX-ONLY,"Novartis, Nestle",,0.20782827016381789,0.4527705431385828
+2022-07-22,2,0,False,False,LOCAL,"Lonza, Sika",,-0.5394763576615086,-1.1236160217133833
+2022-07-14,2,0,False,False,LOCAL,"Givaudan, Swisscom",,0.5197463929465604,1.097233213152046
+2022-07-12,2,0,False,False,LOCAL,"Lonza, Givaudan",,-0.13234921758819504,-0.279256920612253
+2024-10-03,2,0,False,False,LOCAL,"Sika, Geberit",,0.37589613155681045,0.8131415402454709
+2024-09-04,2,0,False,False,LOCAL,"Nestle, Richemont",,-0.45971672877117564,-1.00815398104007
+2024-07-23,2,0,False,False,LOCAL,"Roche, Givaudan",,0.16849203649195454,0.401467243583166
+2024-07-18,2,0,True,False,INDEX-ONLY,"Novartis, ABB",,0.4856845826739953,1.1459081948257
+2024-06-13,2,0,False,False,LOCAL,"UBS, Sika",,-0.04474773539260429,-0.1019916164335854
+2024-04-24,2,0,False,False,LOCAL,"Roche, UBS",,0.3503781094632591,0.8035198218948701
+2023-10-18,2,0,False,False,LOCAL,"ABB, Geberit",,-0.13340746836859319,-0.24124432460419884
+2022-09-20,2,0,False,False,LOCAL,"Swisscom, HelvetiaBaloise",Fed and SNB rate hikes (d=-2),-0.0207425846004132,-0.04199541518715643
+2022-08-11,2,0,False,False,LOCAL,"Roche, Novartis",,-0.16994162348048514,-0.348579298493916
+2022-08-09,2,0,False,False,LOCAL,"Sika, Geberit",,-0.15719154402564356,-0.3239784947193983
+2024-02-01,2,0,False,False,LOCAL,"Roche, UBS",,-0.43060875382426866,-0.8929215608760944
+2024-01-31,2,0,False,False,LOCAL,"Novartis, Holcim",,-0.0580484140059373,-0.11963980115996362
+2024-01-23,2,0,True,False,INDEX-ONLY,"Nestle, Givaudan",,0.13799450211876563,0.2837791203451774
+2022-11-29,2,0,False,False,LOCAL,"Nestle, Givaudan",,0.4939838727677386,0.8464183208627474
+2022-11-14,2,0,False,False,LOCAL,"Roche, Sika",,0.12734799556140264,0.21855270703559404
+2022-10-28,2,0,False,False,LOCAL,"Richemont, SwissRe",,0.5536833996982613,1.0434305635646621
+2022-10-27,2,0,False,False,LOCAL,"Roche, Lonza",,0.4147494691467283,0.7806751047115885
+2026-06-18,2,0,False,False,LOCAL,"Roche, Novartis",,0.6109363806192925,1.2949935981147007
+2022-01-28,2,0,False,False,LOCAL,"ABB, Givaudan",,0.021491510935932323,0.05062399320858058
+2026-08-18,2,0,False,False,LOCAL,"ABB, Holcim",,0.2341488530498842,0.5071874262508741
+2021-11-22,2,0,False,False,LOCAL,"Lonza, Geberit",,0.5265715245996714,1.29407373782907
+2021-11-05,2,0,False,False,LOCAL,"Lonza, Givaudan",,-0.03288572241201826,-0.08176341053971674
+2026-09-30,1,0,False,False,LOCAL,Holcim,,0.23960715908227515,0.5168750006210636
+2021-11-11,1,0,False,False,LOCAL,Zurich,,0.3481670365074824,0.8618570732028523
+2021-11-15,1,0,False,False,LOCAL,Geberit,,0.40080213975388634,0.9910446742512045
+2021-11-16,1,0,False,False,LOCAL,Geberit,,0.5175771744059074,1.277349752412987
+2021-11-18,1,0,False,False,LOCAL,Holcim,,-0.2372992160896037,-0.5835541737014894
+2021-11-30,1,0,False,False,LOCAL,Nestle,Omicron variant (d=+2),-0.4778462611159162,-1.1737186209660426
+2026-08-03,1,0,False,False,LOCAL,Novartis,,0.30915748361037,0.6683419493814122
+2026-08-06,1,0,False,False,LOCAL,Zurich,,0.6424534081621358,1.3908667754166395
+2026-05-11,1,0,False,False,LOCAL,SwissLife,,0.16732097345946717,0.33504743870624804
+2026-05-07,1,0,False,False,LOCAL,SwissRe,,0.17962540113271308,0.36032598149599726
+2026-04-27,1,0,False,False,LOCAL,Swisscom,,0.08920038820187104,0.17980852089988528
+2022-12-30,1,0,False,False,LOCAL,SwissRe,,0.15156438973734643,0.2563573022308574
+2023-04-27,1,0,False,False,LOCAL,Nestle,,0.33609711225982414,0.5307832504615251
+2023-04-25,1,0,False,False,LOCAL,Lonza,,0.4946609299541743,0.7812206212575085
+2023-04-14,1,0,False,False,LOCAL,SwissRe,,0.5047400093756829,0.7967928722833235
+2023-04-12,1,0,False,False,LOCAL,Zurich,,-0.8115213231919507,-1.277290471320647
+2023-03-30,1,0,False,False,LOCAL,Swisscom,,-0.5787621943007513,-0.9131634003977301
+2023-03-24,1,0,False,False,LOCAL,Geberit,,0.3812017903771184,0.6004998094734108
+2023-03-09,1,0,False,False,LOCAL,Novartis,Powell testimony (d=+2),-0.9604171571846488,-1.5780554469019963
+2026-09-15,1,0,False,False,LOCAL,UBS,,0.19562299917406378,0.41756359357993694
+2026-09-08,1,0,True,False,INDEX-ONLY,Novartis,Oil price and rate fears (d=-1),0.02471271481747639,0.05243572585892296
+2026-09-04,1,0,False,False,LOCAL,Lonza,,0.24737180208782017,0.5212087098026222
+2026-04-23,1,0,False,False,LOCAL,UBS,,0.15278841780531904,0.30270204046326105
+2026-04-15,1,0,False,False,LOCAL,Novartis,,0.11521476023277355,0.19835158199645359
+2024-02-16,1,0,False,False,LOCAL,SwissRe,,0.0681663284745726,0.1403874854215116
+2024-02-09,1,0,False,False,LOCAL,Nestle,,0.10296894680161539,0.21536038701229154
+2024-02-06,1,0,False,False,LOCAL,UBS,,-0.11494254139060023,-0.24012722706165132
+2024-01-25,1,0,False,False,LOCAL,Lonza,,0.46258900577661743,0.947501820765379
+2024-01-19,1,0,False,False,LOCAL,ABB,,0.05758710208094986,0.11818020044367979
+2024-01-11,1,0,False,False,LOCAL,Nestle,,0.11746741630309643,0.24178914509779914
+2024-01-10,1,0,False,False,LOCAL,Sika,,-0.16441577397294793,-0.3358401894401656
+2024-01-09,1,0,False,False,LOCAL,Swisscom,,0.5058536755854326,1.035614938954099
+2023-12-18,1,0,False,False,LOCAL,Holcim,,-0.368409350603785,-0.7518657366461721
+2022-12-12,1,0,False,False,LOCAL,HelvetiaBaloise,,0.18178906786821408,0.309268851039362
+2022-12-05,1,0,False,False,LOCAL,Nestle,,0.5960634997625718,1.0164624710037258
+2022-11-11,1,0,False,False,LOCAL,Novartis,,-2.2989518224698773,-4.075186950139084
+2022-11-01,1,0,False,False,LOCAL,Lonza,,-0.1299415445968109,-0.2442389170596306
+2021-10-29,1,0,False,False,LOCAL,Givaudan,,0.4268599487554564,1.0306820439323299
+2026-07-13,1,0,False,False,LOCAL,Roche,,0.7394660266792363,1.5887185019437307
+2026-07-07,1,0,False,False,LOCAL,ABB,,0.35969031027758835,0.7707004207722087
+2023-11-16,1,0,False,False,LOCAL,HelvetiaBaloise,,0.06755235564248341,0.13353128011727303
+2023-11-10,1,0,False,False,LOCAL,Richemont,,0.0,0.0
+2023-11-08,1,0,False,False,LOCAL,SwissLife,,-0.10005003335835372,-0.19206244523772173
+2023-11-06,1,0,False,False,LOCAL,Geberit,,0.011125326817948422,0.020715432749895634
+2023-11-02,1,0,False,False,LOCAL,Swisscom,,-0.17642523045665465,-0.32913875133484133
+2023-10-31,1,0,False,False,LOCAL,Roche,,0.9491297385082614,1.7280520219544722
+2023-10-27,1,0,False,False,LOCAL,Novartis,,0.3776523426564163,0.6878201375320394
+2024-03-13,1,0,False,False,LOCAL,Geberit,,0.20505817164875595,0.44857002954558195
+2024-03-07,1,0,False,False,LOCAL,Novartis,,-0.50017155541143,-1.0615493937935878
+2024-02-28,1,0,False,False,LOCAL,Swisscom,,0.034151061860757115,0.07138227859041177
+2024-02-22,1,0,False,False,LOCAL,Nestle,,0.07956806330563504,0.16428207964660738
+2022-09-14,1,0,False,False,LOCAL,Nestle,,0.09357941935828618,0.1886376961884466
+2022-09-08,1,0,False,False,LOCAL,HelvetiaBaloise,,-0.5443447940300855,-1.1132722938784683
+2022-09-05,1,0,False,False,LOCAL,Holcim,Rate and growth fears (d=+2),-0.0816326575944857,-0.16745232192891193
+2022-08-26,1,0,False,False,LOCAL,Richemont,,0.26943021480211393,0.5546793945555115
+2022-08-15,1,0,False,False,LOCAL,Zurich,,0.5297744961012464,1.0874844823571679
+2024-06-10,1,0,False,False,LOCAL,Nestle,,0.04463787597832336,0.10114538467346426
+2024-05-21,1,0,False,False,LOCAL,Lonza,,0.24175835950880492,0.548227929988276
+2024-05-17,1,0,False,False,LOCAL,SwissLife,,0.3195771081745388,0.7253732494212233
+2024-05-13,1,0,False,False,LOCAL,Holcim,,0.1984127635046684,0.45125203118617124
+2024-04-04,1,0,False,False,LOCAL,Givaudan,,-0.17736397510694502,-0.4004642798590336
+2024-04-03,1,0,False,False,LOCAL,SwissRe,,-0.5412284708931764,-1.2248072950164053
+2024-03-25,1,0,False,False,LOCAL,ABB,,0.17809443709948108,0.40333262720232904
+2024-03-18,1,0,False,False,LOCAL,Richemont,,0.47425563145226807,1.0817609319594346
+2022-10-21,1,0,False,False,LOCAL,Sika,,-0.5797117684325932,-1.0927326363269487
+2022-10-11,1,0,False,False,LOCAL,Givaudan,,-0.28050509276086444,-0.53524490660992
+2022-10-07,1,0,False,False,LOCAL,Geberit,,0.37285275219665337,0.7106797247985202
+2022-10-06,1,0,False,False,LOCAL,SwissRe,,0.6990555796568135,1.3359516201162807
+2022-10-05,1,0,False,False,LOCAL,Swisscom,,0.45855279820118977,0.8775523667390004
+2022-09-29,1,0,False,False,LOCAL,Richemont,,-0.06148801177534441,-0.12048629727701438
+2023-12-01,1,0,False,False,LOCAL,SwissRe,,-0.6649875456766791,-1.353424414253578
+2023-11-22,1,0,False,False,LOCAL,HelvetiaBaloise,,0.03395393615327341,0.06795310397827024
+2024-10-04,1,0,False,False,LOCAL,Givaudan,,0.5961792162898494,1.2907942119908813
+2024-10-01,1,0,False,False,LOCAL,Roche,,0.11820332345550133,0.255549865005374
+2024-09-30,1,0,False,False,LOCAL,Geberit,,0.5931215489964697,1.285273457550074
+2024-09-19,1,0,False,False,LOCAL,Swisscom,,0.17710613283928311,0.3834102537038049
+2024-09-11,1,0,False,False,LOCAL,Novartis,,0.6003902901762392,1.3065067763725207
+2024-09-09,1,0,False,False,LOCAL,Roche,,0.7682798855929734,1.68181388900003
+2024-09-05,1,0,False,False,LOCAL,Novartis,,-0.28395665080779287,-0.6217613839057424
+2024-09-03,1,0,False,False,LOCAL,Roche,,-0.14102717109962526,-0.3081963802252021
+2024-08-15,1,0,False,False,LOCAL,Geberit,,0.8632153503180667,1.920682705914509
+2024-07-29,1,0,False,False,LOCAL,Holcim,,0.2599605872024527,0.6251903104118796
+2024-07-25,1,0,False,False,LOCAL,Nestle,,-0.4075631136906385,-0.9728573658763037
+2024-07-19,1,0,False,False,LOCAL,Zurich,,0.16887141643337905,0.40149365548445687
+2024-07-02,1,0,False,False,LOCAL,SwissRe,,0.09964019645293809,0.22843566197628423
+2024-06-28,1,0,False,False,LOCAL,Givaudan,,0.02225684407141104,0.05102179576819584
+2024-06-26,1,0,False,False,LOCAL,Roche,,0.2902111647305569,0.6645813439287636
+2024-06-25,1,0,False,False,LOCAL,UBS,,0.21261128134312524,0.4868556154152621
+2023-09-13,1,0,False,False,LOCAL,ABB,,0.28015931363167407,0.481114263702962
+2023-09-11,1,0,False,False,LOCAL,HelvetiaBaloise,,-0.2802849528178941,-0.4814760285742515
+2023-08-24,1,0,False,False,LOCAL,Sika,,0.7604599385219235,1.2885254327135838
+2024-12-03,1,0,False,False,LOCAL,SwissLife,,-0.04512126416091333,-0.09612613655192478
+2024-11-15,1,0,False,False,LOCAL,Lonza,,-0.2362072972715748,-0.5103892036473442
+2024-10-31,1,0,False,False,LOCAL,Swisscom,,-0.3467810665156751,-0.7625060125182396
+2024-10-30,1,0,False,False,LOCAL,UBS,,-0.046146747473277405,-0.10139266325273769
+2024-10-07,1,0,False,False,LOCAL,SwissRe,,-0.3970576278037652,-0.8569414711293875
+2022-08-03,1,0,False,False,LOCAL,Swisscom,,0.32327052502026804,0.6707793159590593
+2022-08-02,1,0,False,False,LOCAL,Holcim,,0.6286692960227553,1.302336331719453
+2022-07-29,1,0,False,False,LOCAL,Roche,,-0.35673104664938826,-0.7398862412779744
+2022-07-26,1,0,False,False,LOCAL,UBS,,-0.1868189438007012,-0.3884045216163748
+2022-07-20,1,0,False,False,LOCAL,Nestle,,0.28868975612343295,0.601513633746151
+2022-06-23,1,0,False,False,LOCAL,Swisscom,,-0.031209363062172785,-0.06553269528916547
+2022-06-16,1,0,False,False,LOCAL,SwissLife,,-2.8053045807115713,-6.383212380504216
+2022-06-09,1,0,False,False,LOCAL,Lonza,US inflation / Fed sell-off (d=-2),0.2450981619140244,0.554928948196307
+2025-01-22,1,0,False,False,LOCAL,Swisscom,,0.0772499072792171,0.16616069029875552
+2025-01-17,1,0,False,False,LOCAL,Novartis,,0.48208705178270084,1.0457773148248442
+2025-01-16,1,0,False,False,LOCAL,Geberit,,-0.23037693256395264,-0.4978404991541402
+2025-01-13,1,0,False,False,LOCAL,Holcim,,0.010911670041922894,0.023611681892801096
+2025-01-03,1,0,False,False,LOCAL,Richemont,,0.4967171755940705,1.072802230333208
+2024-12-13,1,0,False,False,LOCAL,Lonza,,0.06724196151600831,0.14254110065041176
+2024-12-12,1,0,False,False,LOCAL,HelvetiaBaloise,,0.8782851187866578,1.8707114330165242
+2024-12-04,1,0,False,False,LOCAL,Novartis,,-0.248531533259351,-0.5297501296063196
+2023-10-11,1,0,False,False,LOCAL,Richemont,,-0.2657514574771938,-0.4773683194202407
+2023-10-06,1,0,False,False,LOCAL,Nestle,,-0.24149298234676098,-0.4337944651982001
+2023-10-02,1,0,False,False,LOCAL,Zurich,,0.3491547464164718,0.6246957625657359
+2023-09-26,1,0,False,False,LOCAL,Nestle,,0.39400291749455,0.6946520068602231
+2023-09-25,1,0,False,False,LOCAL,Swisscom,,0.5498144486097769,0.9577479750824973
+2023-09-22,1,0,False,False,LOCAL,Holcim,,0.2871026707087651,0.5003640592995322
+2023-09-20,1,0,False,False,LOCAL,HelvetiaBaloise,,0.10022830617995027,0.17339462229818334
+2023-09-18,1,0,False,True,LOCAL,Lonza,,-0.05573204179254998,-0.09565746778678758
+2025-03-20,1,0,False,False,LOCAL,Richemont,,0.5343654350402016,1.1463158567734986
+2025-03-19,1,0,False,False,LOCAL,Swisscom,,0.09124088224216897,0.19533303587029296
+2025-03-07,1,0,False,False,LOCAL,Richemont,,-0.44245349848132526,-0.9491771864598816
+2025-03-06,1,0,False,False,LOCAL,Richemont,,-0.8117293725175889,-1.7516277538673906
+2025-03-05,1,0,False,False,LOCAL,Givaudan,,0.11234693912840765,0.24240537125437983
+2025-02-26,1,0,False,False,LOCAL,Novartis,,0.20138740303795866,0.4392757494359396
+2025-02-24,1,0,False,False,LOCAL,ABB,,-0.10030650046926326,-0.21919294727928912
+2025-02-18,1,0,False,False,LOCAL,Lonza,,0.2550314627288358,0.560160782038557
+2025-02-14,1,0,False,False,LOCAL,Novartis,,-0.4328290426258208,-0.9483419658858102
+2025-02-13,1,0,False,False,LOCAL,Swisscom,,-1.167028548476029,-2.5508086056171178
+2025-02-04,1,0,False,False,LOCAL,UBS,,-0.5398569823927724,-1.1721853803897124
+2025-02-03,1,0,False,False,LOCAL,Sika,,-0.06590509904628034,-0.1428315849557346
+2025-01-31,1,0,False,False,LOCAL,Nestle,,0.1538461841905689,0.3334547960849342
+2025-01-29,1,0,False,False,LOCAL,Lonza,,0.2982933217726358,0.6465238310253744
+2025-01-27,1,0,False,False,LOCAL,ABB,,-0.4204476209240235,-0.9108667605411712
+2025-01-24,1,0,False,False,LOCAL,Givaudan,,-0.14343247342338827,-0.3085482986691718
+2023-06-02,1,0,False,False,LOCAL,Swisscom,,0.39686966433300774,0.6444645766976231
+2023-06-01,1,0,False,False,LOCAL,HelvetiaBaloise,,-0.5727518686267946,-0.9304771974102258
+2025-06-10,1,0,False,False,LOCAL,UBS,,0.10949572235779137,0.1829961320573877
+2025-06-03,1,0,False,False,LOCAL,SwissRe,,0.8412119096747273,1.4065838947429106
+2025-05-20,1,0,False,False,LOCAL,UBS,,-0.7458232575095786,-1.2569635987687489
+2025-05-19,1,0,False,False,LOCAL,Holcim,,-0.3947137473201079,-0.6652516722417627
+2025-05-16,1,0,False,False,LOCAL,SwissLife,,0.251001147735308,0.42268945012023923
+2025-05-07,1,0,False,False,LOCAL,Roche,,0.17017142796244833,0.29496115135305967
+2022-06-07,1,0,False,False,LOCAL,Swisscom,,1.095391752553588,2.5132550860119496
+2022-05-20,1,0,False,False,LOCAL,Richemont,,0.20533888118421176,0.4773932686984156
+2022-05-18,1,0,False,False,LOCAL,Nestle,,-0.5754394759168435,-1.377646885930924
+2022-05-11,1,0,False,False,LOCAL,Roche,May 2022 sell-off (d=+2),-0.170828559857037,-0.4105771224261495
+2022-05-02,1,0,False,False,LOCAL,ABB,,0.4612317918875456,1.1156024406173766
+2025-03-28,1,0,False,False,LOCAL,Swisscom,,-0.11353316387543444,-0.24672784524703262
+2025-03-24,1,0,False,False,LOCAL,Nestle,,-0.02265005672197201,-0.048457616607668834
+2025-03-21,1,0,False,False,LOCAL,Givaudan,,0.13597735806214067,0.29092186866506664
+2025-07-22,1,0,False,False,LOCAL,Givaudan,,-0.7295629844001283,-1.21225090073488
+2025-07-03,1,0,False,False,LOCAL,Novartis,,0.36553894612948723,0.6062568656422973
+2025-07-02,1,0,False,False,LOCAL,Zurich,,0.11371534487129298,0.18836145261936943
+2025-06-25,1,0,False,False,LOCAL,Nestle,,-0.08696192858114182,-0.1445145796354205
+2025-06-17,1,0,False,False,LOCAL,ABB,,0.2699388142201553,0.4489170040231067
+2025-06-16,1,0,False,False,LOCAL,Roche,,0.34461572566966137,0.5735739740804531
+2023-08-10,1,0,False,False,LOCAL,ABB,,-0.05702229726270713,-0.09608004391744018
+2023-08-07,1,0,False,False,LOCAL,Sika,,-0.057309876059963294,-0.09594307187143708
+2023-08-03,1,0,False,False,LOCAL,Swisscom,,-0.3996123374578303,-0.6681387434320718
+2023-07-21,1,0,False,False,LOCAL,Lonza,,-0.11544679185711837,-0.19365328578143148
+2023-07-17,1,0,False,False,LOCAL,Richemont,,-0.13935665941270103,-0.23439530049611587
+2023-07-07,1,0,False,False,LOCAL,Novartis,,-0.7626775416853513,-1.2981009775912726
+2023-07-04,1,0,False,False,LOCAL,Holcim,,0.03346160312300145,0.05678368987315682
+2023-07-03,1,0,False,False,LOCAL,Novartis,,0.12278842866616096,0.2083112348018326
+2023-06-26,1,0,False,False,LOCAL,Novartis,,-0.18963695794123048,-0.3209174633034484
+2023-06-12,1,0,False,False,LOCAL,Swisscom,,0.5736997200299507,0.936909091980834
+2025-10-09,1,0,False,False,LOCAL,Richemont,,0.5474012176028026,0.9401805238844665
+2025-10-08,1,0,False,False,LOCAL,Sika,,0.4626454016364995,0.7950965046653139
+2025-10-07,1,0,False,False,LOCAL,Lonza,,0.3641161659903358,0.6248909544454817
+2025-10-03,1,0,False,False,LOCAL,Holcim,,-0.28878166845389686,-0.49485749298381065
+2025-09-18,1,0,False,False,LOCAL,Swisscom,,0.4428425026707261,0.7540395870240334
+2025-09-12,1,0,False,False,LOCAL,Novartis,,0.07537688799100772,0.12886981096602698
+2025-09-10,1,0,False,False,LOCAL,Givaudan,,0.212992625782496,0.3631133026028111
+2025-09-09,1,0,False,False,LOCAL,Nestle,,0.5533909230096501,0.945190209336132
+2025-09-01,1,0,False,False,LOCAL,HelvetiaBaloise,,0.06246486554534192,0.10706730383139709
+2025-08-28,1,0,False,False,LOCAL,Swisscom,,-0.09980040748513441,-0.17063812653275715
+2025-08-21,1,0,False,False,LOCAL,Geberit,,0.5830197002060861,0.9987764428867422
+2025-08-20,1,0,False,False,LOCAL,Geberit,,-0.446872640373977,-0.7657685266513318
+2025-08-14,1,0,False,False,LOCAL,SwissRe,,0.29769310002770166,0.5065833782800893
+2025-08-08,1,0,False,False,LOCAL,SwissRe,,0.19821612039912784,0.33551173515554483
+2025-07-29,1,0,False,False,LOCAL,Sika,,0.2734279605582951,0.4510555456582128
+2025-07-24,1,0,False,False,LOCAL,Nestle,,0.3906008872130273,0.6475367818494602
+2023-02-03,1,0,False,False,LOCAL,Holcim,,1.403188302613498,2.334842816372603
+2023-01-11,1,0,False,False,LOCAL,SwissRe,,0.9281309880770944,1.5579456581300681
+2023-01-10,1,0,False,False,LOCAL,Novartis,,0.10848341267868239,0.18199373161402135
+2022-02-03,1,0,False,False,LOCAL,Roche,,0.1523395289175361,0.36129919070583244
+2026-01-13,1,0,False,True,LOCAL,Sika,,0.43802084925610163,0.7735966518925648
+2026-01-08,1,0,False,False,LOCAL,ABB,,0.13778420166901117,0.243233299058635
+2026-01-05,1,0,False,False,LOCAL,Nestle,,-0.012636633617624238,-0.02230130063272584
+2025-12-17,1,0,False,False,LOCAL,Holcim,,0.07546220959285255,0.13210684638040857
+2025-12-11,1,0,False,False,LOCAL,Givaudan,,-0.5643709718807149,-0.9828912852272057
+2025-12-03,1,0,False,False,LOCAL,SwissRe,,-0.3620252377925959,-0.6312608322866626
+2025-12-01,1,0,False,False,LOCAL,HelvetiaBaloise,,0.09949012137651925,0.17348607318296091
+2025-11-17,1,0,False,False,LOCAL,Givaudan,,0.2642341895998379,0.45764501883200887
+2025-10-27,1,0,False,False,LOCAL,Sika,,-0.02514774312259438,-0.04293397714052462
+2025-10-23,1,0,False,False,LOCAL,Roche,,-0.08801157291571382,-0.15024563956566972
+2025-10-17,1,0,False,False,LOCAL,UBS,,0.0,0.0
+2025-10-13,1,0,False,False,LOCAL,Swisscom,,0.6114700527104361,1.045438732272892
+2026-01-29,1,0,False,False,LOCAL,Givaudan,,-0.5482326745283872,-0.927004767917368
+2026-01-16,1,0,False,False,LOCAL,Richemont,,-0.01245407561234757,-0.022001490736599807
+2022-04-08,1,0,False,False,LOCAL,Zurich,,0.06421920374831136,0.15822912144029366
+2022-04-04,1,0,False,False,LOCAL,Zurich,,0.08641175737524043,0.2132565915182733
+2022-04-01,1,0,False,False,LOCAL,Swisscom,,0.30303053491790855,0.7480732254667275
+2022-03-31,1,0,False,False,LOCAL,Swisscom,,-0.06501246301150038,-0.1605001841458362
+2022-03-30,1,0,False,False,LOCAL,ABB,,-0.8735563773777016,-2.170085195473172
+2022-02-25,1,0,False,False,LOCAL,SwissRe,Russia invades Ukraine (d=+1),-0.09724999415761104,-0.23192980895316329
+2023-05-31,1,0,False,False,LOCAL,Richemont,,0.5506621844194579,0.8951151685729413
+2023-05-25,1,0,False,False,LOCAL,Novartis,,0.09944202797252943,0.16147978127470747
+2023-05-11,1,0,False,False,LOCAL,SwissLife,,0.5269365855817567,0.8405709080064602
+2023-05-09,1,0,False,False,LOCAL,Holcim,,0.12363024895839791,0.19641534843482772
+2023-05-04,1,0,False,False,LOCAL,Swisscom,,0.21477428704683998,0.3414434485180845
+2023-02-23,1,0,False,False,LOCAL,Sika,,0.27882055596632066,0.4624544166270422
+2023-02-16,1,0,False,False,LOCAL,Nestle,,0.17308528769438697,0.2844465390018675
+2023-02-10,1,0,False,False,LOCAL,Givaudan,,0.15169577077350782,0.24897605778891527
+2026-04-14,1,0,False,False,LOCAL,SwissRe,,-0.3580108669830301,-0.6107085880698433
+2026-04-13,1,0,False,False,LOCAL,Swisscom,,-0.712199373091385,-1.204237240755654
+2026-04-10,1,0,False,False,LOCAL,Zurich,,-0.08866933255596288,-0.14992797699550142
+2026-04-07,1,0,False,False,LOCAL,Novartis,,-0.10023807379833105,-0.16409883588886992
+2026-03-27,1,0,False,False,LOCAL,Swisscom,,0.38898348814768446,0.6388719534080011
+2026-03-26,1,0,False,False,LOCAL,ABB,,0.5041603822266344,0.8293845099190961
+2026-03-20,1,0,False,False,LOCAL,Swisscom,,-0.012691160623670705,-0.020870730138178632
+2026-03-11,1,0,False,False,LOCAL,Givaudan,,0.25667365221029304,0.4276959228954434
+2026-03-10,1,0,False,False,LOCAL,Novartis,,0.1414518335256687,0.23554762345829858
+2026-03-09,1,0,False,False,LOCAL,Roche,,0.18031947183707042,0.299403753558219
+2026-02-26,1,0,False,False,LOCAL,Holcim,,0.19403666911944617,0.3242691022252861
+2026-02-23,1,0,False,False,LOCAL,Lonza,,-0.15479879252150996,-0.25804798591454026
+2026-02-18,1,0,False,False,LOCAL,SwissRe,,0.4019454358036467,0.6706451311444973
+2026-02-12,1,0,False,False,LOCAL,Holcim,,-0.311607626848337,-0.5163115612405562
+2026-02-10,1,0,False,False,LOCAL,Zurich,,0.26079034209500196,0.43208974744075523
+2026-01-30,1,0,False,False,LOCAL,Lonza,,1.15818849463048,1.9566188165397713
+2026-08-12,1,0,False,False,LOCAL,Richemont,,0.3325330978521418,0.7169750206042829
+2021-10-12,1,0,False,False,LOCAL,Givaudan,,0.3336744928957927,0.8108167969977649
+2026-09-23,1,0,False,False,LOCAL,HelvetiaBaloise,,0.5590680580151858,1.2059375067622164
+2021-10-19,1,0,False,False,LOCAL,Nestle,,-0.09748172989657994,-0.2363215589632298
+2026-07-31,1,0,False,False,LOCAL,Holcim,,0.29769310002770166,0.6368907049318788
+2021-10-27,1,0,False,False,LOCAL,Novartis,,-0.2284969167825071,-0.5546569620046892
+2026-07-22,1,0,False,False,LOCAL,Lonza,,0.19672943760395412,0.4193448654759929
+2021-10-28,1,0,False,False,LOCAL,Swisscom,,-0.6886402029633476,-1.6710929736894173
+2026-07-20,1,0,False,False,LOCAL,SwissRe,,0.3215834558661451,0.6842292548317761
+2022-01-04,1,0,False,False,LOCAL,Lonza,,-0.3269401342900838,-0.7937546173839337
+2022-01-03,1,0,False,False,LOCAL,Lonza,,0.6221029613165258,1.517011530434447
+2026-06-05,1,0,False,False,LOCAL,ABB,,0.8577247337470117,1.8056875541764044
+2026-06-03,1,0,False,False,LOCAL,Zurich,Middle East escalation (d=+2),0.6207659131092419,1.3034689729913373
+2026-05-27,1,0,False,False,LOCAL,HelvetiaBaloise,,0.21629883106941694,0.4510453856793415
+2026-05-15,1,0,False,False,LOCAL,Holcim,,0.6375946108912067,1.31862017821171
+2026-05-13,1,0,False,False,LOCAL,Givaudan,,0.16644264773285622,0.33587807370333245
+2026-07-01,1,0,False,False,LOCAL,Swisscom,,0.14838632622542203,0.31745152331366294
+2026-06-29,1,0,False,False,LOCAL,Holcim,,-0.2597243436389479,-0.5542271797921458
+2026-06-23,1,0,False,False,LOCAL,ABB,,0.1483129674907102,0.31366578908979464
+2026-06-17,1,0,False,False,LOCAL,Swisscom,,0.8414492347891711,1.7932989703566191
+2026-06-09,1,0,False,False,LOCAL,ABB,,0.06267627908091988,0.13240702711045654
+2022-02-02,1,0,False,False,LOCAL,Novartis,,-0.3370117882340082,-0.7954994753440335
+2022-01-21,1,0,False,False,LOCAL,Richemont,Fed and Ukraine fears (d=-1),-0.5690538446368063,-1.3544550689302288
+2022-01-19,1,0,False,False,LOCAL,SwissLife,,-0.1964208401044512,-0.4673252674892011
+2022-01-18,1,0,False,False,LOCAL,Holcim,,0.3822843386438818,0.9098484253221549
+2022-01-13,1,0,False,False,LOCAL,Geberit,,-0.3616640470188462,-0.8605710248425268
+2022-01-05,1,0,False,False,LOCAL,Nestle,,0.0763816939312073,0.18579938927140077
+2026-08-31,1,0,False,False,LOCAL,Holcim,,-0.13602920541884445,-0.2876725976789288
+2026-08-27,1,0,False,False,LOCAL,Givaudan,,-0.16154088632503727,-0.3428480989939692
+2026-08-24,1,0,False,False,LOCAL,ABB,,0.17465074299738148,0.36755753252294476
+2026-08-20,1,0,False,False,LOCAL,HelvetiaBaloise,,0.35057003476285653,0.7351484020796769
+2026-08-17,1,0,False,False,LOCAL,Nestle,,-0.32027620380611077,-0.6943025208703338

@@ -1,4 +1,11 @@
   SMI: figures and V1 table
   EWP: figures and V1 table
   UBS: figures and V1 table
+ alpha  n_stocks  expected_violations  P(N>=3)      P(N>=8)
+  0.05        16                 0.80 0.042938 3.497195e-07
+  0.01        16                 0.16 0.000508 1.198311e-12
+  M01_HS_0.05: 25 GLOBAL days without event, 0 after the last EVENTS date
+  M11_AG_HS_0.05: 29 GLOBAL days without event, 0 after the last EVENTS date
+  M01_HS_0.01: 0 GLOBAL days without event, 0 after the last EVENTS date
+  M11_AG_HS_0.01: 2 GLOBAL days without event, 0 after the last EVENTS date
   V2/V3 local vs global violations done

@@ -1,31 +1,32 @@
 var_factors: 16 stocks + EWP, factors 1990-07-02 - 2026-10-30, 3767 common days
-  stage A day 1/1256 (2021-10-01), 0s
-  stage A day 101/1256 (2022-02-22), 12s
-  stage A day 201/1256 (2022-07-18), 24s
-  stage A day 301/1256 (2022-12-06), 36s
-  stage A day 401/1256 (2023-05-02), 48s
-  stage A day 501/1256 (2023-09-22), 59s
-  stage A day 601/1256 (2024-02-15), 71s
-  stage A day 701/1256 (2024-07-11), 83s
-  stage A day 801/1256 (2024-11-29), 96s
-  stage A day 901/1256 (2025-04-30), 110s
-  stage A day 1001/1256 (2025-09-23), 122s
-  stage A day 1101/1256 (2026-02-18), 135s
-  stage A day 1201/1256 (2026-07-15), 147s
-  M21 Lonza            done in   60.1s
-  M21 Sika             done in   62.5s
-  M21 Geberit          done in   63.1s
-  M21 Givaudan         done in   66.2s
-  M21 Richemont        done in   67.1s
-  M21 Roche            done in   69.4s
-  M21 Nestle           done in   69.8s
-  M21 ABB              done in   70.2s
-  M21 Novartis         done in   73.8s
-  M21 Holcim           done in   76.5s
-  M21 Swisscom         done in   77.7s
-  M21 SwissLife        done in   78.0s
-  M21 SwissRe          done in   78.5s
-  M21 Zurich           done in   78.7s
-  M21 UBS              done in   78.7s
-  M21 EWP              done in   26.1s
-  M21 HelvetiaBaloise  done in   30.3s
+  stage A day 1/1256 (2021-10-01), 1s
+  stage A day 101/1256 (2022-02-22), 39s
+  stage A day 201/1256 (2022-07-18), 74s
+  stage A day 301/1256 (2022-12-06), 110s
+  stage A day 401/1256 (2023-05-02), 142s
+  stage A day 501/1256 (2023-09-22), 174s
+  stage A day 601/1256 (2024-02-15), 207s
+  stage A day 701/1256 (2024-07-11), 238s
+  stage A day 801/1256 (2024-11-29), 273s
+  stage A day 901/1256 (2025-04-30), 319s
+  stage A day 1001/1256 (2025-09-23), 359s
+  stage A day 1101/1256 (2026-02-18), 402s
+  stage A day 1201/1256 (2026-07-15), 444s
+  stage A converged estimates (days out of 1256): dcc 1256, Mkt-RF 1256, SMB 1256, HML 1256, RMW 1256, CMA 1256
+  M21-M22 Lonza            done in  128.8s, converged 1256/1256
+  M21-M22 Richemont        done in  134.9s, converged 1256/1256
+  M21-M22 Roche            done in  136.7s, converged 1256/1256
+  M21-M22 Givaudan         done in  138.4s, converged 1256/1256
+  M21-M22 Novartis         done in  142.1s, converged 1256/1256
+  M21-M22 Holcim           done in  142.8s, converged 1256/1256
+  M21-M22 ABB              done in  143.5s, converged 1256/1256
+  M21-M22 Nestle           done in  144.3s, converged 1256/1256
+  M21-M22 UBS              done in  149.8s, converged 1256/1256
+  M21-M22 Zurich           done in  152.5s, converged 1256/1256
+  M21-M22 SwissRe          done in  158.4s, converged 1256/1256
+  M21-M22 Sika             done in  114.0s, converged 1256/1256
+  M21-M22 Geberit          done in  113.3s, converged 1256/1256
+  M21-M22 EWP              done in  114.0s, converged 1256/1256
+  M21-M22 SwissLife        done in  124.4s, converged 1256/1256
+  M21-M22 Swisscom         done in  125.0s, converged 1256/1256
+  M21-M22 HelvetiaBaloise  done in  124.1s, converged 1256/1256

@@ -52,7 +52,7 @@ TABLE_DIR = os.path.join(OUT_DIR, "tables")                  # tables of the rep
 FIG_DIR = os.path.join(OUT_DIR, "figures")                   # figures of the report (png)
 LOG_DIR = os.path.join(OUT_DIR, "logs")                      # console output of each step (written by main_hw2.py)
 
-# Model codes used as column names <code>_<alpha> (e.g. M04_GH_0.01); numbers follow the assignment (models 1-21)
+# Model codes used as column names <code>_<alpha> (e.g. M04_GH_0.01); numbers follow the assignment (models 1-21, bonus 22+)
 MODELS = {
     "M01_HS": "Historical Simulation (rolling 5y)",                          # (1)
     "M02_N": "i.i.d. Normal (rolling 5y)",                                   # (2)
@@ -75,4 +75,5 @@ MODELS = {
     "M19_DCC_FHS": "Factor mapping + DCC, FHS",                              # (19)
     "M20_EWMA": "EWMA mean and variance, Gaussian",                          # (20)
     "M21_X_SKT": "ARMA-GARCH on factor combination X, Skew-t",               # (21)
+    "M22_X_SKT_ETA": "Bonus: model 21 + Gaussian mapping residual eta (Monte Carlo)",   # (22) bonus
 }
