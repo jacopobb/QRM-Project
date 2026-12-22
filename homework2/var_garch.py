@@ -32,7 +32,7 @@ from settings_hw2 import *
 from common import load_returns, backtest_dates, save_var, ensure_dirs, run_parallel, sample_quantile, ecdf_pit, cornish_fisher_cdf
 import garch_core as gc                                      # AR(1)-GJR-GARCH estimation and filtering
 from var_iid import cornish_fisher_z                         # same Cornish-Fisher formula as M05
-from var_evt import block_maxima, extremal_index, fit_gev, fit_gpd, var_gpd, gpd_sf, gev_sf   # same EVT tools as M06-M08
+from var_evt import block_maxima, extremal_index, fit_gev, fit_gpd, var_gpd, gpd_sf   # same EVT tools as M06-M08
 
 warnings.filterwarnings("ignore")
 SCRIPT = "garch"
@@ -42,6 +42,18 @@ def gpd_es_loss(q, u, xi, beta):
     """ES of the loss beyond its quantile q under the GPD tail (needs xi < 1).
     [slides 6_qrm_05_EVT p.69], [slides VaR_ES_extra_slides p.5], [slides 8_qrm_09_14_MC p.50]: ES = VaR/(1-xi) + (beta - xi u)/(1-xi)."""
     return q / (1 - xi) + (beta - xi * u) / (1 - xi) if xi < 1 else np.nan
+
+
+def gev_pit(x, u, pg, m_theta, body, T, N_u):
+    """PIT of a residual with loss x under the GEV model, CONSISTENT with its VaR: PIT < alpha <=> violation of the VaR.
+    Tail (x > u): P(L > x) = 1 - H(x), H(x) = G(x)^(1/(m theta)) [slides 6_qrm_05_EVT p.48-51], the same daily distribution
+    whose quantile is the VaR. Body (x <= u): the empirical PIT `body`, rescaled linearly from [N(u)/T, 1] to
+    [1 - H(u), 1], so that the distribution function is continuous at u."""
+    H = lambda v: genextreme.cdf(v, *pg) ** (1 / m_theta)    # daily loss cdf implied by the GEV of the maxima
+    if x > u:
+        return 1 - H(x)
+    p_u, q_u = 1 - H(u), N_u / T                             # P(L > u): GEV model and empirical
+    return min(p_u + max(body - q_u, 0.0) * (1 - p_u) / (1 - q_u), 1 - 1e-6)
 
 
 def ewma_mean_var(x, lam=EWMA_LAMBDA, n_init=60):
@@ -59,6 +71,7 @@ def ewma_mean_var(x, lam=EWMA_LAMBDA, n_init=60):
     for t in range(len(x)):
         s2[t + 1] = lam * s2[t] + (1 - lam) * (x[t] - m[t]) ** 2   # EWMA variance around the EWMA mean [p.55]
         m[t + 1] = lam * m[t] + (1 - lam) * x[t]                   # EWMA mean
+    m[:n_init]  = np.nan; s2[:n_init] = np.nan  # no forecasts for the first n_init days
     return m[1:], s2[1:]           # element t = forecast for day t+1
 
 
@@ -85,7 +98,7 @@ def run_series(name):
         L = -z                                               # losses of the standardised residuals (for EVT) [slides 6_qrm_05_EVT p.71]
         if k % REFIT == 0:
             pg = fit_gev(block_maxima(L), pg)                # GEV on monthly maxima of -z (M13, M14)
-            theta = extremal_index(L)                        # extremal index of -z (M14); ~1: GARCH removes the clustering
+            theta = {a: extremal_index(L, u_q=1 - a) for a in ALPHAS}   # extremal index of -z (M14), threshold u = 1 - alpha [slides 6_qrm_05_EVT p.52], as in HW1
             u = sample_quantile(L, GPD_U_Q)                  # GPD threshold (M15)
             pp = fit_gpd(L, u, pp)                           # GPD on the excesses of -z
             N_u = int((L > u).sum())                         # number of exceedances
@@ -103,7 +116,7 @@ def run_series(name):
             vrow[f"M11_AG_HS_{a}"] = mu + sig * qz_hs                                              # (11) FHS 1 day [slides 8_qrm_09_14_MC p.23-24]
             vrow[f"M12_AG_CF_{a}"] = mu + sig * cornish_fisher_z(a, S, K)                          # (12) [slides 8_qrm_09_14_MC p.68]
             vrow[f"M13_AG_GEV_{a}"] = mu - sig * genextreme.ppf(p ** BLOCK, *pg)                   # (13) [slides 6_qrm_05_EVT p.71]
-            vrow[f"M14_AG_GEVT_{a}"] = mu - sig * genextreme.ppf(p ** (BLOCK * theta), *pg) if np.isfinite(theta) else np.nan   # (14) [p.51, 71]
+            vrow[f"M14_AG_GEVT_{a}"] = mu - sig * genextreme.ppf(p ** (BLOCK * theta[a]), *pg) if np.isfinite(theta[a]) else np.nan   # (14) [p.51, 71]
             vrow[f"M15_AG_GPD_{a}"] = mu - sig * q_gpd                                             # (15) [slides 6_qrm_05_EVT p.71]
             vrow[f"M20_EWMA_{a}"] = m_ew[i - 1] + np.sqrt(s2_ew[i - 1]) * stats.norm.ppf(a)        # (20) EWMA [slides 8_qrm_09_14_MC p.56]
             # Expected Shortfall (return units, negative) for Point 4: ES_t = mu_t+1 + sigma_t+1 ES(Z) [slides VaR_ES_extra_slides p.5]
@@ -117,8 +130,9 @@ def run_series(name):
         vrow["PIT_M10_AG_T"] = gc.std_t_cdf((rt - muT) / sigT, nu)
         vrow["PIT_M11_AG_HS"] = body
         vrow["PIT_M12_AG_CF"] = cornish_fisher_cdf(zr, S, K)
-        vrow["PIT_M13_AG_GEV"] = gev_sf(-zr, u, pg, BLOCK, len(L), N_u) if -zr > u else body              # EVT tail beyond u
-        vrow["PIT_M14_AG_GEVT"] = (gev_sf(-zr, u, pg, BLOCK * theta, len(L), N_u) if -zr > u else body) if np.isfinite(theta) else np.nan
+        vrow["PIT_M13_AG_GEV"] = gev_pit(-zr, u, pg, BLOCK, body, len(L), N_u)   # EVT tail beyond u, consistent with the VaR
+        th5 = theta[max(ALPHAS)]                             # the PIT needs one distribution: theta at the 95% threshold
+        vrow["PIT_M14_AG_GEVT"] = gev_pit(-zr, u, pg, BLOCK * th5, body, len(L), N_u) if np.isfinite(th5) else np.nan
         vrow["PIT_M15_AG_GPD"] = gpd_sf(-zr, u, pp[0], pp[1], len(L), N_u) if -zr > u else body
         vrow["PIT_M20_EWMA"] = stats.norm.cdf((rt - m_ew[i - 1]) / np.sqrt(s2_ew[i - 1]))
         # inputs of the ES backtests (Point 4): PIT and scale sigma_t of the four GARCH-based ES approaches
@@ -128,7 +142,7 @@ def run_series(name):
         erow["SIG_AG_T"] = sigT
         var_rows.append(vrow); es_rows.append(erow)
         par_rows.append(dict(zip([f"N_{n}" for n in gc.PARAM_NAMES], thN)) | dict(zip([f"T_{n}" for n in gc.PARAM_NAMES + ["nu"]], thT))
-                        | {"N_conv": convN, "T_conv": convT, "mu": mu, "sigma": sig, "z_mean": z.mean(), "z_var": z.var(), "z_skew": S, "z_exkurt": K, "gev_xi": -pg[0], "theta": theta,
+                        | {"N_conv": convN, "T_conv": convT, "mu": mu, "sigma": sig, "z_mean": z.mean(), "z_var": z.var(), "z_skew": S, "z_exkurt": K, "gev_xi": -pg[0], "theta": theta[max(ALPHAS)], "theta99": theta[min(ALPHAS)],
                            "gpd_u": u, "gpd_xi": pp[0], "gpd_beta": pp[1],
                            "ewma_mean": m_ew[i - 1], "ewma_sd": np.sqrt(s2_ew[i - 1])})   # parameters of the day
 
