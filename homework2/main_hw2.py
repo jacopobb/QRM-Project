@@ -10,9 +10,12 @@ STEP       POINT  SCRIPT          WHAT IT DOES
   iid      1      var_iid.py      M01-M05 (HS, Normal, t, GH, Cornish-Fisher)                     [A]
   evt      1      var_evt.py      M06-M08 (GEV, GEV with extremal index, GPD; expanding)           [A]
   garch    1      var_garch.py    M09-M15 (AR(1)-GJR-GARCH + 7 innovation quantiles), M20 EWMA     [B]
-  factors  1      var_factors.py  M16-M19 (factors + CCC/DCC, Gaussian/FHS), M21 (X skew-t)       [C]
+  gdiag    1      garch_diag.py   diagnostics of M09-M15, M20: hit rates, Ljung-Box, parameters     [B]
+  theta    1      theta_check.py  extremal index of M07, M14: threshold 95% vs 99%, USD vs CHF     [B]
+  factors  1      var_factors.py  M16-M19 (factors + CCC/DCC, Gaussian/FHS), M21, M22 (bonus)      [C]
   backtest 2      backtest_var.py UC/IND/CC, Berkowitz, DQ, Diebold-Mariano vs HS, MCS, by year    [D]
   plots    1      var_plots.py    VaR dynamics of index/EWP/UBS, local vs global violations        [B]
+  shocks   1      shock_plot.py   figure F1.2: 1% VaR violations by type of shock                  [B]
   var10    3      var_10d.py      10-day VaR: FHS vs square-root rule, Diebold-Mariano             [B]
   es       4      es_hw2.py       ES with 5 approaches, McNeil-Frey, Du-Escanciano, FZ0 + MCS      [A]
   report   -      report/make_tables.py  LaTeX tables and figures for the report                   [D]
@@ -22,9 +25,13 @@ import os, sys, time, argparse, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)                                               # every script uses paths relative to homework2/
-STEPS = [("iid", "var_iid.py"), ("evt", "var_evt.py"), ("garch", "var_garch.py"), ("factors", "var_factors.py"),
-         ("backtest", "backtest_var.py"), ("plots", "var_plots.py"), ("var10", "var_10d.py"), ("es", "es_hw2.py"),
-         ("report", os.path.join("report", "make_tables.py"))]   # order matters
+STEPS = [("iid", "var_iid.py"), ("evt", "var_evt.py"), ("garch", "var_garch.py"),
+         ("gdiag", "garch_diag.py"),                             # reads the outputs of var_garch.py only
+         ("theta", "theta_check.py"),                            # reads the outputs of var_evt.py and var_garch.py
+         ("factors", "var_factors.py"), ("backtest", "backtest_var.py"), ("plots", "var_plots.py"),
+         ("shocks", "shock_plot.py"),                            # reads tables/var_dynamics of var_plots.py
+         ("var10", "var_10d.py"), ("es", "es_hw2.py"),
+         ("report", os.path.join("report", "make_tables.py"))]   # order matters: every step reads the outputs of earlier ones
 LOG_DIR = os.path.join("outputs", "logs")
 
 
