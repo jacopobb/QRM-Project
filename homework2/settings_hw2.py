@@ -76,4 +76,5 @@ MODELS = {
     "M20_EWMA": "EWMA mean and variance, Gaussian",                          # (20)
     "M21_X_SKT": "ARMA-GARCH on factor combination X, Skew-t",               # (21)
     "M22_X_SKT_ETA": "Bonus: model 21 + Gaussian mapping residual eta (Monte Carlo)",   # (22) bonus
+    "M20_bis": "Bonus: factor mapping + EWMA mean and covariance of the factors, Gaussian",   # (20-bis) bonus
 }

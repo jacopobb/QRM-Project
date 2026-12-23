@@ -8,6 +8,8 @@ Responsible: member C (reviewer: B). Bonus models (22+), if any, go in this scri
                window (no random draws, see the FHS block in stage_a)
     M21        X_i,t = b_i' f_t ; AR(1)-GJR-GARCH(1,1) with Hansen skewed-t innovations on X_i, VaR_i = VaR of X_i
     M22 (bonus) M21 + mapping residual eta_i,t ~ N(0, s2_eta,i) independent of X: VaR by Monte Carlo (N_SIM draws)
+    M20_bis (bonus) M16 with the EWMA (RiskMetrics) mean and covariance of the factors instead of GARCH + CCC:
+               VaR_i = rf + a_i + b_i' m_f + z_alpha * sqrt(b_i' S_f b_i + s2_eta,i)
 Each factor follows an AR(1)-GARCH(1,1) (Gaussian QML): a diagonal VAR(1)-CCC/DCC-GARCH. EWP: weights 1/16 on the
 stocks, so b_EWP = mean of the b_i and its residual is w'eta_t, whose sample variance (which includes the covariances of the
 residuals across stocks) is used in the Gaussian models; in the FHS models the residuals of the same day are resampled jointly.
@@ -25,7 +27,8 @@ Course references ("[slides X p.N]" = page N of the PDF X in "Market Risk Manage
   - multivariate FHS: Z_s = Delta_s^-1 (X_s - mu_s), L_s = l(mu_t+1 + Delta_t+1 Z_s) [slides 8_qrm_09_14_MC p.25-26],
     Z_t = Sigma_t^-1/2 (r_t - mu) with Cholesky [p.67]
 
-Stage A runs day by day (the factor models are common to all series); Stage B (M21-M22) runs one series per process.
+Stage A runs day by day (the factor models are common to all series); Stage B (M21-M22) runs one series per process;
+Stage C (M20_bis) runs day by day like Stage A, with the betas saved by Stage A.
     python var_factors.py
 """
 import os, sys, time, warnings
@@ -113,7 +116,19 @@ def fit_dcc(Y, start=None):
 
 
 # ------------------------------------------------------------------ Stage A: M16-M19, day by day
-def stage_a(stocks, F, r_all, dates):
+def out_dirs(currency=CURRENCY):
+    """Folders of the Stage A outputs (VaR/PIT, params): those of the pipeline for the currency of settings_hw2;
+    outputs/currency/<currency>/ for another currency (currency_snb.py), outside outputs/var so that backtest_var.py
+    does not read them."""
+    if currency == CURRENCY:
+        return os.path.join(VAR_DIR, SCRIPT), os.path.join(OUT_DIR, "params", SCRIPT)
+    d = os.path.join(OUT_DIR, "currency", currency)
+    return os.path.join(d, "var"), os.path.join(d, "params")
+
+
+def stage_a(stocks, F, r_all, dates, currency=CURRENCY):
+    """M16-M19 for all series, day by day. stocks, F (factors and RF) and r_all must already be in `currency`, which
+    only chooses where the results are saved (out_dirs): currency_snb.py runs it in CHF."""
     J = stocks.join(F, how="inner")                          # days with both stock returns and factors
     names = list(stocks.columns)
     w = np.full(len(names), 1 / len(names))                  # EWP weights
@@ -191,40 +206,45 @@ def stage_a(stocks, F, r_all, dates):
             print(f"  stage A day {k + 1}/{len(dates)} ({t.date()}), {time.time() - t0:.0f}s", flush=True)
     res = pd.DataFrame(out, index=dates)
     res.columns = pd.MultiIndex.from_tuples(res.columns)      # (series, model) columns
+    res.index.name = "Date"
+    vdir, pdir = out_dirs(currency)                           # pipeline folders, or outputs/currency/<currency>/
+    os.makedirs(vdir, exist_ok=True); os.makedirs(pdir, exist_ok=True)
     for n in names + [EWP]:
-        save_var(SCRIPT, n, res[n].copy())                    # -> outputs/var/factors/<series>.csv (VaR and PIT)
-    os.makedirs(os.path.dirname(B_FILE), exist_ok=True)
+        res[n].to_csv(os.path.join(vdir, f"{n}.csv"))         # -> outputs/var/factors/<series>.csv (VaR and PIT), as save_var
     cols = pd.MultiIndex.from_product([names + [EWP], ["alpha"] + FACTORS + ["s2_eta"]])
-    pd.DataFrame(betas, index=pd.Index(dates, name="Date"), columns=cols).to_csv(B_FILE)   # betas and s2_eta over time (Stage B, report)
+    pd.DataFrame(betas, index=pd.Index(dates, name="Date"), columns=cols).to_csv(os.path.join(pdir, "betas.csv"))   # betas and s2_eta over time (Stage B, report)
     pair = [f"rho_{FACTORS[i]}_{FACTORS[j]}" for i, j in zip(*np.triu_indices(5, 1))]
     conv_cols = ["dcc_conv"] + [f"conv_{f}" for f in FACTORS]
     P = pd.DataFrame(pars, index=pd.Index(dates, name="Date"),
                      columns=["dcc_a", "dcc_b"] + [f"persist_{f}" for f in FACTORS] + pair + conv_cols)
     P[conv_cols] = P[conv_cols].astype(int)
-    P.to_csv(os.path.join(OUT_DIR, "params", SCRIPT, "factor_models.csv"))   # factor model parameters over time
+    P.to_csv(os.path.join(pdir, "factor_models.csv"))         # factor model parameters over time
     print("  stage A converged estimates (days out of " + str(len(dates)) + "): "
           + ", ".join(f"{c.replace('conv_', '').replace('_conv', '')} {P[c].sum()}" for c in conv_cols), flush=True)
 
 
 # ------------------------------------------------------------------ Stage B: M21-M22, one series per process
-def stage_b(name):
+def stage_b(name, currency=CURRENCY, data=None):
     """M21: X_t = b' f_t (beta-weighted combination of the factors), AR(1)-GJR-GARCH(1,1) with skewed-t innovations
     [slides 4_qrm_04 p.31-32], [slides 2_qrm_02 p.28]; the VaR of X is used as the VaR of the asset (no idiosyncratic
     part: it corresponds to eta_t = 0 in [slides 9_qrm_06_09_14_MC_addon p.33]).
     M22 (bonus): the same model of X plus the mapping residual eta_t ~ N(0, s2_eta), independent of the innovation of X:
     the second case of [slides 9_qrm_06_09_14_MC_addon p.33] ("eta_t is a vector of independent Gaussian random
-    variables"), compared with eta_t = 0 in [p.35] ("with/without returns innovations"). The sum skewed-t + Gaussian has
-    no closed-form quantile, so the VaR comes from a Monte Carlo simulation [slides 8_qrm_09_14_MC p.46-47]:
-    1) model estimated on the window, 2) N_SIM draws of (z, eta) for day t, 3) simulated returns, 4) empirical quantile."""
+    variables"), compared with eta_t = 0 in [p.35] ("with/without returns innovations").
+    The sum skewed-t + Gaussian has
+    no closed-form quantile, so the VaR comes from a Monte Carlo simulation [slides 8_qrm_09_14_MC p.46-47].
+    currency / data: as in stage_a, data = (stocks, F, r_all) already in `currency` (default: joint_data() of the
+    pipeline); the betas are read from, and the results saved in, the folders of out_dirs(currency)."""
     t0 = time.time()
-    stocks, F, r_all = joint_data()
+    stocks, F, r_all = joint_data() if data is None else data
     J = stocks.join(F, how="inner")
     dates = backtest_dates(r_all)
-    bet = pd.read_csv(B_FILE, header=[0, 1], index_col=0, parse_dates=True)[name]   # betas and s2_eta of this series, every day
+    vdir, pdir = out_dirs(currency)
+    bet = pd.read_csv(os.path.join(pdir, "betas.csv"), header=[0, 1], index_col=0, parse_dates=True)[name]   # betas and s2_eta of this series, every day (B_FILE for the pipeline)
     i_ser = list(stocks.columns).index(name) if name in stocks.columns else len(stocks.columns)   # series number (EWP last), for the seed
     rows, th, n_conv = [], None, 0
     for k, t in enumerate(dates):
-        Fw = J.loc[J.index < t, FACTORS].iloc[-W_ROLL:].values   # factors of the window
+        Fw = J.loc[J.index < t, FACTORS].iloc[-W_ROLL:].values  # factors of the window
         X = Fw @ bet.loc[t, FACTORS].values                     # X = b' f with the betas of the current window
         if k % REFIT == 0:
             th = gc.fit(X, "skewt", th)                         # AR(1)-GJR-GARCH with skewed-t on X
@@ -235,21 +255,67 @@ def stage_b(name):
         shift = J.loc[J.index < t, "RF"].iloc[-1] + bet.loc[t, "alpha"]   # rf known at t-1 + intercept a of the window
         row = {f"M21_X_SKT_{a}": shift + m + s * gc.skewt_ppf(a, th[6], th[7]) for a in ALPHAS}   # (21): rf + a + mu + sigma q_skt(alpha)
         row["PIT_M21_X_SKT"] = float(gc.skewt_cdf((r_all.loc[t, name] - shift - m) / s, th[6], th[7]))   # PIT of the realised return
+        
         # (22) M21 + eta: Monte Carlo [slides 8_qrm_09_14_MC p.46-47] with z ~ skewed-t (inverse cdf of uniform draws) and
         # eta ~ N(0, s2_eta) drawn independently [slides 9_qrm_06_09_14_MC_addon p.33]
-        rng = np.random.default_rng([SEED, i_ser, k])           # same draws whatever the machine and the number of processes
+        rng = np.random.default_rng([SEED, i_ser, k])           # different draws for eache series on which the function is runned
         z = gc.skewt_ppf(rng.random(N_SIM), th[6], th[7])       # skewed-t innovations of X: z = F_skt^-1(U), U uniform
+        #(10000,) 
         eta = rng.normal(0.0, np.sqrt(bet.loc[t, "s2_eta"]), N_SIM)   # Gaussian mapping residuals (variance of the window, n - k)
+        #(10000,)  
         r_sim = shift + m + s * z + eta                         # simulated returns of day t: rf + a + mu_X + sigma_X z + eta
+        #(10000,) = () + () + () * (10000,) + (10000,) 
         for a in ALPHAS:
             row[f"M22_X_SKT_ETA_{a}"] = sample_quantile(r_sim, a)   # empirical quantile of the simulations [p.47-48]
         row["PIT_M22_X_SKT_ETA"] = ecdf_pit(r_sim, r_all.loc[t, name])   # PIT: empirical cdf of the simulations at r_t
         rows.append(row)
-    d = os.path.join(VAR_DIR, SCRIPT + "_x"); os.makedirs(d, exist_ok=True)
-    save_var(SCRIPT + "_x", name, pd.DataFrame(rows, index=dates))   # -> outputs/var/factors_x/<series>.csv
+    d = vdir + "_x"; os.makedirs(d, exist_ok=True)              # outputs/var/factors_x (pipeline) or outputs/currency/<cur>/var_x
+    pd.DataFrame(rows, index=pd.Index(dates, name="Date")).to_csv(os.path.join(d, f"{name}.csv"))   # VaR and PIT, as save_var
     n_fit = (len(dates) - 1) // REFIT + 1                       # number of estimations
     print(f"  M21-M22 {name:16s} done in {time.time() - t0:6.1f}s, converged {n_conv}/{n_fit}", flush=True)
     return name
+
+
+# ------------------------------------------------------------------ Stage C: M20_bis (bonus), day by day
+def ewma_mean_cov(F, lam=EWMA_LAMBDA, n_init=60):
+    """Multivariate version of var_garch.ewma_mean_var (model 20), on the factors. Forecasts for day t+1 with data up to t:
+        m_{t+1} = lam*m_t + (1-lam)*f_t ,   S_{t+1} = lam*S_t + (1-lam)*(f_t - m_t)(f_t - m_t)'
+    RiskMetrics covariance matrix, same lambda for every variance and covariance [slides 8_qrm_09_14_MC p.53-56].
+    Same start and whole-sample recursion as ewma_mean_var (weight of the start after 5 years: lam^1260 ~ 1e-34)."""
+    T, n = F.shape
+    m = np.empty((T + 1, n)); S = np.empty((T + 1, n, n))
+    m[0], S[0] = F[:n_init].mean(axis=0), np.cov(F[:n_init].T)   # starting values
+    for t in range(T):
+        d = F[t] - m[t]                                       # factor shock around the EWMA mean
+        S[t + 1] = lam * S[t] + (1 - lam) * np.outer(d, d)    # EWMA covariance [p.55]
+        m[t + 1] = lam * m[t] + (1 - lam) * F[t]              # EWMA mean
+    m[:n_init] = np.nan; S[:n_init] = np.nan                  # no forecasts for the first n_init days
+    return m[1:], S[1:]                                       # element t = forecast for day t+1
+
+
+def stage_c(stocks, F, r_all, dates):
+    """M20_bis (bonus): model 16 with the factor mean and covariance from EWMA (fixed lambda, nothing estimated)
+    instead of AR(1)-GARCH + CCC; model 20 (EWMA on the return itself) moved to the factors. Same mapping, betas and
+    s2_eta of Stage A (betas.csv, EWP included), eta Gaussian and independent of the factors [slides 9_qrm_06_09_14_MC_addon p.33]:
+        VaR_i = rf + a_i + b_i' m_f + sqrt(b_i' S_f b_i + s2_eta,i) Phi^-1(alpha)   [slides 8_qrm_09_14_MC p.56, 62]"""
+    J = stocks.join(F, how="inner")                          # same common days as Stage A
+    m_f, S_f = ewma_mean_cov(J[FACTORS].values)              # element i = forecast for the common day after day i
+    bet = pd.read_csv(B_FILE, header=[0, 1], index_col=0, parse_dates=True)   # betas and s2_eta of every series, every day
+    names = list(stocks.columns) + [EWP]
+    out = {n: [] for n in names}
+    for t in dates:
+        i = J.index.searchsorted(t) - 1                      # last common day before t: data up to t-1
+        rf_next, m, S = J["RF"].iloc[i], m_f[i], S_f[i]       # rf known at t-1, EWMA forecasts of the factors for day t
+        for n in names:
+            a_n, b_n, s2_eta = bet.loc[t, (n, "alpha")], bet.loc[t, n][FACTORS].values, bet.loc[t, (n, "s2_eta")]
+            mean = rf_next + a_n + b_n @ m                          # predicted mean return of series n
+            sd = np.sqrt(b_n @ S @ b_n + s2_eta)                     #predicted cvolatility  of series n
+            row = {f"M20_bis_{a}": mean + sd * stats.norm.ppf(a) for a in ALPHAS}   # Gaussian VaR (20-bis)
+            row["PIT_M20_bis"] = stats.norm.cdf((r_all.loc[t, n] - mean) / sd)    # PIT of the realised return
+            out[n].append(row)
+    for n in names:
+        save_var(SCRIPT + "_ewma", n, pd.DataFrame(out[n], index=dates))   # -> outputs/var/factors_ewma/<series>.csv
+    print(f"  M20_bis done: {len(names)} series, {len(dates)} days", flush=True)
 
 
 if __name__ == "__main__":
@@ -265,4 +331,5 @@ if __name__ == "__main__":
         print(f"WARNING: the factors end on {F.index[-1].date()}, before the end of the backtest ({dates[-1].date()}).")
     if "--only-m21" not in sys.argv:
         stage_a(stocks, F, r_all, dates)                      # M16-M19
+        stage_c(stocks, F, r_all, dates)                      # M20_bis (needs the betas of Stage A)
     run_parallel(stage_b, list(stocks.columns) + [EWP])       # M21-M22

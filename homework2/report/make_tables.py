@@ -25,7 +25,7 @@ LAB = {"M01_HS": "(1) HS", "M02_N": "(2) Normal", "M03_T": "(3) Student-$t$", "M
        "M13_AG_GEV": "(13) AG-GEV", "M14_AG_GEVT": r"(14) AG-GEV-$\theta$", "M15_AG_GPD": "(15) AG-GPD",
        "M16_CCC_N": "(16) CCC-Normal", "M17_DCC_N": "(17) DCC-Normal", "M18_CCC_FHS": "(18) CCC-FHS",
        "M19_DCC_FHS": "(19) DCC-FHS", "M20_EWMA": "(20) EWMA", "M21_X_SKT": "(21) X skew-$t$",
-       "M22_X_SKT_ETA": r"(22) X skew-$t$ + $\eta$",
+       "M22_X_SKT_ETA": r"(22) X skew-$t$ + $\eta$", "M20_bis": "(20-bis) Factor EWMA",
        "HS": "HS", "AG_N": "AG-Normal", "AG_T": "AG-$t$", "AG_HS": "AG-FHS", "AG_GPD": "AG-GPD",
        "FHS10": "FHS 10-day", "SRR10": r"$10\hat\mu + \sqrt{10}\hat\sigma \hat q_Z$"}
 
@@ -80,7 +80,7 @@ def pct(a):
 # ------------------------------------------------------------------ Point 1: list of models
 def tab_models():
     window = {**{m: "rolling 5y" for m in MODELS}, "M06_GEV": "expanding", "M07_GEVT": "expanding", "M08_GPD": "expanding"}
-    scope = {m: ("stocks, EWP" if m[:3] in ("M16", "M17", "M18", "M19", "M21", "M22") else "stocks, EWP, index") for m in MODELS}
+    scope = {m: ("stocks, EWP" if m[:3] in ("M16", "M17", "M18", "M19", "M21", "M22") or m == "M20_bis" else "stocks, EWP, index") for m in MODELS}
     rows = [[LAB[m], MODELS[m].split(" (")[0], window[m], scope[m]] for m in MODELS]
     write("tab_models", "llll", r"Model & Description & Window & Series", rows,
           "VaR models of Point 1 (AG = AR(1)-GJR-GARCH(1,1)).", "tab:models")
