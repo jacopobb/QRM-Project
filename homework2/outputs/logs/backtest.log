@@ -1,48 +1,48 @@
 backtest_var: 18 series, MCS 90% with B=1000, block=10
+  Zurich           22 models
   Novartis         22 models
   SwissRe          22 models
-  Lonza            22 models
-  UBS              22 models
-  Richemont        22 models
-  Zurich           22 models
   Holcim           22 models
+  Richemont        22 models
+  Lonza            22 models
   Givaudan         22 models
-  ABB              22 models
+  UBS              22 models
   Nestle           22 models
   Roche            22 models
+  ABB              22 models
   SMI              16 models
   Sika             22 models
   EWP              22 models
   Geberit          22 models
-  SwissLife        22 models
   Swisscom         22 models
+  SwissLife        22 models
   HelvetiaBaloise  22 models
 
 === T2.4 ranking (share of series where the model passes all tests and is in the MCS) ===
                      n_series  preferred  no_rejection  in_MCS  avg_tick_loss  share_preferred
 alpha model                                                                                   
-0.01  M13_AG_GEV           18         12            13      17          0.059            0.667
-      M19_DCC_FHS          17         11            11      16          0.059            0.647
+0.01  M19_DCC_FHS          17         11            11      17          0.059            0.647
+      M13_AG_GEV           18         11            13      16          0.059            0.611
+      M14_AG_GEVT          18         11            12      16          0.059            0.611
       M15_AG_GPD           18         11            13      16          0.059            0.611
-      M18_CCC_FHS          17          8             9      14          0.059            0.471
-      M11_AG_HS            18          8            12      12          0.059            0.444
-      M14_AG_GEVT          18          7            13      11          0.059            0.389
-      M22_X_SKT_ETA        17          4             4      14          0.060            0.235
-      M10_AG_T             18          4             6      14          0.059            0.222
-      M12_AG_CF            18          4            11       8          0.061            0.222
-      M01_HS               18          2             2      11          0.060            0.111
-      M06_GEV              18          2             2      11          0.061            0.111
-      M07_GEVT             18          2             2      13          0.059            0.111
-      M04_GH               18          1             1      13          0.060            0.056
-      M08_GPD              18          1             1      13          0.059            0.056
-      M02_N                18          0             0       6          0.064            0.000
-      M03_T                18          0             0      12          0.060            0.000
+      M11_AG_HS            18         10            12      15          0.059            0.556
+      M18_CCC_FHS          17          9             9      17          0.059            0.529
+      M12_AG_CF            18          8            11      12          0.061            0.444
+      M10_AG_T             18          5             6      15          0.059            0.278
+      M22_X_SKT_ETA        17          4             4      15          0.060            0.235
+      M01_HS               18          2             2      14          0.060            0.111
+      M06_GEV              18          2             2      13          0.061            0.111
+      M07_GEVT             18          2             2      17          0.059            0.111
+      M04_GH               18          1             1      15          0.060            0.056
+      M08_GPD              18          1             1      18          0.059            0.056
+      M09_AG_N             18          1             1      12          0.062            0.056
+      M02_N                18          0             0       7          0.064            0.000
+      M03_T                18          0             0      17          0.060            0.000
       M05_CF               18          0             1       6          0.075            0.000
-      M09_AG_N             18          0             1       8          0.062            0.000
-      M16_CCC_N            17          0             0      11          0.063            0.000
-      M17_DCC_N            17          0             0      11          0.063            0.000
-      M20_EWMA             18          0             0       6          0.063            0.000
-      M21_X_SKT            17          0             0       1          0.080            0.000
+      M16_CCC_N            17          0             0      12          0.063            0.000
+      M17_DCC_N            17          0             0      13          0.063            0.000
+      M20_EWMA             18          0             0      11          0.063            0.000
+      M21_X_SKT            17          0             0       4          0.080            0.000
 0.05  M13_AG_GEV           18         12            12      18          0.180            0.667
       M15_AG_GPD           18         11            11      18          0.180            0.611
       M17_DCC_N            17         10            10      17          0.183            0.588

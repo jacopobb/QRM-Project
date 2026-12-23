@@ -1,3 +1,3 @@
-Date,n_stocks_violating,n_stocks_missing_VaR,SMI_violates,EWP_violates,type,stocks,event,USDCHF_dlog,USDCHF_z
-2022-01-10,5,0,True,True,GLOBAL,"ABB, Lonza, Givaudan, Sika, Geberit",,0.910082121059884,2.212277396248082
-2022-04-19,4,0,True,True,GLOBAL,"Roche, Nestle, SwissRe, Geberit",,1.0033352374180486,2.457702601196075
+Date,n_stocks_violating,n_stocks_missing_VaR,SMI_violates,EWP_violates,type,stocks,event,europe_mkt,europe_tail,USDCHF_dlog,USDCHF_z
+2022-01-10,5,0,True,True,GLOBAL,"ABB, Lonza, Givaudan, Sika, Geberit",,-1.73,True,0.910082121059884,2.212277396248082
+2022-04-19,4,0,True,True,GLOBAL,"Roche, Nestle, SwissRe, Geberit",,-0.28,False,1.0033352374180486,2.457702601196075

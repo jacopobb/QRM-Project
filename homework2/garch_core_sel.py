@@ -12,6 +12,9 @@ sigma2 of the first residual is set to the sample variance of the residuals (bac
 Used by: var_garch.py (M09-M15), var_factors.py (factor GARCH, M21), var_10d.py (FHS over 10 days).
 
 Parameter vector: [c, phi, omega, alpha, gamma, beta] + density parameters (nu, lam) + [ma, d]
+  A script that saves theta and rebuilds it later must also save EXTRA_PARAMS: filter_garch reads ma and d from the
+  last two entries, so a theta of garch_core.py length would be read wrongly (e.g. garch_diag.py rebuilds theta from
+  the N_<PARAM_NAMES> columns saved by var_garch.py). Persistence of the variance equation: (alpha + gamma/2) kappa(d) + beta.
 Selection (select_model): BIC = -2 logL + k log n of 12 candidates, mean AR in {0,1} x MA in {0,1}, variance in
 {GARCH, GJR, APARCH}, Gaussian QML, on one window;                                        
 
@@ -90,13 +93,13 @@ def filter_garch(theta, r):
     """Residuals eps_t, variances sigma2_t (t = 1..T-1) and the one-step-ahead forecasts (mu_{T+1}, sigma2_{T+1})."""
     c, phi, omega, alpha, gamma, beta = theta[:6]            # mean and variance parameters
     ma, d = theta[-2], theta[-1]                             # SEL: MA coefficient and power of the variance recursion
-    eps = lfilter([1.0], [1.0, ma], r[1:] - c - phi * r[:-1])   # residuals eps_t = r_t - c - phi r_{t-1} - ma eps_{t-1} (SEL: + MA, recursive)
-    x = omega + (alpha + gamma * (eps < 0)) * np.abs(eps) ** d   # input of the filter: sigma^d_t = x_{t-1} + beta * sigma^d_{t-1} (SEL: |eps|^d)
+    eps = lfilter([1.0], [1.0, ma], r[1:] - c - phi * r[:-1])   # residuals eps_t = r_t - c - phi r_{t-1} - ma eps_{t-1} 
+    x = omega + (alpha + gamma * (eps < 0)) * np.abs(eps) ** d   # input of the filter: sigma^d_t = x_{t-1} + beta * sigma^d_{t-1} 
     s2 = np.empty_like(eps)
     s2[0] = (eps**2).mean()                                  # first variance = sample variance [slides 4_qrm_04 p.35]
-    s2[1:] = lfilter([1.0], [1.0, -beta], x[:-1], zi=[beta * s2[0] ** (d / 2)])[0] ** (2 / d)   # GJR / APARCH recursion in sigma^d [slides 5_qrm_03_04_addon p.40] (SEL)
-    mu_next = c + phi * r[-1] + ma * eps[-1]                 # conditional mean forecast for T+1 (SEL: + MA term)
-    s2_next = (x[-1] + beta * s2[-1] ** (d / 2)) ** (2 / d)   # conditional variance forecast for T+1 [slides 4_qrm_04 p.43-44] (SEL: power d)
+    s2[1:] = lfilter([1.0], [1.0, -beta], x[:-1], zi=[beta * s2[0] ** (d / 2)])[0] ** (2 / d)   # GJR / APARCH recursion in sigma^d [slides 5_qrm_03_04_addon p.40] 
+    mu_next = c + phi * r[-1] + ma * eps[-1]                 # conditional mean forecast for T+1 
+    s2_next = (x[-1] + beta * s2[-1] ** (d / 2)) ** (2 / d)   # conditional variance forecast for T+1 [slides 4_qrm_04 p.43-44] 
     return eps, s2, mu_next, s2_next
 
 
@@ -119,7 +122,7 @@ def loglik(theta, r, dist):
     return v if np.isfinite(v) else -1e10
 
 
-def kappa(d):                                                # SEL
+def kappa(d):                                                
     """E|z|^d for z ~ N(0, 1) (= 1 when d = 2): stationarity (alpha + gamma/2) kappa + beta < 1 of the power recursion."""
     return 2 ** (d / 2) * np.exp(gammaln((d + 1) / 2)) / np.sqrt(np.pi)
 
@@ -132,14 +135,13 @@ def start_values(r, dist, aparch=False):
 
 
 def bounds(r, dist, gjr=True, ar=True, ma=False, aparch=False):
-    """Box constraints of the optimiser. gjr=False fixes gamma = 0 (plain GARCH(1,1) [slides 4_qrm_04 p.26-27]).
-    SEL: ma=False fixes ma = 0, aparch=False fixes d = 2."""
+    """Box constraints of the optimiser. gjr=False fixes gamma = 0 (plain GARCH(1,1) [slides 4_qrm_04 p.26-27])."""
     v = r.var()
-    om = (1e-6 * min(v, 1.0) ** 1.5, 2 * max(v, 1.0) ** 1.5) if aparch else (1e-6 * v, 2 * v)   # SEL: omega in sigma^d units
+    om = (1e-6 * min(v, 1.0) ** 1.5, 2 * max(v, 1.0) ** 1.5) if aparch else (1e-6 * v, 2 * v)   # omega in sigma^d units
     b = [(-abs(r.mean()) - 1, abs(r.mean()) + 1), (-0.99, 0.99) if ar else (0.0, 0.0), om, (0.0, 0.5),
          (-0.5, 0.5) if gjr else (0.0, 0.0), (0.0, 0.999)]
     b += {"normal": [], "t": [(2.1, 100.0)], "skewt": [(2.1, 100.0), (-0.95, 0.95)]}[dist]   # nu > 2: finite variance
-    return b + [(-0.99, 0.99) if ma else (0.0, 0.0), (0.5, 3.0) if aparch else (2.0, 2.0)]   # SEL: ma (invertible), d
+    return b + [(-0.99, 0.99) if ma else (0.0, 0.0), (0.5, 3.0) if aparch else (2.0, 2.0)]   # ma (invertible), d
 
 
 def fit(r, dist="normal", start=None, gjr=True, ar=True, ma=False, aparch=False):
@@ -147,11 +149,10 @@ def fit(r, dist="normal", start=None, gjr=True, ar=True, ma=False, aparch=False)
     `start` = previous estimate (warm start); a cold start is tried too if the warm start fails.
     gjr=False: plain GARCH (gamma = 0), used for the factors as in [slides 9_qrm_06_09_14_MC_addon p.32].
     Stationarity alpha + beta < 1 [slides 4_qrm_04 p.30]; Gaussian likelihood = QML, two-stage estimation (dynamics by
-    QMLE, then the innovation distribution from the standardised residuals) [slides 4_qrm_04 p.37].
-    SEL: sets fit.loglik too (log-likelihood at the optimum, used by select_model)."""
+    QMLE, then the innovation distribution from the standardised residuals) [slides 4_qrm_04 p.37]."""
     r = np.asarray(r, float)
     cons = [{"type": "ineq", "fun": lambda th: th[3] + th[4]},                                    # news impact >= 0 for negative shocks
-            {"type": "ineq", "fun": lambda th: 0.999 - (th[3] + th[4] / 2) * kappa(th[-1]) - th[5]}]   # stationarity (SEL: kappa(d), = 1 for d = 2)
+            {"type": "ineq", "fun": lambda th: 0.999 - (th[3] + th[4] / 2) * kappa(th[-1]) - th[5]}]   # stationarity (kappa(d), = 1 for d = 2)
     f = lambda th: -loglik(th, r, dist) / len(r)             # objective: minus the average log-likelihood
     bnd = bounds(r, dist, gjr, ar, ma, aparch)
     lo, hi = [b[0] for b in bnd], [b[1] for b in bnd]
@@ -165,7 +166,7 @@ def fit(r, dist="normal", start=None, gjr=True, ar=True, ma=False, aparch=False)
         if res.success and start is not None:                # warm start converged: no need for the cold start
             break
     fit.converged = bool(best.success)                       # read by var_garch.py right after the call (saved in params/)
-    fit.loglik = loglik(best.x, r, dist)                     # SEL
+    fit.loglik = loglik(best.x, r, dist)                     
     return best.x
 
 
@@ -176,24 +177,26 @@ def n_params(r, dist="normal", **spec):
 
 
 def select_model(r, dist="normal"):
-    """BIC of the 12 candidates (AR in {0,1}) x (MA in {0,1}) x (GARCH, GJR, APARCH) on the window r.
-    Returns (switches of the lowest BIC, table {name: BIC}); a fit that does not converge gets BIC = inf.
-    Name of a candidate: ARMA(p,q)-<variance>, e.g. ARMA(1,0)-GJR = the model of garch_core.py."""
+    """AIC / BIC of the 12 candidates (AR in {0,1}) x (MA in {0,1}) x (GARCH, GJR, APARCH) on the window r.
+    Returns (switches of the lowest BIC, table {name: {theta, logL, k, AIC, BIC}}); a fit that does not converge gets
+    logL = -inf (AIC = BIC = inf). Name of a candidate: ARMA(p,q)-<variance>, e.g. ARMA(1,0)-GJR = the model of garch_core.py.
+    The table has the columns of table D4 of garch_diag.py (same k and n), plus theta for the sign-bias test on the residuals."""
     r = np.asarray(r, float)
     n = len(r) - 1                                           # observations in the likelihood (the first day is lost)
     var_specs = {"GARCH": {"gjr": False, "aparch": False}, "GJR": {"gjr": True, "aparch": False},
                  "APARCH": {"gjr": True, "aparch": True}}
-    bic, specs = {}, {}
+    tab, specs = {}, {}
     for p in (0, 1):
         for q in (0, 1):
             for vname, vs in var_specs.items():
                 spec = {"ar": bool(p), "ma": bool(q), **vs}
                 name = f"ARMA({p},{q})-{vname}"
-                fit(r, dist, **spec)
-                bic[name] = -2 * fit.loglik + n_params(r, dist, **spec) * np.log(n) if fit.converged else np.inf
+                th = fit(r, dist, **spec)
+                k, ll = n_params(r, dist, **spec), fit.loglik if fit.converged else -np.inf
+                tab[name] = {"theta": th, "logL": ll, "k": k, "AIC": 2 * k - 2 * ll, "BIC": k * np.log(n) - 2 * ll}
                 specs[name] = spec
-    best = min(bic, key=bic.get)
-    return specs[best], bic
+    best = min(tab, key=lambda m: tab[m]["BIC"])
+    return specs[best], tab
 
 
 # ------------------------------------------------------------------ forecasting and simulation
@@ -210,7 +213,7 @@ def simulate_paths(theta, r, z_pool, h, n_sim, rng):
     sigma2_T+j = f(sigma2_T+j-1; Theta) and r_T+j = mu + sigma_T+j z_T+j; 3) cumulate r_T+1:T+h; repeat N times;
     VaR = empirical quantile of the N cumulated returns [p.66], [slides VaR_ES_extra_slides p.1]."""
     c, phi, omega, alpha, gamma, beta = theta[:6]
-    ma, d = theta[-2], theta[-1]                             # SEL
+    ma, d = theta[-2], theta[-1]                             # 
     eps, s2, _, _ = filter_garch(theta, np.asarray(r, float))    # filtered state at the end of the window
     r_prev = np.full(n_sim, r[-1]); e_prev = np.full(n_sim, eps[-1]); s2_prev = np.full(n_sim, s2[-1])   # same start for all paths
     total = np.zeros(n_sim)                                  # cumulative return of each path
