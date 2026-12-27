@@ -1,29 +1,83 @@
 % !TEX root = ../main.tex
 % Responsible: B -- Reviewer: C   (see homework2/README.md, Division of work)
-\section{10-day VaR (Point 3)}\label{sec:var10}
+\section{10-day VaR: Filtered Historical Simulation and square-root rule (Point 3)}
+\paragraph{Method.}
+For the EWP and the SMI we estimate the AR(1)-GJR-GARCH(1,1) of Section~2.2 on the rolling window and compare two 10-day VaRs:
+\begin{itemize}
+\item \textbf{FHS over 10 days.} We simulate 100,000 paths, drawing innovations with replacement from the standardised residuals and
+updating the conditional mean and variance along each path. The VaR is the $\alpha$-quantile of the cumulated log returns.
+\item \textbf{Square-root rule (SRR).} It scales the 1-day FHS model: $10\hat\mu_t+\sqrt{10}\,\hat\sigma_t\hat q_\alpha(Z)$.
+\end{itemize}
+Resampling the residuals independently relies on the absence of serial dependence in them. This is supported for the EWP, while for the
+SMI the Ljung--Box test on $|z_t|$ rejects at 5\% (Section~2.2), so for the index the independent bootstrap is an approximation; a block
+bootstrap would be the alternative.
 
-For the EWP and the SMI we estimate the AR(1)-GJR-GARCH(1,1) of~\eqref{eq:garch} on the rolling window and simulate
-10{,}000 paths of 10 days, drawing the innovations from the standardised residuals of the window and updating the
-conditional mean and variance along each path (Filtered Historical Simulation). The 10-day VaR is the $\alpha$-quantile
-of the simulated cumulative log return $\sum_{h=0}^{9} r_{t+h}$, and it is compared with the square-root-of-time rule
-applied to the 1-day FHS model, $\VaR_t^{10d} = 10\,\hat\mu_{t} + \sqrt{10}\,\hat\sigma_{t}\,\hat q_\alpha(Z)$, where
-$\hat q_\alpha(Z)$ is the empirical quantile of the standardised residuals (so that $\VaR_t^{1d} = \hat\mu_t + \hat\sigma_t\hat q_\alpha(Z)$).
-The rule assumes independent returns with constant volatility, which is not the case under GARCH dynamics.
+\paragraph{Backtest with overlapping periods.}
+The VaR made at $t-1$ is compared with $r_t+\dots+r_{t+9}$, which leaves 1,247 periods. Consecutive periods overlap, so hits and losses
+are autocorrelated even under a correct model. We therefore use three tools:
+\begin{enumerate}
+\item \textbf{Violation rate on all periods}, with
+\[
+z=\frac{\hat\pi-\alpha}{\sqrt{c_\alpha\,\alpha(1-\alpha)/n}},\qquad c_\alpha=1+2\sum_{k=1}^{9}\rho_k ,
+\]
+where $c_\alpha$ is the variance inflation due to the overlap and $\rho_k$ is the correlation of two hits $k$ days apart, computed under
+$H_0$ from two Gaussian 10-day returns with correlation $1-k/10$ ($c_{5\%}=5.50$, $c_{1\%}=4.25$). We do not use a Newey--West variance
+here: estimated on a few clustered hits it is too small and the test rejects a correct model too often.
+\item \textbf{Kupiec and Christoffersen tests} on each of the 10 non-overlapping sub-samples of 125 observations.
+\item \textbf{Diebold--Mariano test} with a Newey--West variance (20 lags).
+\end{enumerate}
 
-The VaR made at $t-1$ is compared with the realised return $r_t + \dots + r_{t+9}$; the last 9 days of the sample
-are dropped. Because consecutive 10-day periods overlap, hits and losses are autocorrelated even under a correct model:
-the coverage tests are computed on non-overlapping periods and the Diebold--Mariano test uses a Newey--West variance
-with at least 10 lags. Losses are the Lopez, quadratic absolute and check losses of Section~\ref{sec:backtesting},
-evaluated on 10-day returns.
+\begin{table}[!htbp]\centering\small
+\caption{10-day VaR. Avg: mean VaR (\%). Rate: violation rate (\%) on all periods; $p_{ov}$: overlap-corrected test of rate $=\alpha$.
+Hits and $p_{UC}$: non-overlapping sample starting on the first day; Rej.: offsets (out of 10) on which Kupiec rejects at 5\%.
+DM: FHS against square-root rule (negative = FHS better; $^{*}$ significant at 5\%).}\label{tab:var10}
+\begin{tabular}{lllrrrrrrrrr}\toprule
+&&&&&&&&& \multicolumn{3}{c}{DM}\\\cmidrule(lr){10-12}
+Series & $\alpha$ & Model & Avg & Rate & $p_{ov}$ & Hits & $p_{UC}$ & Rej. & Lopez & QA & Check\\\midrule
+EWP & 5\% & FHS & $-5.61$ & 4.73 & 0.85 & 6 & 0.918 & 0/10 & -- & -- & -- \\
+EWP & 5\% & SRR & $-5.22$ & 6.34 & 0.36 & 8 & 0.490 & 0/10 & $-2.68^{*}$ & $6.97^{*}$ & $0.34$ \\
+EWP & 1\% & FHS & $-9.83$ & 1.12 & 0.83 & 2 & 0.535 & 0/10 & -- & -- & -- \\
+EWP & 1\% & SRR & $-8.66$ & 1.52 & 0.37 & 2 & 0.535 & 0/10 & $-1.82$ & $18.65^{*}$ & $-0.21$ \\
+SMI & 5\% & FHS & $-5.27$ & 5.61 & 0.67 & 7 & 0.762 & 0/10 & -- & -- & -- \\
+SMI & 5\% & SRR & $-4.91$ & 7.14 & 0.14 & 12 & 0.035 & 1/10 & $-3.08^{*}$ & $6.44^{*}$ & $-0.73$ \\
+SMI & 1\% & FHS & $-9.11$ & 1.28 & 0.63 & 2 & 0.535 & 0/10 & -- & -- & -- \\
+SMI & 1\% & SRR & $-8.34$ & 1.76 & 0.19 & 2 & 0.535 & 1/10 & $-1.67$ & $15.49^{*}$ & $-0.66$ \\
+\bottomrule\end{tabular}\end{table}
 
-\inputtable{tab_var10}
-
-\begin{figure}[H]\centering
-\safegraphics[width=\linewidth]{F3.1_var10_EWP_0.01.png}
-\safegraphics[width=\linewidth]{F3.1_var10_SMI_0.01.png}
-\caption{Realised 10-day returns and 1\% 10-day VaR, EWP (top) and SMI (bottom).}\label{fig:var10}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.95\linewidth,trim=0 0 0 24bp,clip]{F3.1_var10_EWP_0.05.png}
+\includegraphics[width=.95\linewidth,trim=0 0 0 24bp,clip]{F3.1_var10_SMI_0.05.png}
+\caption{10-day VaR at 5\%, EWP (top) and SMI (bottom): FHS over 10 days against the square-root rule. Grey bars: realised 10-day returns. The strip below each panel marks the violation days; they come in runs because the 10-day periods overlap.}
+\label{fig:var10}
 \end{figure}
 
-\todo{comment: the square-root rule assumes i.i.d.\ returns with constant volatility; with volatility clustering it
-underestimates the risk after calm periods and overestimates it after turbulent ones (mean reversion of volatility).
-Discuss the violation rates and the DM test.}
+\paragraph{Level and coverage.}
+The FHS VaR is on average more conservative than the square-root rule, and its violation rates are closer to the nominal level
+(Table~\ref{tab:var10}):
+\begin{itemize}
+\item at 1\%, 1.12\% against 1.52\% for the EWP and 1.28\% against 1.76\% for the SMI;
+\item at 5\%, 4.73\% against 6.34\% for the EWP and 5.61\% against 7.14\% for the SMI.
+\end{itemize}
+However, once the overlap is taken into account none of these rates differs significantly from $\alpha$ ($p\ge 0.14$). On the
+non-overlapping samples the only Kupiec rejections concern the square-root rule for the SMI (one offset out of 10 at each level), and
+Christoffersen's tests never reject. With about 1.25 expected violations per sample at 1\%, these tests have very little power.
+
+\paragraph{Forecast comparison.}
+The result of the Diebold--Mariano test depends on the loss:
+\begin{itemize}
+\item \textbf{Lopez loss:} FHS is significantly better at 5\% (EWP $p=0.007$, SMI $p=0.002$), but not at 1\% ($p=0.069$ and $0.096$).
+\item \textbf{Quadratic absolute loss:} the square-root rule is significantly better in all cases, because this loss rewards a VaR closer
+to the realised returns and FHS is more conservative.
+\item \textbf{Check loss,} the only one of the three that is consistent for a quantile: no significant difference ($p\ge 0.46$).
+\end{itemize}
+These conclusions are the same for all Newey--West lag lengths from 9 to 40; ignoring the overlap (0 lags) would wrongly make the Lopez
+difference at 1\% highly significant ($p=0.003$).
+
+\paragraph{Economic interpretation.}
+The square-root rule extends tomorrow's volatility to the next ten days and ignores both the mean reversion of volatility and the effect
+of a negative shock on the following days. FHS accounts for both, and on average asks for more capital: about 1.2 percentage points of
+the position for the EWP at 1\%.
+
+The data do not show that this makes it a significantly more accurate quantile forecast. We would still use it for a 10-day risk limit,
+because it is consistent with the estimated volatility dynamics and its violation rates are closer to the nominal ones, while
+recognising that five years of 10-day returns cannot settle the comparison.

@@ -1,5 +1,5 @@
 % !TEX root = ../main.tex
-% Responsible: B -- Reviewer: C   (see homework2/README.md, Division of work)
+% Responsible: B -- Reviewer: C   (see homework2/README.md, Division of work) 
 \subsection{Conditional models (9--15, 20)}
 All the ARMA-GARCH models share the same AR(1)-GJR-GARCH(1,1) specification \citep{glosten1993}:
 \begin{equation}\label{eq:garch}
@@ -12,7 +12,99 @@ Student-$t$ with estimated degrees of freedom (10), empirical quantile of the st
 Filtered Historical Simulation \citep{barone1999} (11), Cornish--Fisher on the moments of $z$ (12), GEV without and
 with extremal index (13--14) and GPD (15) fitted to the losses $-z$ \citep{mcneil2000}. Model 10 is estimated by
 Student-$t$ maximum likelihood, the others by Gaussian quasi-maximum likelihood.
-\todo{justify the GJR specification with the asymmetry found in Homework 1.}
+The asymmetric specification is supported by the estimates: for the EWP the average GJR coefficient on the
+rolling windows is $\hat\gamma = 0.16$ while the symmetric ARCH coefficient is almost zero ($\hat\alpha_1 = 0.01$), with
+$\hat\beta = 0.87$. Volatility therefore reacts almost only to negative shocks (leverage effect), consistently with the
+asymmetry found in Homework~1.
+The asymmetry is strongest for the SMI and the EWP ($\hat\gamma = 0.17$ and $0.16$), followed by Swiss Life, UBS and Holcim, and weakest for defensive stocks. The Student-$t$ fit of model 10 gives on
+average $\hat\nu = 7.0$ for the EWP and $\hat\nu = 4.1$ for UBS: even after the GARCH filter the innovations have fat tails,
+and they are negatively skewed (average skewness of the standardised residuals $-0.22$ for the EWP).
 
 \textbf{EWMA (20)}: $\mu_{t+1} = \lambda\mu_t + (1-\lambda)r_t$, $\sigma^2_{t+1} = \lambda\sigma^2_t + (1-\lambda)(r_t-\mu_t)^2$
-with $\lambda = 0.94$ \citep{riskmetrics1996}, and Gaussian quantile.
+with $\lambda = 0.94$ \citep{riskmetrics1996}, and Gaussian quantile. The recursion is run on the whole sample instead of
+being restarted on each 5-year window: the weight of the starting value after $W$ days is $\lambda^{1260}\approx 10^{-34}$,
+so the forecasts are numerically identical to the rolling-window ones.
+
+\paragraph{Specification and diagnostics.}
+We compare a constant and an AR(1) mean, combined with a GARCH(1,1) and a GJR-GARCH(1,1) variance, by AIC and BIC on the
+1,260 days preceding the backtest, so that no out-of-sample information is used (18 series: 16 stocks, EWP, SMI).
+The asymmetric term is clearly supported: with an AR(1) mean, GJR improves on GARCH for 17 series by AIC and 15 by BIC.
+The AR(1) term is not: it improves on a constant mean (GJR variance) for only 6 series by AIC and 1 by BIC, and the
+constant-mean GJR is the best specification by BIC for 14 series. We nevertheless keep the AR(1) term, as a simple
+ARMA specification of the kind required by the assignment; for the EWP the BIC cost is 3129.8 against 3122.6.
+
+\paragraph{Why one specification for every series.}
+In Homework 1 the variance model was selected series by series on CHF returns up to September 2025, with a constant mean, and the
+GARCH(1,1) was kept for 11 series out of 17. Here we use the same AR(1)-GJR-GARCH(1,1) everywhere, for two reasons:
+\begin{itemize}
+\item the differences between models 9 and 11--15 come only from the quantile of the innovations (model 10 also re-estimates the parameters with the Student-$t$ likelihood);
+\item the GJR nests the GARCH(1,1) ($\gamma=0$), and BIC prefers it for 15 series out of 18, with the largest gains for the SMI and the EWP.
+\end{itemize}
+
+\paragraph{Residual diagnostics.}
+The filter removes most of the volatility clustering, but not everything. On the out-of-sample standardised residuals:
+\begin{itemize}
+\item \textbf{Ljung--Box, 10 lags.} It never rejects at 5\% for $z_t$ and $z_t^2$; for $|z_t|$ it rejects only for the SMI ($p=0.038$).
+With 54 tests, two or three rejections are expected by chance.
+\item \textbf{SMI.} Here the evidence is consistent: $z_t^2$ is borderline ($p=0.061$), the in-sample test on the last window rejects
+($p=0.048$), and the joint sign-bias test of Engle and Ng still rejects after the GJR term ($p=0.007$, window before the backtest).
+Some asymmetry in the volatility of the index is not captured.
+\item \textbf{Level of the volatility.} The standard deviation of the residuals is above one for 17 series out of 18 (average 1.05):
+the one-day volatility forecasts are slightly too low on average.
+\item \textbf{Fat tails.} The residuals remain non-Gaussian (excess kurtosis 1.6 for the EWP and the SMI, 4.9 on average), which
+motivates the non-Gaussian quantiles of models 10--15.
+\end{itemize}
+
+\paragraph{Stability of the parameters.}
+All estimations converged and the persistence stays below one in every window. For the SMI, the EWP and UBS the estimates change
+slowly, except in March and April 2025, when the COVID crash leaves the 5-year window and the US tariff shock enters it: for a few
+weeks $\hat\gamma$ falls and $\hat\beta$ rises for the SMI and the EWP. For the EWP the first autocorrelation of $z_t^2$ is slightly
+outside the 95\% band, although the joint test on 10 lags does not reject ($p=0.072$).
+
+\paragraph{Violation rates.}
+Table~\ref{tab:garch-rates} and Figure~\ref{fig:garch-summary} summarise the violations of the conditional models on the 18 series.
+
+\begin{table}[!htbp]\centering\small
+\caption{Conditional models: average violation rate over the 18 series and number of series accepted by the Kupiec test at 5\%.}
+\label{tab:garch-rates}
+\begin{tabular}{lrrrr}\toprule
+& \multicolumn{2}{c}{VaR 1\%} & \multicolumn{2}{c}{VaR 5\%}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & Rate \% & Accepted & Rate \% & Accepted\\\midrule
+(9) AG-Normal & 2.02 & 2/18 & 5.13 & 18/18 \\
+(10) AG-$t$ & 1.50 & 11/18 & 5.92 & 12/18 \\
+(11) AG-FHS & 1.11 & 18/18 & 5.11 & 18/18 \\
+(12) AG-CF & 0.80 & 15/18 & 4.84 & 13/18 \\
+(13) AG-GEV & 1.13 & 17/18 & 5.14 & 17/18 \\
+(14) AG-GEV-$\theta$ & 1.12 & 17/18 & 4.99 & 16/18 \\
+(15) AG-GPD & 1.15 & 18/18 & 5.21 & 17/18 \\
+(20) EWMA & 2.15 & 1/18 & 5.31 & 17/18 \\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Gaussian models} (AG-Normal, EWMA): adequate at 5\%, but at 1\% they have twice the nominal rate.
+\item \textbf{Student-$t$}: better at 1\%, but too optimistic at 5\%.
+\item \textbf{FHS, GEV, GEV-$\theta$ and GPD}: close to 1\%. AG-FHS is the only model accepted for all 18 series at both levels.
+\item \textbf{Cornish--Fisher}: conservative at 1\%.
+\end{itemize}
+The dynamics of volatility are the same in models 9 and 11--15, so these differences measure only the shape of the tail of the
+innovations.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.95\linewidth,trim=0 0 0 0bp,clip]{GARCH_DIAG_GLOBAL_SUMMARY.png}
+\caption{Conditional models (9--15 and 20) on the 18 series. Top and middle: violation rate of the 5\% and 1\% VaR; the grey area is the acceptance region of the Kupiec test at 5\%. Bottom: $p$-value of the Ljung--Box test on $z_t^2$; below the red line some volatility clustering is left.}
+\label{fig:garch-summary}
+\end{figure}
+
+\paragraph{Extremal index of the residuals (model 14).}
+The threshold is $u=1-\alpha$: the 95\% quantile of the losses for the 5\% VaR and the 99\% quantile for the 1\% VaR, as in the course
+and in Homework 1.
+\begin{itemize}
+\item \textbf{Precision.} In a 5-year window the 99\% threshold leaves only 12--13 exceedances in 59 blocks, so one block changes
+$\hat\theta$ by about 0.10. The estimate is nevertheless not less stable than at 95\%: its standard deviation over the backtest is 0.07
+on average, against 0.09. It is the same with returns in CHF (0.07), so the conversion to USD plays no role.
+\item \textbf{Level.} After the cap at one, $\hat\theta$ at 99\% is between 0.94 and 1.00 on average: once volatility is filtered out
+there is little clustering of extremes left, and models 13 and 14 remain very similar.
+\item \textbf{Effect of the choice.} With the 95\% threshold the 1\% VaR of model 14 would be the same on average (difference 0.1\%),
+with at most two violations more or fewer per series.
+\end{itemize}

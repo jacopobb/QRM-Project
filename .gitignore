@@ -1,0 +1,28 @@
+# Python cache and editor settings
+__pycache__/
+.vscode/
+.claude/
+
+# Local working documents
+GPD_soglie_confronto.docx
+*.pdf
+!Solactive_Index_Factsheet.pdf
+
+# Post-submission check of the model selection (corrections A and B), not part of the delivered project
+garch_models_corretto.py
+outputs_corretto/
+outputs_corretto_*.log
+garch_models_privato.py
+
+# Personal study notes (explanations of the HW2 code), not shared
+appunti_hw2.md
+possibili correzioni.md
+
+# HW2 proposal of member C, not yet agreed with the group (GPD threshold sensitivity)
+homework2/sens_gpd_threshold.py
+homework2/outputs/tables/sensitivity/
+
+# Personal files of member C, not part of the project
+homework2/Notes HM2/
+GROUP_09.zip
+Report 1 QRM.docx

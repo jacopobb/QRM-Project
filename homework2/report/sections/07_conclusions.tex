@@ -1,6 +1,38 @@
 % !TEX root = ../main.tex
 % Responsible: D (with input from all) -- Reviewer: all   (see homework2/README.md, Division of work)
 \section{Conclusions}\label{sec:conclusions}
-\todo{main findings of Points 1--4 in a few paragraphs: best models for VaR and ES, role of volatility clustering and
-fat tails, local vs global shocks in the Swiss market, limits of the analysis (currency of the factors, size of the
-EVT samples on residuals, overlapping 10-day returns).}
+Over the backtesting period 1/10/2021--30/09/2026, which contains a high-volatility year (2022), a banking crisis (March
+2023), a calm year (2024) and a sharp tariff shock (April 2025), the main findings are the following.
+
+\begin{itemize}
+  \item \textbf{Volatility clustering is the first-order feature.} Unconditional models (HS, parametric i.i.d., EVT on raw
+  returns) can have the right average number of violations, but their violations cluster and they fail the
+  independence and DQ tests for almost every series; they are too slow in crises and too conservative in calm periods.
+  Rolling windows also create artificial jumps, such as the fall of the VaR on 13 March 2025, when the COVID crash left the
+  5-year window. Cornish--Fisher on raw returns is unreliable when the window contains extreme days.
+  \item \textbf{Fat tails matter at 1\%.} Gaussian innovations (AG-Normal, CCC/DCC-Normal, EWMA) are acceptable at 5\% but give
+  about twice the nominal violation rate at 1\%, and the Berkowitz tail test always rejects them.
+  \item \textbf{Best VaR models.} The AR(1)-GJR-GARCH with a non-Gaussian quantile of the residuals (GEV, GPD, FHS) is
+  preferred most often, at both levels, followed by the factor DCC-FHS model. The factor approach works well when the
+  joint resampling of factors and residuals keeps the idiosyncratic risk, while the VaR of $X = \bm b'\bm f$ alone (model 21)
+  fails for every stock because it ignores the idiosyncratic component, which is also the source of most single-stock
+  violations (local shocks). Global shocks (Ukraine, Credit Suisse, tariffs) are few but drive the losses of the
+  portfolio.
+  \item \textbf{Time variation.} The ranking changes over the years: conditional models dominate in turbulent years,
+  while smooth unconditional VaRs are competitive in calm years; yearly tests at 1\% have very low power.
+  \item \textbf{10-day VaR.} FHS over 10 days is more conservative than the square-root rule, especially after calm
+  periods, and has fewer violations; the Diebold--Mariano test favours FHS with the Lopez loss at 5\% (not at 1\%) and the square-root rule with
+  the quadratic absolute loss, while on the check loss they are equivalent.
+  \item \textbf{Expected Shortfall.} The Gaussian GARCH ES underestimates the size of the tail losses and HS has clustered
+  tail violations; AG-$t$, AG-FHS and AG-GPD pass all the ES backtests, are significantly better than HS on the FZ0 loss
+  and form the core of the MCS.
+\end{itemize}
+
+\textbf{Limits.} Returns are converted to USD to match the Fama--French factors, so all the results refer to a USD-based
+investor and include the USD/CHF risk; the GPD estimates on the residuals use about 126 exceedances, and the extremal index at the 99\% threshold only 12--13; the 10-day backtest
+has only 125 non-overlapping periods; at 1\% all backtests rely on a small number of violations, and the MCS cannot
+separate near-identical models.
+For the SMI, the conclusions are the same as for the EWP (correlation 0.96): conditional models with a non-Gaussian
+tail are the only ones in the MCS at 1\%, the 10-day VaR of the square-root rule is less conservative than FHS and has more violations, although the difference from the nominal level is not significant, and the Gaussian GARCH ES
+underestimates the tail losses. The index is less exposed than the EWP to the financial stocks (Credit Suisse crisis) and
+more to the large defensive stocks.

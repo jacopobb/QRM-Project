@@ -78,7 +78,7 @@ def run_series(name):
         raise ValueError(f"{name}: not enough history before {BT_START} for a {W_ROLL}-day window")
     x = r.values
     win = sliding_window_view(x, W_ROLL)[pos - W_ROLL]       # row k = the W_ROLL returns before backtest day k
-
+    # With i = pos − 1260 the window is x[pos−1260 : pos]
     out = pd.DataFrame(index=dates)                          # VaR forecasts, one column per model and alpha
     rt = x[pos]                                              # realised return of each backtest day (used only for the PIT)
     # M01 Historical Simulation: empirical alpha-quantile of the window

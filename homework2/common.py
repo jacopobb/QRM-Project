@@ -62,7 +62,7 @@ def to_usd(r):
     days = fx.index.union(r.index)
     s = fx.reindex(days).ffill().reindex(r.index)            # FX close on each return day (forward fill on missing days)
     if s.isna().any():
-        first = s.index[s.isna()][-1].date()
+        first = s.index[s.isna()][-1].date() #last missing date
         warnings.warn(f"USD/CHF rate missing up to {first}: those days are dropped.")
     dfx = 100 * np.log(s).diff()                             # FX log change between two consecutive return days
     return r.sub(dfx, axis=0).dropna(how="all")              # r_USD = r_CHF - dlog(USDCHF); first day (no FX change) dropped

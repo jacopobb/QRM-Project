@@ -29,11 +29,14 @@ Course references ("[slides X p.N]" = page N of the PDF X in "Market Risk Manage
 
 Stage A runs day by day (the factor models are common to all series); Stage B (M21-M22) runs one series per process;
 Stage C (M20_bis) runs day by day like Stage A, with the betas saved by Stage A.
+Report figures (outputs/figures): FF1 factor loadings of the EWP, FF2 GARCH persistence of the factors and DCC a+b.
     python var_factors.py
 """
 import os, sys, time, warnings
 import numpy as np
 import pandas as pd
+import matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 from scipy import optimize, stats
 from settings_hw2 import *
 from common import load_returns, backtest_dates, save_var, ensure_dirs, run_parallel, sample_quantile, ecdf_pit
@@ -116,19 +119,8 @@ def fit_dcc(Y, start=None):
 
 
 # ------------------------------------------------------------------ Stage A: M16-M19, day by day
-def out_dirs(currency=CURRENCY):
-    """Folders of the Stage A outputs (VaR/PIT, params): those of the pipeline for the currency of settings_hw2;
-    outputs/currency/<currency>/ for another currency (currency_snb.py), outside outputs/var so that backtest_var.py
-    does not read them."""
-    if currency == CURRENCY:
-        return os.path.join(VAR_DIR, SCRIPT), os.path.join(OUT_DIR, "params", SCRIPT)
-    d = os.path.join(OUT_DIR, "currency", currency)
-    return os.path.join(d, "var"), os.path.join(d, "params")
-
-
-def stage_a(stocks, F, r_all, dates, currency=CURRENCY):
-    """M16-M19 for all series, day by day. stocks, F (factors and RF) and r_all must already be in `currency`, which
-    only chooses where the results are saved (out_dirs): currency_snb.py runs it in CHF."""
+def stage_a(stocks, F, r_all, dates):
+    """M16-M19 for all series, day by day."""
     J = stocks.join(F, how="inner")                          # days with both stock returns and factors
     names = list(stocks.columns)
     w = np.full(len(names), 1 / len(names))                  # EWP weights
@@ -207,12 +199,11 @@ def stage_a(stocks, F, r_all, dates, currency=CURRENCY):
     res = pd.DataFrame(out, index=dates)
     res.columns = pd.MultiIndex.from_tuples(res.columns)      # (series, model) columns
     res.index.name = "Date"
-    vdir, pdir = out_dirs(currency)                           # pipeline folders, or outputs/currency/<currency>/
-    os.makedirs(vdir, exist_ok=True); os.makedirs(pdir, exist_ok=True)
     for n in names + [EWP]:
-        res[n].to_csv(os.path.join(vdir, f"{n}.csv"))         # -> outputs/var/factors/<series>.csv (VaR and PIT), as save_var
+        save_var(SCRIPT, n, res[n])                           # -> outputs/var/factors/<series>.csv (VaR and PIT)
+    pdir = os.path.dirname(B_FILE); os.makedirs(pdir, exist_ok=True)   # outputs/params/factors
     cols = pd.MultiIndex.from_product([names + [EWP], ["alpha"] + FACTORS + ["s2_eta"]])
-    pd.DataFrame(betas, index=pd.Index(dates, name="Date"), columns=cols).to_csv(os.path.join(pdir, "betas.csv"))   # betas and s2_eta over time (Stage B, report)
+    pd.DataFrame(betas, index=pd.Index(dates, name="Date"), columns=cols).to_csv(B_FILE)   # betas and s2_eta over time (Stage B, report)
     pair = [f"rho_{FACTORS[i]}_{FACTORS[j]}" for i, j in zip(*np.triu_indices(5, 1))]
     conv_cols = ["dcc_conv"] + [f"conv_{f}" for f in FACTORS]
     P = pd.DataFrame(pars, index=pd.Index(dates, name="Date"),
@@ -224,7 +215,7 @@ def stage_a(stocks, F, r_all, dates, currency=CURRENCY):
 
 
 # ------------------------------------------------------------------ Stage B: M21-M22, one series per process
-def stage_b(name, currency=CURRENCY, data=None):
+def stage_b(name):
     """M21: X_t = b' f_t (beta-weighted combination of the factors), AR(1)-GJR-GARCH(1,1) with skewed-t innovations
     [slides 4_qrm_04 p.31-32], [slides 2_qrm_02 p.28]; the VaR of X is used as the VaR of the asset (no idiosyncratic
     part: it corresponds to eta_t = 0 in [slides 9_qrm_06_09_14_MC_addon p.33]).
@@ -232,15 +223,12 @@ def stage_b(name, currency=CURRENCY, data=None):
     the second case of [slides 9_qrm_06_09_14_MC_addon p.33] ("eta_t is a vector of independent Gaussian random
     variables"), compared with eta_t = 0 in [p.35] ("with/without returns innovations").
     The sum skewed-t + Gaussian has
-    no closed-form quantile, so the VaR comes from a Monte Carlo simulation [slides 8_qrm_09_14_MC p.46-47].
-    currency / data: as in stage_a, data = (stocks, F, r_all) already in `currency` (default: joint_data() of the
-    pipeline); the betas are read from, and the results saved in, the folders of out_dirs(currency)."""
+    no closed-form quantile, so the VaR comes from a Monte Carlo simulation [slides 8_qrm_09_14_MC p.46-47]."""
     t0 = time.time()
-    stocks, F, r_all = joint_data() if data is None else data
+    stocks, F, r_all = joint_data()
     J = stocks.join(F, how="inner")
     dates = backtest_dates(r_all)
-    vdir, pdir = out_dirs(currency)
-    bet = pd.read_csv(os.path.join(pdir, "betas.csv"), header=[0, 1], index_col=0, parse_dates=True)[name]   # betas and s2_eta of this series, every day (B_FILE for the pipeline)
+    bet = pd.read_csv(B_FILE, header=[0, 1], index_col=0, parse_dates=True)[name]   # betas and s2_eta of this series, every day
     i_ser = list(stocks.columns).index(name) if name in stocks.columns else len(stocks.columns)   # series number (EWP last), for the seed
     rows, th, n_conv = [], None, 0
     for k, t in enumerate(dates):
@@ -269,8 +257,7 @@ def stage_b(name, currency=CURRENCY, data=None):
             row[f"M22_X_SKT_ETA_{a}"] = sample_quantile(r_sim, a)   # empirical quantile of the simulations [p.47-48]
         row["PIT_M22_X_SKT_ETA"] = ecdf_pit(r_sim, r_all.loc[t, name])   # PIT: empirical cdf of the simulations at r_t
         rows.append(row)
-    d = vdir + "_x"; os.makedirs(d, exist_ok=True)              # outputs/var/factors_x (pipeline) or outputs/currency/<cur>/var_x
-    pd.DataFrame(rows, index=pd.Index(dates, name="Date")).to_csv(os.path.join(d, f"{name}.csv"))   # VaR and PIT, as save_var
+    save_var(SCRIPT + "_x", name, pd.DataFrame(rows, index=dates))   # -> outputs/var/factors_x/<series>.csv (VaR and PIT)
     n_fit = (len(dates) - 1) // REFIT + 1                       # number of estimations
     print(f"  M21-M22 {name:16s} done in {time.time() - t0:6.1f}s, converged {n_conv}/{n_fit}", flush=True)
     return name
@@ -318,6 +305,23 @@ def stage_c(stocks, F, r_all, dates):
     print(f"  M20_bis done: {len(names)} series, {len(dates)} days", flush=True)
 
 
+# ------------------------------------------------------------------ report figures, from the Stage A outputs
+def factor_figures():
+    """FF1: factor loadings of the EWP over the backtest (betas.csv). FF2: GARCH persistence alpha + beta of each factor
+    and DCC a + b (factor_models.csv)."""
+    bet = pd.read_csv(B_FILE, header=[0, 1], index_col=0, parse_dates=True)[EWP]
+    P = pd.read_csv(os.path.join(os.path.dirname(B_FILE), "factor_models.csv"), index_col=0, parse_dates=True)
+    os.makedirs(FIG_DIR, exist_ok=True)
+    for name, title, lines in (("FF1_factor_betas_EWP", "EWP: factor loadings $b_P$ (rolling 1260 days)", {f: bet[f] for f in FACTORS}),
+                               ("FF2_factor_persistence", r"GARCH persistence $\alpha_j+\beta_j$ and DCC $a+b$",
+                                {**{f: P[f"persist_{f}"] for f in FACTORS}, "DCC a+b": P.dcc_a + P.dcc_b})):
+        fig, ax = plt.subplots(figsize=(7, 3))
+        for lab, y in lines.items():
+            ax.plot(y.index, y, lw=1.2, label=lab, **({"color": "k", "ls": "--"} if lab == "DCC a+b" else {}))
+        ax.set_title(title); ax.legend(ncol=6, fontsize=7, frameon=False)
+        fig.tight_layout(); fig.savefig(os.path.join(FIG_DIR, f"{name}.png"), dpi=150); plt.close(fig)
+
+
 if __name__ == "__main__":
     ensure_dirs()
     if not os.path.exists(FACTORS_FILE):                      # factors not downloaded yet
@@ -332,4 +336,5 @@ if __name__ == "__main__":
     if "--only-m21" not in sys.argv:
         stage_a(stocks, F, r_all, dates)                      # M16-M19
         stage_c(stocks, F, r_all, dates)                      # M20_bis (needs the betas of Stage A)
+        factor_figures()                                      # FF1, FF2 for the report
     run_parallel(stage_b, list(stocks.columns) + [EWP])       # M21-M22

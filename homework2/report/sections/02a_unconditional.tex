@@ -1,21 +1,112 @@
 % !TEX root = ../main.tex
 % Responsible: A -- Reviewer: D   (see homework2/README.md, Division of work)
-\subsection{Unconditional models (1--8, i.i.d.\ returns)}
+\subsection{Unconditional models (1--8, i.i.d.\ returns)}\label{sec:iid}
+
+Models 1--8 assume that the daily returns are i.i.d.: the VaR of day $t$ is a quantile of a distribution estimated on
+past returns only, with no volatility dynamics. They differ in how the quantile is obtained: from the data directly
+(HS), from a fitted density (Normal, Student-$t$, GH), from a moment expansion (Cornish--Fisher) or from extreme value
+theory (GEV, GPD). Models 1--5 use a rolling window of the last $W=1{,}260$ returns (5 years); models 6--8 use an
+expanding window that starts in September 2011. All the models are re-estimated every day of the backtest
+(code: \texttt{var\_iid.py} for 1--5, \texttt{var\_evt.py} for 6--8).
+
+\paragraph{Specification and estimation.}
 \begin{itemize}
-  \item \textbf{Historical Simulation (1)}: $\VaR_t^\alpha$ is the empirical $\alpha$-quantile of the last $W$ returns.
-  \item \textbf{Parametric (2--4)}: Normal, Student-$t$ and Generalized Hyperbolic \citep{barndorff1977} distributions
-        fitted by maximum likelihood on the window; the VaR is the $\alpha$-quantile of the fitted distribution.
+  \item \textbf{Historical Simulation (1)}: $\VaR_t^\alpha$ is the empirical $\alpha$-quantile of the last $W$ returns. No
+        parameter is estimated; with $W=1{,}260$ the 1\% VaR is determined by the 12--13 worst returns of the window.
+  \item \textbf{Normal (2)}: $\VaR_t^\alpha = \hat\mu + \hat\sigma\,\Phi^{-1}(\alpha)$, with the sample mean and standard
+        deviation of the window (the Gaussian MLE).
+  \item \textbf{Student-$t$ (3)}: location-scale Student-$t$ $(\nu, \mu, s)$ fitted by maximum likelihood,
+        $\VaR_t^\alpha = \hat\mu + \hat s\, t_{\hat\nu}^{-1}(\alpha)$. The distribution is symmetric: it captures the fat
+        tails but not the skewness.
+  \item \textbf{Generalized Hyperbolic (4)} \citep{barndorff1977}: the normal mean-variance mixture
+        $X = \mu + W\gamma + \sqrt{W}Z$ with $W$ generalised inverse Gaussian. It has five parameters (index $\lambda$, tail
+        $\alpha$, skewness $\beta$, location, scale) and nests the Normal Inverse Gaussian, the hyperbolic and, as a limit,
+        the (skewed) Student-$t$. It is fitted by MLE with \texttt{scipy.stats.genhyperbolic}: the first day with the
+        default optimiser, the next days with Nelder--Mead on unconstrained parameters ($\alpha=e^{a}$,
+        $\beta=\alpha\tanh b$, so that $|\beta|<\alpha$) started from the previous day's estimate. The VaR is the
+        $\alpha$-quantile of the fitted distribution.
   \item \textbf{Cornish--Fisher (5)} \citep{cornish1938}: $\VaR_t^\alpha = \hat\mu + \hat\sigma\, z_{CF}$, with
   \begin{equation}\label{eq:cf}
     z_{CF} = z_\alpha + \frac{(z_\alpha^2-1)S}{6} + \frac{(z_\alpha^3-3z_\alpha)K}{24} - \frac{(2z_\alpha^3-5z_\alpha)S^2}{36},
   \end{equation}
-  where $S$ and $K$ are the sample skewness and excess kurtosis of the window.
-  \item \textbf{GEV (6--7)} \citep{embrechts1997}: a GEV distribution $G_{\xi,\mu,\sigma}$ is fitted to the monthly
-        (21-day) maxima of the losses $L_t=-r_t$. If daily losses have distribution $F$ and extremal index $\theta$,
-        then $F^{m\theta} \approx G$, so the loss quantile is $x_p = G^{-1}(p^{m\theta})$ with $p = 1-\alpha$ and
-        $m=21$; model 6 sets $\theta = 1$, model 7 uses the blocks estimator
-        $\hat\theta = \log(1-G_u)/(m\log(1-N_u))$ with threshold $u$ at the 95\% loss quantile.
-  \item \textbf{GPD (8)}: a Generalized Pareto distribution $(\xi,\beta)$ is fitted to the excesses over $u$, the 90\%
-        quantile of the losses, and
-        $x_p = u + \frac{\beta}{\xi}\big[(\alpha\, T/N_u)^{-\xi}-1\big]$, with $N_u$ exceedances out of $T$ losses.
+  where $z_\alpha=\Phi^{-1}(\alpha)$ and $S$, $K$ are the (bias-corrected) sample skewness and excess kurtosis of the window.
+  \item \textbf{GEV (6--7)} \citep{embrechts1997}: a GEV distribution $G_{\xi,\mu,\sigma}$ is fitted by MLE to the maxima of
+        the losses $L_t=-r_t$ over consecutive blocks of $m=21$ trading days (one month). The oldest incomplete block is
+        dropped, so that the last block ends on day $t-1$; the number of blocks grows from 119 at the start of the
+        backtest to 179 at the end. If the daily losses have distribution $F$ and extremal index $\theta$, then
+        $F^{m\theta} \approx G$, so the loss quantile at level $p = 1-\alpha$ is $x_p = G^{-1}(p^{m\theta})$ and
+        $\VaR_t^\alpha=-x_p$. Model 6 assumes independent losses ($\theta = 1$); model 7 uses the blocks estimator
+        $\hat\theta = \log(1-G_u)/(m\log(1-N_u))$, where $N_u$ is the share of days and $G_u$ the share of blocks with a loss
+        above $u$, the 95\% loss quantile (capped at 1).
+  \item \textbf{GPD (8)}: a Generalized Pareto distribution $(\xi,\beta)$ is fitted by MLE to the excesses $L_t-u$ over the
+        threshold $u$, the 90\% quantile of the losses, and the tail estimator of \citet{mcneil2000} gives
+        $x_p = u + \frac{\beta}{\xi}\big[(\alpha\, T/N_u)^{-\xi}-1\big]$, with $N_u$ exceedances out of $T$ losses
+        ($N_u$ grows from 252 to 377 during the backtest).
 \end{itemize}
+For the Berkowitz test (Section~\ref{sec:backtesting}) each model also produces the PIT $u_t = \hat F_{t-1}(r_t)$: the
+fitted cdf for models 2--4, the inverse Cornish--Fisher expansion for model 5 and the empirical cdf of the window for HS. For
+the EVT models the empirical cdf is used in the body of the distribution and the GEV- or GPD-implied tail beyond the
+threshold $u$, so that the three EVT models differ only in the tail.
+
+\paragraph{Choice of the tuning parameters.}
+The block size of one month is the one required by the assignment; it gives blocks long enough for the GEV
+approximation of the maxima and still more than 100 blocks. The GPD threshold is the 90\% quantile of the losses: a
+higher threshold reduces the bias of the GPD approximation but leaves fewer exceedances and a noisier $\hat\xi$, a lower
+one does the opposite. With 252--377 exceedances the estimate is stable: for the EWP $\hat\xi_{GPD}$ stays between 0.14
+and 0.22 over the five years, and it is close to the GEV shape estimated on different data (the monthly maxima), which
+indicates that the threshold is in the tail region. The extremal index uses the 95\% quantile, one of the thresholds
+suggested in the course (90\%, 95\%, 99\%): at 99\% very few blocks would contain an exceedance and the estimator would be
+very noisy. The expanding window for the EVT models follows the assignment and is natural for EVT: with only 5 years we
+would have 60 monthly maxima and 126 exceedances, too few for a stable estimate of the tail shape. The cost is that the
+EVT models react even more slowly than HS to a change in the level of risk (Section~\ref{sec:dynamics}).
+
+\paragraph{Estimated parameters (Table~\ref{tab:iid_params}).}
+\inputtable{tab_iid_params}
+All the series have fat and left-skewed tails, and this is visible in every model.
+\begin{itemize}
+  \item \emph{Fat tails.} The Student-$t$ degrees of freedom are between 2.6 and 4.7 on average (3.8 for the EWP, 4.2 for
+        the SMI, 2.6 for Swiss Re), far from the Normal. The EVT shapes are positive for every series (average GEV
+        $\hat\xi$ 0.12--0.33, GPD $\hat\xi$ 0.07--0.26): the tails are of Fr\'echet (power-law) type. A tail index
+        $1/\hat\xi\approx 5$ for the EWP and the SMI means that moments are finite only up to order 4--5, which agrees
+        with $\hat\nu_t\approx4$. For the financial stocks (Swiss Re, Zurich, Helvetia Baloise) and Swisscom
+        $\hat\xi_{GEV}\approx 0.3$: the fourth moment may not even exist, and the sample excess kurtosis is unstable (from
+        about 3 to 25 depending on the window). This is the statistical reason why Cornish--Fisher, which plugs the sample
+        kurtosis into Equation~\eqref{eq:cf}, is unreliable.
+  \item \emph{Skewness.} The sample skewness of the windows and the GH skewness $\beta/\alpha$ are negative for almost
+        every series (EWP $-0.57$ and $-0.42$): large losses are more frequent than large gains. The GH index
+        $\hat\lambda\approx-1.7$ (EWP) and $-2.0$ (SMI) with a small $\hat\alpha$ puts the fitted GH close to its skewed
+        Student-$t$ limit with $\nu=-2\lambda\approx3.5$--4, consistent with the symmetric Student-$t$ fit. The GH is
+        therefore essentially a skewed $t$: it uses the left skew to put more mass in the loss tail, so its 1\% VaR is more
+        conservative than the Student-$t$ one (EWP $-3.23\%$ against $-2.97\%$) and very close to HS.
+  \item \emph{Clustering of extremes.} The extremal index is clearly below 1: 0.71 for the EWP, 0.69 for the SMI and between
+        0.62 (Swiss Life) and 0.86 (Roche, Richemont) on average for the stocks, i.e.\ extreme losses come in clusters of
+        $1/\hat\theta\approx1.2$--1.6 days. The lowest values are those of the insurers (Swiss Life, Helvetia Baloise) and
+        of the portfolio and the index, where the common market shocks cluster. Statistically this contradicts the i.i.d.\
+        assumption behind models 1--8 and is the same phenomenon (volatility clustering) that the GARCH models of
+        Section~\ref{sec:cond} exploit.
+\end{itemize}
+
+\paragraph{VaR levels (Table~\ref{tab:iid_var}).}
+\inputtable{tab_iid_var}
+At 1\% the fat-tailed models (HS, Student-$t$, GH, GEV-$\theta$, GPD) give similar average VaRs (EWP between $-2.97\%$
+and $-3.32\%$) and violation rates close to 1\%; the Normal is too optimistic ($-2.61\%$, 1.4\%) because its tail is too
+thin, and Cornish--Fisher much too conservative ($-6.16\%$, 0.3\%) because of the huge sample kurtosis of the windows
+that contain March 2020. At 5\% the ranking changes: the Normal is now too conservative (3.3\% violations), because the
+large variance of a fat-tailed distribution inflates the central quantiles, while the Student-$t$, the GPD and the
+GEV-$\theta$ are close to 5\%.
+
+The GEV without extremal index (6) is the least accurate EVT model, and the reason is in the formula
+$x_p=G^{-1}(p^{m\theta})$. With $\theta=1$ and $m=21$ the 5\% VaR is the GEV quantile at $0.95^{21}=0.34$, in the centre
+of the distribution of the monthly maxima, where the GEV approximation of the daily tail is poor. Moreover, $\theta=1$
+treats the 21 days of a block as independent: since the GEV fitted to the maxima is the same, assuming more independent
+draws per block implies a thinner daily tail and a smaller loss quantile. The result is a VaR that is too small in absolute
+value: 7.1\% violations at 5\% for the EWP (7.4\% for the SMI and UBS) and 1.3--1.5\% at 1\%. With $\hat\theta\approx0.7$
+the GEV quantile is taken at $0.95^{21\cdot0.7}\approx0.47$ (5\%) and $0.99^{21\cdot0.7}\approx0.86$ (1\%) instead of 0.34 and
+0.81, the VaR becomes larger (EWP: from $-1.38\%$ to $-1.62\%$ at 5\%) and the violation rate goes back to the nominal
+level (5.3\% and 1.0\%). GEV-$\theta$ and GPD then give almost the same VaR, as they should, since both estimate the same tail.
+
+Economically, the unconditional models describe the \emph{average} risk of the last five (or fifteen) years: a
+risk manager using them holds the same capital in calm and in turbulent markets. Their average violation rate can be
+correct (most of them pass the Kupiec test), but the violations are concentrated in the volatile periods (2022, March
+2023, April 2025): this is shown in Section~\ref{sec:dynamics} and confirmed by the independence and DQ tests of
+Section~\ref{sec:backtesting}.

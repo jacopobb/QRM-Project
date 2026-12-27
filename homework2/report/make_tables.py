@@ -368,7 +368,30 @@ def copy_figures():
     d = os.path.join(REPORT_DIR, "figures"); os.makedirs(d, exist_ok=True)
     for f in glob.glob(os.path.join(FIG_DIR, "*.png")):
         shutil.copy2(f, d)
+    os.makedirs(os.path.join(d, "currency"), exist_ok=True)           # currency_effect.py figures, used in the report
+    for f in glob.glob(os.path.join(FIG_DIR, "currency", "*.png")):
+        shutil.copy2(f, os.path.join(d, "currency"))
 
+def tab_factor_params():
+    """Models 16-19: mapping and factor-model estimates over the backtest days (outputs/params/factors, var_factors.py)."""
+    d = os.path.join(OUT_DIR, "params", "factors")
+    B = pd.read_csv(os.path.join(d, "betas.csv"), header=[0, 1], index_col=0)
+    names = list(dict.fromkeys(B.columns.get_level_values(0)))          # stocks in the order of the code, EWP last
+    cols = ["alpha", "Mkt-RF", "SMB", "HML", "RMW", "CMA", "s2_eta"]
+    b = B.mean().unstack().loc[names, cols]
+    rows = [[s] + [fn(b.loc[s, c], 3 if c == "alpha" else 2) for c in cols] for s in names]
+    rows.insert(len(names) - 1, "MIDRULE")                               # separator before the EWP
+    write("tab_factor_betas", "lrrrrrrr", r"Series & $a$ & Mkt-RF & SMB & HML & RMW & CMA & $s^2_\eta$", rows,
+          "Models 16--22: mapping on the five factors, average over the 1,256 rolling windows of the backtest "
+          r"(returns in \% per day, USD). $s^2_\eta$: residual variance.", "tab:factor_betas")
+    P = pd.read_csv(os.path.join(d, "factor_models.csv"), index_col=0)
+    P["dcc_ab"] = P["dcc_a"] + P["dcc_b"]
+    lab = {"dcc_a": "DCC $a$", "dcc_b": "DCC $b$", "dcc_ab": "DCC $a+b$",
+           **{f"persist_{f}": rf"GARCH $\alpha_j+\beta_j$, {f}" for f in ["Mkt-RF", "SMB", "HML", "RMW", "CMA"]}}
+    rows = [[l, fn(P[k].mean(), 3), fn(P[k].min(), 3), fn(P[k].max(), 3)] for k, l in lab.items()]
+    write("tab_factor_params", "lrrr", "Parameter & Mean & Min & Max", rows,
+          "Models 16--19: DCC parameters and GARCH persistence of the factors over the 1,256 daily re-estimations.",
+          "tab:factor_params")
 
 if __name__ == "__main__":
     copy_figures()
@@ -378,4 +401,5 @@ if __name__ == "__main__":
     tab_assets(); tab_ranking(); tab_years()
     tab_dynamics(); tab_violation_dates(); tab_local_global()
     tab_var10(); tab_es()
+    tab_factor_params()
     print(f"make_tables: {len(os.listdir(OUT))} LaTeX tables written in {OUT}")

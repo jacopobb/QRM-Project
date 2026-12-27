@@ -2,38 +2,270 @@
 % Responsible: B -- Reviewer: C   (see homework2/README.md, Division of work)
 \section{Evolution of the VaR (Point 1, comment)}\label{sec:dynamics}
 
-Figures~\ref{fig:var_SMI}--\ref{fig:var_UBS} show the 1\% VaR of three groups of models for the SMI, the EWP and
-UBS (the 5\% VaR is in the Appendix). Tables~\ref{tab:dyn_SMI}--\ref{tab:dyn_UBS} summarise the dynamics: spikes
-(largest one-day change), staleness (share of days on which the VaR does not change) and how fast the VaR follows
-the realised volatility.
+We compare the 1\% VaR of the SMI, the EWP and UBS (Figures~\ref{fig:var-smi}--\ref{fig:var-ubs}; the 5\% VaR is in the Appendix).
+Tables~\ref{tab:dyn-smi}--\ref{tab:dyn-ubs} measure three things: the spikes (largest one-day change), the staleness (share of days on
+which the VaR does not change) and the reaction to the realised volatility. The main results are:
+\begin{itemize}
+\item unconditional VaRs hardly move: they are insufficient in crises and too conservative in calm years;
+\item GARCH and EWMA VaRs follow the volatility, but only after the first large loss;
+\item factor models follow the volatility of the portfolio well, that of the single stock less closely.
+\end{itemize}
 
-\begin{figure}[H]\centering
-\safegraphics[width=\linewidth]{F1.1_var_SMI_0.01.png}
-\caption{SMI: daily returns and 1\% VaR; dots are violations, dotted lines market events.}\label{fig:var_SMI}
-\end{figure}
-\begin{figure}[H]\centering
-\safegraphics[width=\linewidth]{F1.1_var_EWP_0.01.png}
-\caption{EWP: daily returns and 1\% VaR.}\label{fig:var_EWP}
-\end{figure}
-\begin{figure}[H]\centering
-\safegraphics[width=\linewidth]{F1.1_var_UBS_0.01.png}
-\caption{UBS: daily returns and 1\% VaR.}\label{fig:var_UBS}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.95\linewidth,trim=0 0 0 29bp,clip]{F1.1_var_SMI_0.01.png}
+\caption{SMI: daily returns and 1\% VaR of the unconditional and conditional models. The factor models are not estimated for the index. Grey bars: returns; dots: violations; dotted lines: market events.}
+\label{fig:var-smi}
 \end{figure}
 
-\inputtable{tab_dyn_SMI}
-\inputtable{tab_dyn_EWP}
-\inputtable{tab_dyn_UBS}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.8\linewidth,trim=0 0 0 34bp,clip]{F1.1_var_EWP_0.01.png}
+\caption{EWP: daily returns and 1\% VaR of the unconditional, conditional and factor models. Grey bars: returns; dots: violations; dotted lines: market events.}
+\label{fig:var-ewp}
+\end{figure}
 
-\todo{comment, statistically and economically: (i) unconditional models (HS, EVT) are almost flat and react only
-when an extreme day enters or leaves the window (high share of unchanged days, low correlation with volatility);
-(ii) conditional models follow the volatility with a lag of 0--1 days; (iii) spikes and their dates; (iv) Cornish--Fisher
-at 1\% with very large kurtosis; (v) differences between index, EWP and UBS (Credit Suisse crisis, March 2023).}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.8\linewidth,trim=0 0 0 34bp,clip]{F1.1_var_UBS_0.01.png}
+\caption{UBS: daily returns and 1\% VaR of the unconditional, conditional and factor models. Grey bars: returns; dots: violations; dotted lines: market events.}
+\label{fig:var-ubs}
+\end{figure}
+
+\paragraph{Unconditional models.}
+HS, Student-$t$ and GPD are almost flat over five years. On the EWP the HS VaR is unchanged on 98.2\% of the days and its correlation
+with the realised 21-day volatility is about zero (Table~\ref{tab:dyn-ewp}); the EVT models on the expanding window move even less
+(standard deviation of the 1\% VaR between 0.05 and 0.07 percentage points).
+
+A rolling or expanding quantile of i.i.d.\ returns can only change when an extreme day enters or leaves the sample, so these models
+cannot catch up with an increase in volatility. In 2022 and in April 2025 the violations come in clusters, while in calm years (2021,
+2024) the VaR is too conservative.
+
+We find two incoherences:
+\begin{itemize}
+\item \textbf{Window effect.} The largest change of the parametric rolling models (Normal, $t$, GH, Cornish--Fisher) is on
+13 March 2025, for the SMI, the EWP and UBS. On that day the COVID crash of March 2020 leaves the 5-year window: the risk measure falls
+because of an event five years old, not because of current market conditions.
+\item \textbf{Cornish--Fisher.} At the start of the backtest the window contains March 2020 and the excess kurtosis is about 25: the
+expansion is far outside its range of validity and the 1\% VaR of the EWP is around $-8.7\%$. When the excess kurtosis falls to about 2
+the VaR jumps by more than 3 points in one day. On average it is $-6.2\%$, almost twice the HS VaR ($-3.3\%$).
+\end{itemize}
+
+\begin{table}[!htbp]\centering\small
+\caption{Dynamics of the 1\% VaR, SMI.}\label{tab:dyn-smi}
+\begin{tabular}{lrrrcrrrr}\toprule
+Model & Mean & Std & Max $|\Delta|$ & Date & Unch.\ \% & $\rho_0$ & Lag & $\rho_{max}$\\\midrule
+(1) HS & $-2.85$ & 0.13 & 0.09 & 2025-10-30 & 98.3 & $0.00$ & -- & -- \\
+(2) Normal & $-2.40$ & 0.11 & 0.11 & 2025-03-13 & 0.0 & $-0.16$ & -- & -- \\
+(3) Student-$t$ & $-2.69$ & 0.14 & 0.08 & 2025-03-13 & 0.0 & $-0.09$ & -- & -- \\
+(4) GH & $-2.90$ & 0.20 & 0.14 & 2025-03-13 & 0.0 & $-0.02$ & -- & -- \\
+(5) Cornish-Fisher & $-4.96$ & 1.03 & 2.32 & 2025-03-13 & 0.0 & $-0.04$ & -- & -- \\
+(6) GEV & $-2.48$ & 0.04 & 0.07 & 2025-05-14 & 0.0 & $0.21$ & -- & -- \\
+(7) GEV-$\theta$ & $-2.68$ & 0.04 & 0.07 & 2022-03-07 & 0.0 & $0.29$ & $36$ & 0.34 \\
+(8) GPD & $-2.73$ & 0.04 & 0.03 & 2025-04-07 & 0.0 & $0.37$ & $25$ & 0.41 \\
+(9) AG-Normal & $-2.22$ & 0.71 & 2.66 & 2025-04-07 & 0.0 & $0.72$ & $-5$ & 0.76 \\
+(10) AG-$t$ & $-2.38$ & 0.76 & 2.96 & 2025-04-07 & 0.0 & $0.71$ & $-6$ & 0.77 \\
+(11) AG-FHS & $-2.67$ & 0.89 & 3.24 & 2022-01-25 & 0.0 & $0.72$ & $-5$ & 0.76 \\
+(12) AG-CF & $-2.77$ & 0.89 & 3.43 & 2022-01-25 & 0.0 & $0.71$ & $-5$ & 0.76 \\
+(13) AG-GEV & $-2.61$ & 0.85 & 3.18 & 2022-01-25 & 0.0 & $0.71$ & $-5$ & 0.76 \\
+(14) AG-GEV-$\theta$ & $-2.63$ & 0.86 & 3.18 & 2022-01-25 & 0.0 & $0.72$ & $-5$ & 0.76 \\
+(15) AG-GPD & $-2.60$ & 0.85 & 3.30 & 2022-01-25 & 0.0 & $0.71$ & $-5$ & 0.76 \\
+(20) EWMA & $-2.29$ & 0.81 & 1.82 & 2025-04-07 & 0.0 & $0.91$ & $0$ & 0.91 \\
+\bottomrule\end{tabular}
+
+\smallskip\parbox{0.93\textwidth}{\footnotesize Mean, Std: of the VaR (\%). Max $|\Delta|$: largest one-day change and its date.
+Unch.: share of days with unchanged VaR. $\rho_0$: correlation of $|$VaR$|$ with the realised 21-day volatility. Lag, $\rho_{max}$:
+lag with the highest correlation, searched between $-21$ and 250 days (negative = the VaR moves before the realised volatility);
+-- = not interpretable (highest correlation below 0.3 or lag at the limit of the search).}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Dynamics of the 1\% VaR, EWP.}\label{tab:dyn-ewp}
+\begin{tabular}{lrrrcrrrr}\toprule
+Model & Mean & Std & Max $|\Delta|$ & Date & Unch.\ \% & $\rho_0$ & Lag & $\rho_{max}$\\\midrule
+(1) HS & $-3.32$ & 0.22 & 0.15 & 2025-10-30 & 98.2 & $0.01$ & -- & -- \\
+(2) Normal & $-2.61$ & 0.16 & 0.13 & 2025-03-13 & 0.0 & $-0.11$ & -- & -- \\
+(3) Student-$t$ & $-2.97$ & 0.21 & 0.08 & 2025-03-13 & 0.2 & $-0.03$ & -- & -- \\
+(4) GH & $-3.23$ & 0.27 & 0.14 & 2025-03-13 & 0.0 & $0.06$ & -- & -- \\
+(5) Cornish-Fisher & $-6.16$ & 1.79 & 3.11 & 2025-03-13 & 0.0 & $0.07$ & -- & -- \\
+(6) GEV & $-2.68$ & 0.05 & 0.06 & 2025-05-14 & 0.0 & $0.24$ & $140$ & 0.36 \\
+(7) GEV-$\theta$ & $-3.08$ & 0.07 & 0.13 & 2022-02-25 & 0.0 & $0.38$ & $22$ & 0.40 \\
+(8) GPD & $-3.05$ & 0.06 & 0.03 & 2025-04-08 & 0.0 & $0.40$ & $31$ & 0.42 \\
+(9) AG-Normal & $-2.33$ & 0.78 & 3.06 & 2023-03-16 & 0.0 & $0.76$ & $-5$ & 0.80 \\
+(10) AG-$t$ & $-2.52$ & 0.84 & 3.22 & 2023-03-16 & 0.0 & $0.74$ & $-5$ & 0.79 \\
+(11) AG-FHS & $-2.79$ & 0.97 & 3.80 & 2023-03-16 & 0.0 & $0.76$ & $-5$ & 0.80 \\
+(12) AG-CF & $-2.98$ & 1.00 & 4.02 & 2023-03-16 & 0.0 & $0.76$ & $-5$ & 0.79 \\
+(13) AG-GEV & $-2.89$ & 0.99 & 3.98 & 2023-03-16 & 0.0 & $0.76$ & $-5$ & 0.80 \\
+(14) AG-GEV-$\theta$ & $-2.90$ & 0.99 & 3.98 & 2023-03-16 & 0.0 & $0.76$ & $-5$ & 0.80 \\
+(15) AG-GPD & $-2.82$ & 0.97 & 3.84 & 2023-03-16 & 0.0 & $0.76$ & $-5$ & 0.80 \\
+(16) CCC-Normal & $-2.38$ & 0.66 & 1.78 & 2025-04-07 & 0.0 & $0.80$ & $-2$ & 0.81 \\
+(17) DCC-Normal & $-2.37$ & 0.65 & 1.74 & 2025-04-07 & 0.0 & $0.81$ & $-2$ & 0.81 \\
+(18) CCC-FHS & $-2.77$ & 0.85 & 2.23 & 2022-03-10 & 0.0 & $0.78$ & $-2$ & 0.79 \\
+(19) DCC-FHS & $-2.77$ & 0.84 & 2.16 & 2022-03-10 & 0.0 & $0.79$ & $-2$ & 0.80 \\
+(20) EWMA & $-2.38$ & 0.89 & 1.72 & 2025-04-07 & 0.0 & $0.92$ & $0$ & 0.92 \\
+(21) X skew-$t$ & $-2.47$ & 0.92 & 2.87 & 2025-04-07 & 0.0 & $0.75$ & $-3$ & 0.78 \\
+\bottomrule\end{tabular}
+
+\smallskip\parbox{0.93\textwidth}{\footnotesize Mean, Std: of the VaR (\%). Max $|\Delta|$: largest one-day change and its date.
+Unch.: share of days with unchanged VaR. $\rho_0$: correlation of $|$VaR$|$ with the realised 21-day volatility. Lag, $\rho_{max}$:
+lag with the highest correlation, searched between $-21$ and 250 days (negative = the VaR moves before the realised volatility);
+-- = not interpretable (highest correlation below 0.3 or lag at the limit of the search).}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{Dynamics of the 1\% VaR, UBS.}\label{tab:dyn-ubs}
+\begin{tabular}{lrrrcrrrr}\toprule
+Model & Mean & Std & Max $|\Delta|$ & Date & Unch.\ \% & $\rho_0$ & Lag & $\rho_{max}$\\\midrule
+(1) HS & $-5.71$ & 0.28 & 0.30 & 2025-06-12 & 98.3 & $-0.05$ & -- & -- \\
+(2) Normal & $-4.48$ & 0.24 & 0.11 & 2025-03-13 & 0.0 & $-0.06$ & -- & -- \\
+(3) Student-$t$ & $-5.37$ & 0.31 & 0.10 & 2025-03-13 & 0.2 & $-0.01$ & -- & -- \\
+(4) GH & $-5.70$ & 0.32 & 0.21 & 2025-03-13 & 0.2 & $-0.05$ & -- & -- \\
+(5) Cornish-Fisher & $-7.71$ & 0.62 & 1.21 & 2025-03-13 & 0.0 & $0.13$ & -- & -- \\
+(6) GEV & $-4.90$ & 0.10 & 0.16 & 2021-10-19 & 0.0 & $0.06$ & -- & -- \\
+(7) GEV-$\theta$ & $-5.42$ & 0.07 & 0.18 & 2022-07-27 & 0.0 & $0.10$ & -- & -- \\
+(8) GPD & $-5.35$ & 0.07 & 0.07 & 2023-03-16 & 0.0 & $0.12$ & -- & -- \\
+(9) AG-Normal & $-4.26$ & 1.20 & 5.29 & 2023-03-16 & 0.0 & $0.77$ & $-3$ & 0.79 \\
+(10) AG-$t$ & $-4.94$ & 1.46 & 4.95 & 2023-03-16 & 0.0 & $0.81$ & $-2$ & 0.82 \\
+(11) AG-FHS & $-5.73$ & 1.68 & 7.32 & 2023-03-16 & 0.0 & $0.77$ & $-3$ & 0.78 \\
+(12) AG-CF & $-6.15$ & 1.76 & 7.40 & 2023-03-16 & 0.0 & $0.78$ & $-3$ & 0.79 \\
+(13) AG-GEV & $-5.47$ & 1.56 & 6.60 & 2023-03-16 & 0.0 & $0.78$ & $-3$ & 0.79 \\
+(14) AG-GEV-$\theta$ & $-5.54$ & 1.58 & 7.16 & 2023-03-16 & 0.0 & $0.78$ & $-3$ & 0.79 \\
+(15) AG-GPD & $-5.34$ & 1.50 & 6.55 & 2023-03-16 & 0.0 & $0.77$ & $-3$ & 0.78 \\
+(16) CCC-Normal & $-4.19$ & 0.75 & 2.20 & 2023-03-16 & 0.0 & $0.64$ & $-4$ & 0.66 \\
+(17) DCC-Normal & $-4.13$ & 0.75 & 2.50 & 2023-03-16 & 0.0 & $0.66$ & $-4$ & 0.68 \\
+(18) CCC-FHS & $-5.07$ & 1.03 & 3.15 & 2025-04-07 & 0.0 & $0.58$ & $-3$ & 0.59 \\
+(19) DCC-FHS & $-5.06$ & 1.04 & 3.41 & 2023-03-16 & 0.0 & $0.61$ & $-3$ & 0.62 \\
+(20) EWMA & $-4.23$ & 1.50 & 3.30 & 2023-03-16 & 0.0 & $0.90$ & $1$ & 0.90 \\
+(21) X skew-$t$ & $-3.70$ & 1.38 & 5.45 & 2025-04-07 & 0.0 & $0.66$ & $-3$ & 0.69 \\
+\bottomrule\end{tabular}
+
+\smallskip\parbox{0.93\textwidth}{\footnotesize Mean, Std: of the VaR (\%). Max $|\Delta|$: largest one-day change and its date.
+Unch.: share of days with unchanged VaR. $\rho_0$: correlation of $|$VaR$|$ with the realised 21-day volatility. Lag, $\rho_{max}$:
+lag with the highest correlation, searched between $-21$ and 250 days (negative = the VaR moves before the realised volatility);
+-- = not interpretable (highest correlation below 0.3 or lag at the limit of the search).}
+\end{table}
+
+\paragraph{Conditional models.}
+The GARCH and EWMA VaRs follow the volatility closely.
+\begin{itemize}
+\item \textbf{Speed.} For the SMI and the EWP the correlation of the GARCH VaRs with the realised 21-day volatility is 0.71--0.76 on the
+same day and 0.76--0.80 with the realised volatility of 5--6 days later (2--3 days for UBS). They react before the realised measure,
+which is an average of the last 21 days. For HS the highest correlation is at most 0.21, at lags of 119--250 days.
+\item \textbf{EWMA.} It has the highest correlation (0.90--0.92, at lag 0 or 1), partly by construction, because it is itself a smoothed
+average of past squared returns.
+\item \textbf{Spikes.} The largest one-day change of the GARCH VaRs is on 16 March 2023, the day after the Credit Suisse crash, for the
+EWP (3.1--4.0 points) and UBS (5.0--7.4 points); for the SMI it is on 25 January 2022 or 7 April 2025. For the EWMA it is on 7 April
+2025 (EWP and SMI) and on 16 March 2023 (UBS).
+\item \textbf{Coherence.} The 1\% VaR is always below the 5\% VaR, and no VaR is positive or missing.
+\end{itemize}
+The limit of these models is that the VaR increases only \emph{after} the first large loss: the first day of a crisis is often a
+violation (15 March 2023, 4 April 2025). After the peak the VaR decays back within a few weeks.
+
+\paragraph{Factor models.}
+Models 16--19 and 21 follow the volatility of the EWP as closely as the GARCH models (same-day correlation 0.75--0.81), but that of UBS
+less closely (0.58--0.66, against 0.77--0.81).
+
+The reason is in the construction of the models: only the volatility of the factors is time varying, while the variance of the mapping
+residuals is constant within the 5-year window, and model 21 ignores them. For a diversified portfolio this matters little; for UBS a
+large part of the risk is specific to the bank, and its increase is not seen. On 16 March 2023 the 1\% VaR of UBS moves by 2.2--3.4
+points in models 16--19, against 5.0--7.4 points in the GARCH models.
+
+The number of violations at 1\% (12.6 expected) shows three limits:
+\begin{itemize}
+\item \textbf{Gaussian tail.} Models 16--17 have 23 violations for the EWP and 23--24 for UBS, against 13--15 and 16--18 with FHS.
+\item \textbf{Missing idiosyncratic risk.} Model 21 has 22 violations for the EWP but 40 for UBS (119 at 5\%, against 63 expected),
+because in calm months its VaR for UBS is only about 2--3\%.
+\item \textbf{Simulation noise.} In calm periods the factor FHS VaR of UBS moves from day to day (0.21--0.26 points on average in 2024,
+against 0.08 for the Gaussian version). Part of this movement is not a change in risk: 10,000 new scenarios are drawn every day.
+\end{itemize}
+
+\paragraph{Index, portfolio and single stock.}
+\begin{itemize}
+\item \textbf{UBS} has a much larger and more volatile VaR than the EWP (1\% HS VaR $-5.7\%$ against $-3.3\%$, standard deviation of the
+GARCH VaRs 1.2--1.8 against 0.8--1.0 points), because diversification removes most of the idiosyncratic risk. March 2023 (Credit Suisse
+crisis and takeover) dominates the whole sample.
+\item \textbf{SMI.} It shows the same two regimes, with less volatile conditional VaRs (standard deviation 0.7--0.9 points). Its largest
+jumps are on 25 January 2022, after the sell-off of 24 January (start of the Fed tightening and tensions on the Ukrainian border), and
+on 7 April 2025. The Credit Suisse crisis is a smaller event for the index, because of the large weight of the defensive pharma and food
+stocks.
+\item \textbf{Currency.} Returns are in USD, so the VaR also contains the USD/CHF risk, which affects the 16 stocks and the EWP in the
+same way and is not diversified away.
+\end{itemize}
 
 \subsection{Local and global shocks}
-Table~\ref{tab:viol_dates} lists the days with the most simultaneous violations; Table~\ref{tab:local_global} splits
-the violations of each stock in local (one or two stocks), mixed and global (index or EWP violating, or at least 8
-stocks) shocks.
-\inputtable{tab_viol_dates}
-\inputtable{tab_local_global}
-\todo{comment: which events produce global violations; which stocks have mostly idiosyncratic violations and why
-(e.g.\ UBS and the Credit Suisse takeover, Helvetia--Baloise merger, company news); check the event dates.}
+
+We classify the days by the number of stocks that violate their VaR together (Table~\ref{tab:shock-days}); Figure~\ref{fig:shocks}
+shows how the violations of each series are split.
+\begin{itemize}
+\item \textbf{Why these classes.} If the 16 stocks violated independently, three or more violations on the same day would have
+probability 4.3\% at the 5\% level and 0.05\% at the 1\% level, and eight or more would be practically impossible: they are evidence
+of a common shock. The stocks are correlated, so independence is only a reference.
+\item \textbf{Swiss or international.} A shock that hits the whole Swiss market is not necessarily international, so we also check
+whether the European market factor is in its own 5\% tail on that day.
+\end{itemize}
+
+\begin{table}[!htbp]\centering\small
+\caption{Days with at least three simultaneous violations of the 1\% VaR, model (11) AG-FHS.}\label{tab:shock-days}
+\begin{tabular}{lrccccl}\toprule
+Date & Stocks & SMI & EWP & Europe & Type & Event\\\midrule
+2025-04-04 & 10 & yes & yes & yes & GLOBAL & US tariff sell-off \\
+2023-03-15 & 8 & yes & yes & yes & GLOBAL & Credit Suisse crisis \\
+2022-02-24 & 8 & yes & yes & yes & GLOBAL & Russia invades Ukraine \\
+2025-04-07 & 6 & no & no & yes & SECTOR/MIXED & US tariff sell-off \\
+2024-01-03 & 5 & no & no & no & SECTOR/MIXED & --- \\
+2022-01-10 & 5 & yes & yes & yes & GLOBAL & --- (Europe $-1.7\%$, USD/CHF $+0.9\%$) \\
+2024-08-02 & 4 & no & no & no & SECTOR/MIXED & Global sell-off (US jobs, yen carry) \\
+2022-04-19 & 4 & yes & yes & no & GLOBAL & --- (USD/CHF $+1.0\%$, Europe $-0.3\%$) \\
+2022-01-24 & 4 & yes & yes & yes & GLOBAL & Fed and Ukraine fears \\
+2026-03-03 & 4 & yes & yes & yes & GLOBAL & Iran war sell-off \\
+2022-01-06 & 3 & no & no & no & SECTOR/MIXED & --- \\
+2022-12-15 & 3 & yes & yes & yes & GLOBAL & Fed, SNB, ECB rate hikes \\
+2024-11-06 & 3 & no & no & yes & SECTOR/MIXED & US election (USD jump) \\
+2022-07-05 & 3 & no & yes & yes & SECTOR/MIXED & Recession fears \\
+2025-11-18 & 3 & no & no & yes & SECTOR/MIXED & --- \\
+\bottomrule\end{tabular}
+
+\smallskip\parbox{0.93\textwidth}{\footnotesize GLOBAL: at least 8 of the 16 stocks violate, or the SMI and at least 3 stocks do.
+INDEX-ONLY: the SMI with at most 2 stocks. LOCAL: at most 2 stocks and not the SMI. SECTOR/MIXED: the other days. The EWP does not
+enter the classification, because it is the average of the same stocks. Europe: the Fama--French Europe market factor is below
+the 5\% quantile of its previous 1,260 days.}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.8\linewidth,trim=0 0 0 0bp,clip]{F1.2_shocks_0.01.png}
+\caption{Violations of the 1\% VaR of model (11) AG-FHS by type of shock. Stocks are sorted by the share of global violations; the dashed line is the expected number (12.6).}
+\label{fig:shocks}
+\end{figure}
+
+\paragraph{Portfolio and index.}
+With AG-FHS at 1\%, 8 of the 11 violations of the EWP are on GLOBAL days and none is LOCAL. For the SMI 8 of 13 are GLOBAL and 5 are
+INDEX-ONLY, i.e.\ due to one or two stocks or to none: on 11 March 2025 and 1 June 2026 only Roche and Novartis violate, which shows the
+weight of the large pharma stocks in the index.
+
+Seven of the eight GLOBAL days are also in the tail of the European factor (among them the invasion of Ukraine, the Credit Suisse
+crisis, the US tariffs and the Iran war sell-off), so the extreme losses of the portfolio come mostly from international shocks. The
+exception is 19 April 2022, the first trading day after Easter: the European factor lost only 0.3\%, while the dollar gained 1.0\% on
+the franc.
+
+At 5\% the picture is less clear-cut: only 20 of the 50 GLOBAL days are in the European tail, so many moderate shocks are specific to
+the Swiss market or to the exchange rate.
+
+\paragraph{Currency.}
+All returns are in USD, so a stronger dollar lowers every return on the same day. On 4 of the 8 GLOBAL days at 1\% the dollar gained
+more than two standard deviations against the franc (10 January, 24 February and 19 April 2022, 15 March 2023). Part of what we call a
+global shock is therefore a currency shock.
+
+\paragraph{Single stocks.}
+Most violations of the single stocks are LOCAL: 147 of 227 (65\%) for AG-FHS at 1\%, against 46 (20\%) on GLOBAL days
+(Table~\ref{tab:shock-split} in the Appendix).
+\begin{itemize}
+\item With HS the GLOBAL share is higher (63 of 216, 29\%), because an unconditional VaR does not adapt during market stress.
+\item GLOBAL violations weigh most for Zurich, Swiss Re, Holcim and ABB (31--36\%) and least for Givaudan, Sika and Swisscom (6--7\%).
+\item On 7 April 2025 six stocks violate but the SMI and the EWP do not: their conditional VaR had already doubled after the first
+tariff shock of 4 April.
+\end{itemize}
+
+\paragraph{UBS.}
+With AG-FHS at 1\% UBS has 13 violations: 8 LOCAL, 2 MIXED and 3 GLOBAL (24 January and 24 February 2022, 15 March 2023). Four of the
+LOCAL ones fall on the publication of its quarterly results (26 July 2022, 30 October 2024, 4 February 2025 and 4 February 2026).
+
+This is idiosyncratic risk: no model based on past returns can anticipate it, and it is diversified away in the EWP. The factor models
+are violated on the same four days, although they use the whole European market. On 15 March 2023, instead, the Credit Suisse crisis hit
+eight stocks and the European market.

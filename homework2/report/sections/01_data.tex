@@ -5,17 +5,33 @@
 \paragraph{Series.} The analysis covers the 16 Swiss large caps of Homework~1 (Roche, Novartis, Nestl\'e, UBS, ABB,
 Zurich, Richemont, Swiss Re, Lonza, Givaudan, Holcim, Sika, Swiss Life, Geberit, Swisscom, Helvetia Baloise), their
 equally weighted portfolio (EWP) and the Swiss Market Index (SMI, LSEG RIC \texttt{.SSMI}). Returns are daily log
-returns in percent, $r_t = 100\,\log(P_t/P_{t-1})$, in Swiss francs, from 27/09/2011 to 30/09/2026. The EWP return is the
-simple average of the 16 log returns, as in Homework~1. For the factor models we use the daily Fama--French Europe
+returns in percent, $r_t = 100\,\log(P_t/P_{t-1})$, from 27/09/2011 to 30/09/2026, converted from Swiss francs to US
+dollars: with $S_t$ the USD/CHF rate (CHF per USD), $r^{USD}_t = r^{CHF}_t - 100\,\log(S_t/S_{t-1})$. The conversion is
+needed because the Fama--French factors and the risk-free rate are published in USD: the factor mapping requires returns,
+factors and risk-free rate in the same currency. All the models (not only the factor models) use the same USD returns,
+so that the backtests compare every model on the same series. The VaR is therefore the risk of a USD-based investor holding
+Swiss stocks, and it includes the currency risk. The EWP return is the
+simple average of the 16 (USD) log returns, as in Homework~1. For the factor models we use the daily Fama--French Europe
 five factors \citep{fama2015} (market, size, value, profitability, investment) from the Kenneth French data library.
-\todo{A: descriptive statistics of the SMI and comparison with the EWP. C: check of the factor data (dates, currency).}
+On the backtesting sample the daily USD return of the EWP has mean $0.03\%$, standard deviation $1.08\%$, skewness
+$0.09$ and excess kurtosis $4.70$: the distribution is close to symmetric but has much fatter tails than the Normal. The
+volatility changes a lot from year to year (standard deviation $1.46\%$ in 2022, $0.80\%$ in 2024, $1.12\%$ in 2025), which
+anticipates the advantage of the conditional models. The worst days are 7 April 2025 ($-5.39\%$) and 4 April 2025
+($-5.09\%$, US tariff sell-off), 15 March 2023 ($-4.87\%$, Credit Suisse crisis) and 24 February 2022 ($-3.81\%$, Russian
+invasion of Ukraine). The factor data cover the whole backtest (they end on 30/10/2026), with 3{,}767 days in common
+with the stock returns.
+The SMI (in USD) behaves very similarly: mean $0.02\%$, standard deviation $1.03\%$, skewness $0.03$ and excess kurtosis
+$4.68$, with a correlation of $0.96$ with the EWP. Its worst days are also in April 2025 ($-5.49\%$ on 9 April, $-5.44\%$
+on 4 April), but the Credit Suisse day is less severe for the index ($-3.94\%$) than for the EWP, and 24 January 2022
+($-4.18\%$) is more severe: the SMI is capitalisation weighted and dominated by Nestl\'e, Roche and Novartis, while the
+EWP gives the same weight to the financials and the cyclical stocks.
 
 \paragraph{Backtesting design.} The backtesting sample is 1/10/2021--30/09/2026 (1{,}256 trading days). For every day $t$
 of this sample the VaR is forecast with information up to $t-1$ only:
 \begin{itemize}
   \item rolling window of 5 years ($W = 1{,}260$ days) for all models except the i.i.d.\ EVT models;
   \item expanding window (all data from September 2011 to $t-1$) for the i.i.d.\ GEV and GPD models (6--8);
-  \item parameters re-estimated every day; each estimation starts from the previous day's estimate (warm start).
+  \item parameters re-estimated every day. The AR(1)-GJR-GARCH models are started both from the previous day's estimate and from fixed values, and the fit with the higher likelihood is kept; the other models start from the previous day's estimate.
 \end{itemize}
 VaR is expressed as a quantile of the return distribution, so it is a negative number and a violation (hit) occurs
 when $r_t < \VaR_t^\alpha$, with hit indicator $I_t = \1\{r_t < \VaR_t^\alpha\}$. We consider $\alpha = 1\%$ and $5\%$.

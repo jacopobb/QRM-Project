@@ -1,23 +1,205 @@
 % !TEX root = ../main.tex
 % Responsible: C -- Reviewer: B   (see homework2/README.md, Division of work)
-\subsection{Factor models (16--19, 21)}
-Each stock is mapped on the five factors by a time-series OLS regression of its excess return on the window,
-$r_{i,t} - r_{f,t} = a_i + \bm b_i'\bm f_t + \eta_{i,t}$ \citep{fama2015}; the EWP has $\bm b_{EWP} = \frac1{16}\sum_i \bm b_i$.
-Each factor follows an AR(1)-GARCH(1,1) (a diagonal VAR(1)-GARCH), and the correlation of the devolatilised factors
-$\bm Y_t = \bm\Delta_t^{-1}(\bm f_t - \bm\mu_t)$ is either constant, CCC \citep{bollerslev1990}, or follows the DCC(1,1)
-recursion $\bm P_t = \wp\big((1-a-b)\bm P_c + a\,\bm Y_{t-1}\bm Y_{t-1}' + b\,\bm P_{t-1}\big)$, where $\wp(\cdot)$
-extracts the correlation matrix \citep{engle2002,mcneil2015}. With $\bm\Sigma_{f,t} = \bm\Delta_t\bm P_t\bm\Delta_t$ the
-predicted factor covariance and $\hat r_{f}$ the last known risk-free rate:
+% Code: var_factors.py (models 16-19, 21-22, 20-bis; figures FF1, FF2), smb_window_check.py (figures FS1, FS2).
+% Tables: report/make_tables.py, tab_factor_params() (tab_factor_betas, tab_factor_params).
+\subsection{Factor models (16--19, 21) and bonus models (20-bis, 22)}\label{sec:factor}
+The factor models describe the 16 stocks and the EWP through a small number of common risk factors: the daily
+Fama--French Europe five factors \citep{fama2015}, in percent and in USD, with the risk-free rate $r_f$ (one-month US
+Treasury bill):
 \begin{itemize}
-  \item \textbf{Gaussian (16--17)}: $\VaR_{i,t}^\alpha = \hat r_f + a_i + \bm b_i'\bm\mu_{f,t} + z_\alpha\sqrt{\bm b_i'\bm\Sigma_{f,t}\bm b_i + s^2_{\eta,i}}$,
-        with independent Gaussian residuals $\eta_{i,t}$ (for the EWP the residual variance is $\sum_i w_i^2 s^2_{\eta,i}$).
-  \item \textbf{FHS (18--19)}: the devolatilised factors (for the DCC also decorrelated with the Cholesky factor of
-        $\bm P_s$) are resampled together with the mapping residuals of the same day, and recombined with the
-        volatilities and correlation predicted for day $t$; the VaR is the empirical quantile of 10{,}000 simulated returns.
-  \item \textbf{Model 21}: $X_{i,t} = \bm b_i'\bm f_t$ is modelled with an AR(1)-GJR-GARCH(1,1) with skewed-$t$
-        innovations \citep{hansen1994}, and the VaR of $X_{i,t}$ is used as VaR of the stock. Since $X$ contains no
-        idiosyncratic risk, we expect too many violations for single stocks.
+  \item \textbf{Mkt-RF}: value-weighted return of all the European stocks of the sample minus $r_f$;
+  \item \textbf{SMB} (Small Minus Big): return of the portfolios of small stocks minus that of the portfolios of big stocks;
+  \item \textbf{HML} (High Minus Low): return of the high book-to-market (value) portfolios minus that of the low
+        book-to-market (growth) portfolios;
+  \item \textbf{RMW} (Robust Minus Weak): return of the firms with high operating profitability minus that of the firms
+        with low operating profitability;
+  \item \textbf{CMA} (Conservative Minus Aggressive): return of the firms with low asset growth (low investment) minus
+        that of the firms with high asset growth.
 \end{itemize}
-\todo{choice to discuss: factors are in USD and returns in CHF.}
+For every day of the backtest all the quantities below are estimated again on the last 1260 common trading days, using
+only the information available the day before; the forecasts refer to day $t+1$, with the window ending at $t$.
+Table~\ref{tab:factor_models} summarises the models.
 
-\paragraph{Bonus models (22+, optional).} \todo{member C: additional models, if any (code in var\_factors.py).}
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Factor-based models.}\label{tab:factor_models}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllll}
+\toprule
+Model & Factor dynamics & Correlation & Residual $\eta$ & Quantile \\
+\midrule
+(16) CCC-Normal & AR(1)-GARCH(1,1) per factor & CCC & Gaussian & Gaussian \\
+(17) DCC-Normal & AR(1)-GARCH(1,1) per factor & DCC(1,1) & Gaussian & Gaussian \\
+(18) CCC-FHS & AR(1)-GARCH(1,1) per factor & CCC & historical & FHS \\
+(19) DCC-FHS & AR(1)-GARCH(1,1) per factor & DCC(1,1) & historical & FHS \\
+(21) X skew-$t$ & AR(1)-GJR-GARCH(1,1) on $X$ & -- (one series) & none ($\eta=0$) & skewed-$t$ \\
+(22) X skew-$t$ + $\eta$ (bonus) & AR(1)-GJR-GARCH(1,1) on $X$ & -- (one series) & Gaussian & Monte Carlo \\
+(20-bis) Factor EWMA (bonus) & multivariate EWMA, $\lambda = 0.94$ & EWMA & Gaussian & Gaussian \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Mapping of the stocks on the factors.} The excess returns of the 16 stocks, $\bm Y_t$ ($16\times1$), are
+regressed on the five factors $\bm F_t$ ($5\times1$) by time-series OLS on the window, which gives the intercepts $\bm A$,
+the betas $\bm B$ ($16\times5$, row $i$ equal to $\bm b_i'$) and the residuals $\bm E_t$:
+\begin{equation}\label{eq:mapping}
+  \bm Y_t = \bm A + \bm B\,\bm F_t + \bm E_t .
+\end{equation}
+The residual variance of stock $i$, $s^2(\eta_i)$, is the sample variance of its residuals ($n-6$ degrees of freedom),
+and $\bm\Omega_\eta$ is their covariance matrix across stocks. The EWP, with weights $\bm w = \frac1{16}\bm 1$, has betas
+$\bm b_P = \bm B'\bm w$ and residual variance $\bm w'\bm\Omega_\eta\bm w$, which includes the covariances between the
+residuals of different stocks.
+\inputtable{tab_factor_betas}
+
+The loadings measure how much a stock moves when a factor moves by 1\%. The market betas range from $0.44$ (Swisscom) to
+$1.23$ (UBS), with $0.93$ for the EWP (Table~\ref{tab:factor_betas}). Roche, Novartis, Nestl\'e and Givaudan (healthcare and
+consumer staples, whose demand depends little on the business cycle) are, with Swisscom, the only stocks with a market
+beta well below one ($0.58$--$0.68$, against $0.92$ or more for all the others): they are the defensive stocks of the
+sample. They also share the same profile on the other factors: their HML loadings are strongly negative ($-1.11$ to
+$-0.87$), so they move like growth stocks, with a high price relative to their book value, and their CMA loadings are
+positive ($1.2$--$1.3$ for Roche, Novartis and Nestl\'e, $0.68$ for Givaudan), so they move like mature firms with
+conservative investment. A negative HML loading alone does not make a stock defensive: Lonza has the most negative HML
+loading ($-1.38$) but a market beta of $0.98$. The residual variances (from $0.73$ for Nestl\'e to $2.27$ for Richemont)
+are much larger than that of the EWP ($0.21$): the idiosyncratic risk is large for single stocks and largely diversified
+away in the portfolio. Figure~\ref{fig:factor_betas} shows that the loadings of the EWP move slowly, as expected with a
+five-year window, except RMW, which moves from negative to clearly positive values, with a jump in 2025.
+\begin{figure}[H]
+  \centering
+  \safegraphics[width=0.9\linewidth]{FF1_factor_betas_EWP.png}
+  \caption{Factor loadings of the EWP, $\bm b_P = \bm B'\bm w$, estimated on the rolling 1260-day window.}
+  \label{fig:factor_betas}
+\end{figure}
+
+\paragraph{Univariate dynamics of each factor.} Each factor $j = 1,\dots,5$ follows an AR(1)-GARCH(1,1), estimated by
+Gaussian quasi-maximum likelihood:
+\begin{equation}\label{eq:factor_garch}
+  F_{j,t} = c_j + \phi_j F_{j,t-1} + \varepsilon_{j,t}, \qquad \varepsilon_{j,t} = \sigma_{j,t} z_{j,t}, \qquad
+  \sigma^2_{j,t} = \omega_j + \alpha_j\varepsilon^2_{j,t-1} + \beta_j\sigma^2_{j,t-1},
+\end{equation}
+which gives the forecasts of mean and volatility for day $t+1$ and the devolatilised factors:
+\begin{equation}
+  \hat\mu_{j,t+1} = c_j + \phi_j F_{j,t}, \qquad \hat\sigma^2_{j,t+1}, \qquad
+  z_{j,t} = \frac{F_{j,t} - \hat\mu_{j,t}}{\hat\sigma_{j,t}} .
+\end{equation}
+The GARCH persistence $\alpha_j + \beta_j$ (Table~\ref{tab:factor_params}, Figure~\ref{fig:factor_persistence}) is high
+for all the factors, with an average between $0.854$ and $0.994$: shocks to the volatility of the factors are absorbed
+slowly. For HML the persistence reaches the stationarity bound $\alpha + \beta \le 0.999$ imposed in the estimation.
+
+\paragraph{Correlation of the factors: CCC and DCC.} With the Constant Conditional Correlation (CCC)
+\citep{bollerslev1990} the correlation of the devolatilised factors is constant over the window and equal to their sample
+correlation, $\bm R_{CCC} = \operatorname{corr}(\bm Z)$. With the Dynamic Conditional Correlation, DCC(1,1)
+\citep{engle2002,mcneil2015}, the correlation follows the recursion
+\begin{gather}
+  \bm Q_{t+1} = (1-a-b)\,\bm R_{CCC} + a\,\bm z_t\bm z_t' + b\,\bm R_{DCC,t}, \label{eq:dcc}\\
+  \bm R_{DCC,t+1} = \wp(\bm Q_{t+1}) = \frac{\bm Q_{t+1}}{\bm d\,\bm d'}, \qquad \bm d = \sqrt{\operatorname{diag}(\bm Q_{t+1})},
+\end{gather}
+with correlation targeting: the long-run level is fixed at $\bm R_{CCC}$, re-computed every day on the window, and
+$\wp(\cdot)$ rescales $\bm Q$ to a correlation matrix (element-by-element division). In a second step, given the devolatilised factors of the first,
+$(a, b)$ are estimated by maximum likelihood. The estimates are stable over the backtest: $\hat a$ averages $0.031$ and
+$\hat b$ $0.951$, so the correlations are highly persistent ($a + b = 0.982$ on average) but react to new shocks.
+\inputtable{tab_factor_params}
+\begin{figure}[H]
+  \centering
+  \safegraphics[width=0.9\linewidth]{FF2_factor_persistence.png}
+  \caption{GARCH persistence $\alpha_j + \beta_j$ of each factor and DCC persistence $a + b$, re-estimated every day of the
+  backtest.}
+  \label{fig:factor_persistence}
+\end{figure}
+
+\paragraph{The fall of the SMB persistence.} The univariate estimates are unstable only for SMB, whose persistence drops
+from $0.981$ on 30/09/2025 to $0.464$ on 01/10/2025 (Figure~\ref{fig:factor_persistence}). The cause is the rolling
+window. The window of the end of June 2025 starts on 01/07/2020, just after the COVID spike, and contains the slow decline
+of the SMB volatility in July--September 2020 (Figure~\ref{fig:smb_vol}, red band). A GARCH explains this slow decline
+with a small $\alpha$ and a $\beta$ close to one (persistence $0.983$). Between July and September 2025 these days leave
+the window: removing only them gives a persistence of $0.438$. Without this tail, the high-volatility episodes left in the
+window are short, and the estimates move to a larger $\alpha$ and a much smaller $\beta$ (Figure~\ref{fig:smb_ab}). Since
+each estimate starts from that of the previous day, the fall appears in a single day, 01/10/2025, instead of gradually
+over August and September.
+\begin{figure}[H]
+  \centering
+  \safegraphics[width=0.9\linewidth]{FS1_smb_volatility.png}
+  \caption{21-day volatility of SMB. Red: days that leave the rolling window between July and September 2025; green:
+  days that enter it.}
+  \label{fig:smb_vol}
+\end{figure}
+\begin{figure}[H]
+  \centering
+  \safegraphics[width=0.9\linewidth]{FS2_smb_alpha_beta.png}
+  \caption{GARCH $\alpha$ and $\beta$ of SMB re-estimated every day in 2025--2026. Red: days on which the July--September
+  2020 tail leaves the window.}
+  \label{fig:smb_ab}
+\end{figure}
+
+\paragraph{Mean and variance of the stocks and of the EWP.} The residuals are assumed Gaussian and independent of the
+factors. With $\hat r_f$ the last known risk-free rate and $\bm D_{t+1} = \operatorname{diag}(\hat\sigma_{1,t+1},\dots,
+\hat\sigma_{5,t+1})$:
+\begin{align}
+  \hat\mu_{i,t+1} &= \hat r_f + a_i + \bm b_i'\hat{\bm\mu}_{t+1}, &
+  \hat\sigma^2_{i,t+1} &= \bm b_i'\bm\Sigma_{t+1}\bm b_i + s^2(\eta_i), \\
+  \hat\mu_{P,t+1} &= \hat r_f + \bm w'\bm A + \bm b_P'\hat{\bm\mu}_{t+1}, &
+  \hat\sigma^2_{P,t+1} &= \bm b_P'\bm\Sigma_{t+1}\bm b_P + \bm w'\bm\Omega_\eta\bm w,
+\end{align}
+with $\bm\Sigma_{t+1} = \bm D_{t+1}\bm R_{t+1}\bm D_{t+1}$ and $\bm R_{t+1} = \bm R_{CCC}$ or $\bm R_{DCC,t+1}$; in compact form, $\bm\Sigma^y_{t+1} = \bm B\bm\Sigma_{t+1}\bm B' +
+\bm\Omega_\eta$. Only the factor part has dynamics: the residual variance is constant within each window. This is the
+main limitation of the Gaussian factor models for single stocks, whose idiosyncratic risk is large and has its own
+volatility clustering.
+
+\paragraph{Filtered historical simulation.} The historical quantile of the returns cannot be used directly, because the
+volatilities of the factors change over time, and in the DCC also their correlation. The past days are therefore filtered
+\citep{barone1999}: with the CCC only the volatilities are rescaled to those forecast for day $t+1$, while with the DCC the
+correlation of day $s$ is also replaced by the one forecast for day $t+1$. The shock of day $s$ is decorrelated with the
+Cholesky factor $\bm L_s$ of its correlation matrix and recombined with the mean, volatilities and correlation predicted
+for $t+1$, together with the mapping residuals of the same day $s$:
+\begin{gather}
+  \bm e_s = \bm L_s^{-1}\bm z_s, \qquad \bm F^{sim}_{t+1,s} = \hat{\bm\mu}_{t+1} + \bm D_{t+1}\bm L_{t+1}\,\bm e_s,
+  \label{eq:fhs}\\
+  \bm{stock}^{sim}_{t+1,s} = \hat r_f + \bm A + \bm B\,\bm F^{sim}_{t+1,s} + \bm E_s, \qquad
+  port^{sim}_{t+1,s} = \bm w'\bm{stock}^{sim}_{t+1,s} .
+\end{gather}
+Model 18 uses $\bm R_{CCC}$, so $\bm L_s = \bm L_{t+1}$ every day and the two Cholesky factors cancel; model 19 uses the
+DCC, with $\bm L_s$ the Cholesky factor of $\bm R_{DCC,s}$. Since the VaR has a one-day horizon, each scenario only needs
+one return for day $t+1$, and one past day provides exactly one shock: each of the $n = 1259$ days of the window gives
+one scenario (the AR(1) uses the first of the 1260 days). No random resampling is needed, since using every past day once
+reproduces the empirical distribution itself. Keeping the factor shocks $\bm e_s$ and the residuals
+$\bm E_s = (\eta_{1,s},\dots,\eta_{16,s})'$ of the same day together preserves the correlation of the residuals across
+stocks and any dependence between residuals and factor shocks.
+
+\paragraph{VaR of models 16--19.} Gaussian (16 CCC, 17 DCC) and FHS (18 CCC, 19 DCC, empirical $\alpha$-quantile of the
+$n$ scenarios):
+\begin{gather}
+  \VaR^\alpha_{i,t+1} = \hat\mu_{i,t+1} + \Phi^{-1}(\alpha)\sqrt{\bm b_i'\bm\Sigma_{t+1}\bm b_i + s^2(\eta_i)}, \qquad
+  \VaR^\alpha_{P,t+1} = \hat\mu_{P,t+1} + \Phi^{-1}(\alpha)\,\hat\sigma_{P,t+1}, \\
+  \VaR^\alpha_{i,t+1} = q_\alpha\big(stock^{sim}_{i,t+1,s_1},\dots,stock^{sim}_{i,t+1,s_n}\big), \qquad
+  \VaR^\alpha_{P,t+1} = q_\alpha\big(port^{sim}_{t+1,s_1},\dots,port^{sim}_{t+1,s_n}\big).
+\end{gather}
+
+\paragraph{Model of the factor combination (21, 22).} Here the part of each return explained by the factors, computed
+with the betas of the current window, is modelled directly as one univariate series, with an AR(1)-GJR-GARCH(1,1)
+\citep{glosten1993} and Hansen's skewed-$t$ innovations \citep{hansen1994}:
+\begin{gather}
+  X_{i,t} = \bm b_i'\bm F_t, \qquad X_{i,t} = c + \phi X_{i,t-1} + \varepsilon_t, \qquad \varepsilon_t = \sigma_t z_t, \qquad
+  z_t \sim \text{skew-}t(\nu,\lambda), \\
+  \sigma^2_t = \omega + \big(\alpha + \gamma\,\1\{\varepsilon_{t-1}<0\}\big)\varepsilon^2_{t-1} + \beta\sigma^2_{t-1} .
+\end{gather}
+\textbf{Model 21} ($\eta = 0$):
+$\VaR^\alpha_{i,t+1} = \hat r_f + a_i + \hat\mu_{X,t+1} + \hat\sigma_{X,t+1}\,q_{\text{skew-}t}(\alpha;\hat\nu,\hat\lambda)$.
+Since $X$ has no constant and no risk-free rate, they are added back, so that the VaR refers to the total return. The
+idiosyncratic risk is ignored, so we expect too many violations, especially for single stocks.
+\textbf{Model 22} (bonus) adds the mapping residual back, $\eta_i \sim N(0, s^2(\eta_i))$, independent of the innovation
+of $X$. The sum of a skewed-$t$ and a Gaussian variable has no closed-form quantile, so the VaR is the empirical
+$\alpha$-quantile of 10{,}000 Monte Carlo draws
+$X^{sim}_{i,t+1} = \hat r_f + a_i + \hat\mu_{X,t+1} + \hat\sigma_{X,t+1} z^{sim} + \eta^{sim}$.
+Comparing models 21 and 22 isolates the role of the idiosyncratic risk.
+
+\paragraph{EWMA on the factors (20-bis, bonus).} Model 16 with the mean and covariance of the factors from a multivariate
+EWMA \citep{riskmetrics1996} instead of AR(1)-GARCH and CCC, i.e.\ model 20 moved from the returns to the factors. With
+$\lambda = 0.94$:
+\begin{gather}
+  \bm m_{t+1} = \lambda\bm m_t + (1-\lambda)\bm F_t, \qquad
+  \bm S_{t+1} = \lambda\bm S_t + (1-\lambda)(\bm F_t - \bm m_t)(\bm F_t - \bm m_t)', \\
+  \VaR^\alpha_{i,t+1} = \hat r_f + a_i + \bm b_i'\bm m_{t+1} + \Phi^{-1}(\alpha)\sqrt{\bm b_i'\bm S_{t+1}\bm b_i + s^2(\eta_i)} .
+\end{gather}
+Nothing is estimated apart from the mapping. Compared with model 16, the EWMA reacts faster to shocks (the weight of the
+last day is $1-\lambda = 0.06$) but has no mean reversion of the volatility, and its correlations are dynamic by
+construction.

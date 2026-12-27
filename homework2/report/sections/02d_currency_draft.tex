@@ -1,0 +1,65 @@
+% !TEX root = ../main.tex
+% Responsible: C. Subsection of the Conclusions: \input in main.tex right after sections/07_conclusions.
+% The two references below are in references.bib.
+% Numbers: tables/figures of currency_effect.py (outputs/tables/currency, outputs/figures/currency):
+%   Starting point C1, C2 (second largest FX move: printed by the script); Extreme values C4, C4_summary
+%   (first window: printed by the script); Effects on Variance C5.
+%
+% @misc{snb2015,
+%   author = {{Swiss National Bank}},
+%   title  = {Swiss National Bank discontinues minimum exchange rate and lowers interest rate to $-0.75\%$},
+%   note   = {Press release, 15 January 2015},
+%   url    = {https://www.snb.ch/en/publications/communication/press-releases/2015/pre_20150115}}
+% @misc{jordan2015,
+%   author = {Jordan, Thomas J.},
+%   title  = {The rationale for discontinuing the minimum exchange rate and lowering interest rates},
+%   note   = {Speech, Zurich, 16 January 2015, BIS Central Bankers' Speeches},
+%   url    = {https://www.bis.org/review/r150116a.htm}}
+
+\subsection{Choice of the currency: USD vs CHF}\label{sec:currency}
+The returns of the 16 stocks are measured in USD, $r^{USD}_{t} = r^{CHF}_{t} - \Delta\!\log S_t$ with $S_t$ the USD/CHF
+rate (CHF per 1 USD), because the Fama--French Europe factors are published in USD. We look first at the extreme values
+of the sample and then at the regular days.
+
+\paragraph{Starting point.} A USD investor holds a Swiss stock worth $P_t$ CHF, i.e.\ $P_t/S_t$ USD: its USD value moves
+with the CHF price and with the exchange rate, $r^{USD}_t = r^{CHF}_t - \Delta\!\log S_t$. When the franc appreciates
+($S_t$ falls), each franc is worth more dollars, and the USD return exceeds the CHF return by the size of the
+appreciation, $-\Delta\!\log S_t$; when the franc depreciates, it falls short of it. On regular days $\Delta\!\log S_t$ is small, and the two returns are close. On 15 January 2015 the Swiss National Bank discontinued the minimum exchange rate of
+CHF 1.20 per euro, defended since September 2011, with immediate effect \citep{snb2015,jordan2015}: $\Delta\!\log S_t =
+-17.1\%$, the only exchange-rate move of this size in the sample (Figure~\ref{fig:fx_overview}; the second largest is $-4.1\%$, on 10 April
+2025). On the same day the EWP lost $9.5\%$ in CHF, its second largest loss over 3767 days, but in USD it gained
+$-9.5\% - (-17.1\%) = +7.7\%$: the appreciation of the franc more than offset the fall of the prices. On 16 January the
+exchange rate was almost flat ($-0.1\%$), so the EWP return is the same in both currencies. 
+
+\begin{figure}[H]
+  \centering
+  \safegraphics[width=\linewidth]{currency/FC0_overview_fx.png}
+  \caption{Daily log change of USD/CHF (\%), whole sample. In red: 15 and 16 January 2015, the end of the EUR/CHF floor.}
+  \label{fig:fx_overview}
+\end{figure}
+
+\paragraph{Extreme values.} All models are re-estimated every day on the last 1260 observations, and the first
+window of the backtest starts on 26/09/2016: 15 January 2015 never enters their estimates. It enters only the
+expanding-window EVT models (6--8). In USD the January 2015 block maximum of the EWP losses drops from $9.46$ to $6.04$,
+and the tail of the expanding sample is lighter. On the first day of the backtest, removing only the exchange-rate move of
+15--16 January 2015 changes the 1\% VaR by $+0.03$, $+0.09$ and $+0.07$ percentage points on average for models 6, 7 and 8
+(at most $0.21$, model 7); at 5\% the average effect is below $0.01$ (at most $0.03$). The end of the floor is therefore negligible for the
+backtest.
+\todo{optional: table C4 in the appendix.}
+
+\paragraph{Effects on Variance.} Since $\operatorname{Var}(r^{USD}) = \operatorname{Var}(r^{CHF}) +
+\operatorname{Var}(\Delta\!\log S) - 2\operatorname{Cov}(r^{CHF},\Delta\!\log S)$, the exchange rate adds risk unless it is
+positively correlated with the stock. Excluding 15--16 January 2015, the exchange-rate terms, $1 -
+\operatorname{Var}(r^{CHF})/\operatorname{Var}(r^{USD})$, are $12\%$ of the variance of the EWP in USD in the estimation
+period and $32\%$ in the backtest period (between $9\%$ and $21\%$ for the single stocks in the backtest period). The
+share is larger for the portfolio because diversification does not
+remove exchange-rate risk, which is common to all stocks. The correlation between the EWP in CHF and $\Delta\!\log S$ also
+changes sign, from $+0.13$ to $-0.12$: before the backtest the exchange rate partly hedged the stocks, during the
+backtest it adds to their risk (the standard deviation of the EWP is $0.89\%$ in CHF and $1.08\%$ in USD).
+
+\paragraph{Summary.} Measuring the returns in USD is consistent with the factor data, which are published in USD,
+and does not require any conversion of the factors. The only extreme exchange-rate move of the sample, the end of the
+EUR/CHF floor, enters only the expanding-window EVT models, with a negligible effect on their VaR. On regular days,
+instead, the exchange rate is a relevant part of the risk. Since all models forecast the same series, the choice does
+not favour any of them; but the VaR of this report is the risk of a USD-based investor who holds the Swiss stocks without
+hedging the franc, and it is higher than that of a Swiss investor holding the same stocks (standard deviation of the EWP $1.08\%$ against $0.89\%$ in the backtest period).
