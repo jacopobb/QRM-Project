@@ -23,7 +23,7 @@ Without the index file the index is skipped (warning); without `usdchf.xlsx`/`us
 
 ## 2. Settings (`settings_hw2.py`)
 Backtest 1/10/2021–30/09/2026; rolling window 1260 days (5y); alpha 1% and 5%; GEV block 21 days (1 month);
-GPD threshold 90% loss quantile; extremal index threshold 95%; EWMA lambda 0.94; parametric models re-estimated every
+GPD threshold 90% loss quantile; extremal index threshold = 1-alpha (95% loss quantile for the 5% VaR, 99% for the 1% VaR); EWMA lambda 0.94; parametric models re-estimated every
 day (`REFIT = 1`); seed 42 for every simulation/bootstrap. Do not change them between steps.
 
 ## 3. Scripts → homework points → owner

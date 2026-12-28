@@ -41,7 +41,7 @@ EWP = "EWP"                                                  # name of the equal
 REFIT = 1            # parametric models re-estimated every REFIT days (1 = every day; 5 = faster, for quick tests only)
 BLOCK = 21           # GEV block size: one month of trading days (assignment); [slides 6_qrm_05_EVT p.26, 52]: m = 21-22
 GPD_U_Q = 0.90       # GPD threshold = 90% quantile of the losses (assignment: "a quantile"); [slides 6_qrm_05_EVT p.52, 70]
-THETA_U_Q = 0.95     # threshold of the blocks estimator of the extremal index = 95% loss quantile [slides 6_qrm_05_EVT p.50-52]
+THETA_U_Q = 0.95     # default threshold of the extremal index function; M07 and M14 use u = 1 - alpha (95% / 99% loss quantile) [slides 6_qrm_05_EVT p.50-52]
 EWMA_LAMBDA = 0.94   # RiskMetrics decay factor for daily data [slides 8_qrm_09_14_MC p.55]
 N_JOBS = max(1, (os.cpu_count() or 2) - 1)   # parallel processes (one series per process), leaves one core free
 

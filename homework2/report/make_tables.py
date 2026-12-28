@@ -113,7 +113,7 @@ def tab_iid_params():
           note=r"$\hat\sigma$, $S$, $K$: standard deviation (\%), skewness and excess kurtosis of the 5-year window "
                r"(models 2, 5). $\hat\nu_t$: degrees of freedom of the Student-$t$ (3). GH: index $\lambda$ (scipy $p$) and "
                r"skewness $\beta/\alpha$ (4); $\beta/\alpha<0$ = left skew. GEV $\hat\xi$: shape of the monthly loss maxima "
-               r"(6, 7); $\hat\theta$: extremal index, blocks estimator (7). GPD: shape $\hat\xi$, threshold $u$ (90\% loss "
+               r"(6, 7); $\hat\theta$: extremal index, blocks estimator with the 95\% threshold (7). GPD: shape $\hat\xi$, threshold $u$ (90\% loss "
                r"quantile, \%) and scale $\hat\beta$ (8). Models 2--5: rolling 5-year window; 6--8: expanding window.",
           size=r"\scriptsize")
 
@@ -205,7 +205,7 @@ def tab_ranking():
     write("tab_ranking", "lrrrrrr",
           rf"& \multicolumn{{3}}{{c}}{{VaR {pct(a1)}}} & \multicolumn{{3}}{{c}}{{VaR {pct(a5)}}} \\ "
           r"\cmidrule(lr){2-4}\cmidrule(lr){5-7} Model & Preferred & MCS & Tick loss & Preferred & MCS & Tick loss", rows,
-          "Which model wins most often: all series (16 stocks, EWP, index).", "tab:ranking",
+          "Which model wins most often: all series (16 stocks, EWP, index; no index for models 16--19, 20-bis, 21 and 22).", "tab:ranking",
           note=r"Preferred: series for which the model passes all the tests at 5\% and is in the 90\% MCS. "
                r"Models sorted by the 1\% ranking.")
 
@@ -237,14 +237,16 @@ def tab_dynamics():
         t = pd.read_csv(os.path.join(TABLE_DIR, "var_dynamics", f), index_col=0)
         t = t[t.index.str.endswith(f"_{a}")]
         rows = [[LAB[c[: -len(f"_{a}")]], fn(r.mean_VaR), fn(r.std_VaR), fn(r.max_abs_change), str(r.date_max_change),
-                 fn(100 * r.share_unchanged_days, 1), fn(r.corr_vol_lag0), f"{int(r.best_lag)}", fn(r.corr_vol_best)]
+                 fn(100 * r.share_unchanged_days, 1), fn(r.corr_vol_lag0),
+                 f"{int(r.best_lag)}" + (r"$^\dagger$" if bool(getattr(r, "best_lag_unreliable", False)) else ""), fn(r.corr_vol_best)]
                 for c, r in t.iterrows()]
         write(f"tab_dyn_{series}", "lrrrlrrrr",
               r"Model & Mean & Std & Max $|\Delta|$ & Date & Unch. \% & $\rho_0$ & Lag & $\rho_{max}$", rows,
               f"Dynamics of the {pct(a)} VaR, {series}.", f"tab:dyn_{series}",
               note=r"Mean, Std: of the VaR (\%). Max $|\Delta|$: largest one-day change of the VaR and its date. "
                    r"Unch.: share of days with unchanged VaR. $\rho_0$: correlation of $|$VaR$|$ with the realised 21-day "
-                   r"volatility; Lag, $\rho_{max}$: lag of the volatility (days) with the highest correlation.")
+                   r"volatility; Lag, $\rho_{max}$: lag of the volatility (days, searched up to 250) with the highest correlation; "
+                   r"$^\dagger$: correlation below 0.3 or lag at the limit, so the lag is not meaningful.")
 
 
 def tab_violation_dates(model="M11_AG_HS", n=15):
@@ -258,7 +260,9 @@ def tab_violation_dates(model="M11_AG_HS", n=15):
              (r.event if isinstance(r.event, str) else "")] for _, r in t.iterrows()]
     write("tab_viol_dates", "lrcclp{4.2cm}", rf"Date & Stocks & {INDEX_NAME} & EWP & Type & Event", rows,
           f"Days with the most simultaneous violations of the {pct(a)} VaR, model {LAB[model]}.", "tab:viol_dates",
-          note=r"GLOBAL: the index or the EWP violate, or at least 8 of the 16 stocks do. LOCAL: one or two stocks only.")
+          note=r"GLOBAL: at least 8 of the 16 stocks violate, or the index and at least 3 stocks do. INDEX-ONLY: the index "
+               r"violates with at most 2 stocks. LOCAL: one or two stocks, not the index. SECTOR/MIXED: all other days. "
+               r"The EWP hit is shown but not used for the classification (the EWP is the average of the same stocks).")
 
 
 def tab_local_global():
@@ -268,12 +272,16 @@ def tab_local_global():
         return
     t = pd.read_csv(f, header=[0, 1], index_col=0)
     mods = list(dict.fromkeys(t.columns.get_level_values(0)))
-    rows = [[s, *[f"{int(t.loc[s, (m, k)])}" for m in mods for k in ("LOCAL", "SECTOR/MIXED", "GLOBAL")]] for s in t.index]
-    head = " & " + " & ".join(rf"\multicolumn{{3}}{{c}}{{{LAB[m]}}}" for m in mods) + r" \\ " + \
-           "".join(rf"\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(len(mods))) + \
-           " Stock & " + " & ".join(["Local & Mixed & Global"] * len(mods))
-    write("tab_local_global", "l" + "rrr" * len(mods), head, rows,
-          f"Violations of the {pct(a)} VaR of each stock, split by type of shock.", "tab:local_global")
+    kinds = [k for k in ("LOCAL", "INDEX-ONLY", "SECTOR/MIXED", "GLOBAL") if (mods[0], k) in t.columns]   # INDEX-ONLY: newer var_plots.py
+    short = {"LOCAL": "Local", "INDEX-ONLY": "Index", "SECTOR/MIXED": "Mixed", "GLOBAL": "Global"}
+    K = len(kinds)
+    rows = [[s, *[f"{int(t.loc[s, (m, k)])}" for m in mods for k in kinds]] for s in t.index]
+    head = " & " + " & ".join(rf"\multicolumn{{{K}}}{{c}}{{{LAB[m]}}}" for m in mods) + r" \\ " + \
+           "".join(rf"\cmidrule(lr){{{2 + K * i}-{1 + K * (i + 1)}}}" for i in range(len(mods))) + \
+           " Stock & " + " & ".join([" & ".join(short[k] for k in kinds)] * len(mods))
+    write("tab_local_global", "l" + "r" * K * len(mods), head, rows,
+          f"Violations of the {pct(a)} VaR of each stock, split by type of shock.", "tab:local_global",
+          note=r"Same classification of the days as in Table~\ref{tab:shock-days}; Index: the index violates with at most two stocks.")
 
 
 # ------------------------------------------------------------------ Point 3: 10-day VaR
@@ -296,7 +304,7 @@ def tab_var10():
           r"Series & $\alpha$ & Model & Rate \% & Hits n.o. & UC & CC & Mean VaR & DM Lopez & DM QA & DM check", rows,
           "10-day VaR: Filtered Historical Simulation over 10 days vs square-root-of-time rule.", "tab:var10",
           note=r"Rate: violation rate on all (overlapping) 10-day periods. Hits n.o., UC, CC: on non-overlapping periods. "
-               r"DM: Diebold-Mariano of FHS 10-day against the square-root rule (Newey-West with at least 10 lags) with "
+               r"DM: Diebold-Mariano of FHS 10-day against the square-root rule (Newey-West with 20 lags) with "
                r"the Lopez, quadratic absolute and check losses on 10-day returns; negative = FHS better, $^{*}$ significant at 5\%.")
 
 

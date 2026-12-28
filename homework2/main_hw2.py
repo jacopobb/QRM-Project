@@ -13,6 +13,8 @@ STEP       POINT  SCRIPT          WHAT IT DOES
   gdiag    1      garch_diag.py   diagnostics of M09-M15, M20: hit rates, Ljung-Box, parameters     [B]
   theta    1      theta_check.py  extremal index of M07, M14: threshold 95% vs 99%, USD vs CHF     [B]
   factors  1      var_factors.py  M16-M19 (factors + CCC/DCC, Gaussian/FHS), M21, M22 (bonus)      [C]
+  smb      1      smb_window_check.py  figures FS1, FS2: fall of the SMB persistence                    [C]
+  currency -      currency_effect.py   USD vs CHF: tables C1-C5, figures FC0-FC2                        [C]
   backtest 2      backtest_var.py UC/IND/CC, Berkowitz, DQ, Diebold-Mariano vs HS, MCS, by year    [D]
   plots    1      var_plots.py    VaR dynamics of index/EWP/UBS, local vs global violations        [B]
   shocks   1      shock_plot.py   figure F1.2: 1% VaR violations by type of shock                  [B]
@@ -28,7 +30,10 @@ os.chdir(HERE)                                               # every script uses
 STEPS = [("iid", "var_iid.py"), ("evt", "var_evt.py"), ("garch", "var_garch.py"),
          ("gdiag", "garch_diag.py"),                             # reads the outputs of var_garch.py only
          ("theta", "theta_check.py"),                            # reads the outputs of var_evt.py and var_garch.py
-         ("factors", "var_factors.py"), ("backtest", "backtest_var.py"), ("plots", "var_plots.py"),
+         ("factors", "var_factors.py"),
+         ("smb", "smb_window_check.py"),                         # reads outputs/params/factors of var_factors.py
+         ("currency", "currency_effect.py"),                     # uses only the data and the EVT functions
+         ("backtest", "backtest_var.py"), ("plots", "var_plots.py"),
          ("shocks", "shock_plot.py"),                            # reads tables/var_dynamics of var_plots.py
          ("var10", "var_10d.py"), ("es", "es_hw2.py"),
          ("report", os.path.join("report", "make_tables.py"))]   # order matters: every step reads the outputs of earlier ones
