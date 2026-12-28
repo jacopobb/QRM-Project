@@ -9,11 +9,11 @@
 \toprule
 Model & Mean & Std & Max $|\Delta|$ & Date & Unch. \% & $\rho_0$ & Lag & $\rho_{max}$ \\
 \midrule
-(1) HS & -3.32 & 0.22 & 0.15 & 2025-10-30 & 98.2 & 0.01 & 250 & 0.21 \\
-(2) Normal & -2.61 & 0.16 & 0.13 & 2025-03-13 & 0.0 & -0.11 & 213 & 0.25 \\
-(3) Student-$t$ & -2.97 & 0.21 & 0.08 & 2025-03-13 & 0.2 & -0.03 & 210 & 0.29 \\
-(4) GH & -3.23 & 0.27 & 0.14 & 2025-03-13 & 0.0 & 0.06 & 172 & 0.28 \\
-(5) Cornish-Fisher & -6.16 & 1.79 & 3.11 & 2025-03-13 & 0.0 & 0.07 & 250 & 0.11 \\
+(1) HS & -3.32 & 0.22 & 0.15 & 2025-10-30 & 98.2 & 0.01 & 250$^\dagger$ & 0.21 \\
+(2) Normal & -2.61 & 0.16 & 0.13 & 2025-03-13 & 0.0 & -0.11 & 213$^\dagger$ & 0.25 \\
+(3) Student-$t$ & -2.97 & 0.21 & 0.08 & 2025-03-13 & 0.2 & -0.03 & 210$^\dagger$ & 0.29 \\
+(4) GH & -3.23 & 0.27 & 0.14 & 2025-03-13 & 0.0 & 0.06 & 172$^\dagger$ & 0.28 \\
+(5) Cornish-Fisher & -6.16 & 1.79 & 3.11 & 2025-03-13 & 0.0 & 0.07 & 250$^\dagger$ & 0.11 \\
 (6) GEV & -2.68 & 0.05 & 0.06 & 2025-05-14 & 0.0 & 0.24 & 140 & 0.36 \\
 (7) GEV-$\theta$ & -3.08 & 0.07 & 0.13 & 2022-02-25 & 0.0 & 0.38 & 22 & 0.40 \\
 (8) GPD & -3.05 & 0.06 & 0.03 & 2025-04-08 & 0.0 & 0.40 & 31 & 0.42 \\
@@ -35,5 +35,5 @@ Model & Mean & Std & Max $|\Delta|$ & Date & Unch. \% & $\rho_0$ & Lag & $\rho_{
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\par\smallskip\parbox{0.95\linewidth}{\scriptsize Mean, Std: of the VaR (\%). Max $|\Delta|$: largest one-day change of the VaR and its date. Unch.: share of days with unchanged VaR. $\rho_0$: correlation of $|$VaR$|$ with the realised 21-day volatility; Lag, $\rho_{max}$: lag of the volatility (days) with the highest correlation.}
+\par\smallskip\parbox{0.95\linewidth}{\scriptsize Mean, Std: of the VaR (\%). Max $|\Delta|$: largest one-day change of the VaR and its date. Unch.: share of days with unchanged VaR. $\rho_0$: correlation of $|$VaR$|$ with the realised 21-day volatility; Lag, $\rho_{max}$: lag of the volatility (days, searched up to 250) with the highest correlation; $^\dagger$: correlation below 0.3 or lag at the limit, so the lag is not meaningful.}
 \end{table}

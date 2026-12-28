@@ -1,6 +1,6 @@
 % !TEX root = ../main.tex
 % Responsible: B -- Reviewer: C   (see homework2/README.md, Division of work) 
-\subsection{Conditional models (9--15, 20)}
+\subsection{Conditional models (9--15, 20)}\label{sec:cond}
 All the ARMA-GARCH models share the same AR(1)-GJR-GARCH(1,1) specification \citep{glosten1993}:
 \begin{equation}\label{eq:garch}
   r_t = c + \phi r_{t-1} + \varepsilon_t,\qquad \varepsilon_t=\sigma_t z_t,\qquad
@@ -70,12 +70,12 @@ Table~\ref{tab:garch-rates} and Figure~\ref{fig:garch-summary} summarise the vio
 \begin{tabular}{lrrrr}\toprule
 & \multicolumn{2}{c}{VaR 1\%} & \multicolumn{2}{c}{VaR 5\%}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Model & Rate \% & Accepted & Rate \% & Accepted\\\midrule
-(9) AG-Normal & 2.02 & 2/18 & 5.13 & 18/18 \\
-(10) AG-$t$ & 1.50 & 11/18 & 5.92 & 12/18 \\
+(9) AG-Normal & 2.02 & 2/18 & 5.12 & 18/18 \\
+(10) AG-$t$ & 1.50 & 11/18 & 5.93 & 12/18 \\
 (11) AG-FHS & 1.11 & 18/18 & 5.11 & 18/18 \\
-(12) AG-CF & 0.80 & 15/18 & 4.84 & 13/18 \\
-(13) AG-GEV & 1.13 & 17/18 & 5.14 & 17/18 \\
-(14) AG-GEV-$\theta$ & 1.12 & 17/18 & 4.99 & 16/18 \\
+(12) AG-CF & 0.79 & 15/18 & 4.83 & 14/18 \\
+(13) AG-GEV & 1.13 & 18/18 & 5.14 & 17/18 \\
+(14) AG-GEV-$\theta$ & 1.12 & 18/18 & 4.99 & 16/18 \\
 (15) AG-GPD & 1.15 & 18/18 & 5.21 & 17/18 \\
 (20) EWMA & 2.15 & 1/18 & 5.31 & 17/18 \\
 \bottomrule\end{tabular}

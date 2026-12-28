@@ -31,11 +31,11 @@
 \newcommand{\safegraphics}[2][]{\IfFileExists{figures/#2}{\includegraphics[#1]{#2}}{\IfFileExists{../outputs/figures/#2}{\includegraphics[#1]{#2}}{\fbox{\parbox{0.9\linewidth}{\centering\todo{figure \detokenize{#2} not generated yet: run main\_hw2.py}}}}}}
 \newcommand{\VaR}{\mathrm{VaR}}
 \newcommand{\ES}{\mathrm{ES}}
-\newcommand{\1}{\mathbb{1}}
+\newcommand{\1}{\mathbf{1}}   % \mathbb has no digits: it printed a wrong symbol
 
 \title{Quantitative Risk Management\\[4pt] \Large Homework 2: VaR and Expected Shortfall backtesting\\ on Swiss large caps}
-\author{Group 9\\ \todo{names of the group members}}
-\date{\todo{submission date}}
+\author{Group 9\\ Bettarello, Bonotto, Lunardi, Zhang}
+\date{10th January 2027}
 
 \begin{document}
 \maketitle

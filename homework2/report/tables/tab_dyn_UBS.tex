@@ -9,14 +9,14 @@
 \toprule
 Model & Mean & Std & Max $|\Delta|$ & Date & Unch. \% & $\rho_0$ & Lag & $\rho_{max}$ \\
 \midrule
-(1) HS & -5.71 & 0.28 & 0.30 & 2025-06-12 & 98.3 & -0.05 & 250 & 0.20 \\
-(2) Normal & -4.48 & 0.24 & 0.11 & 2025-03-13 & 0.0 & -0.06 & 204 & 0.24 \\
-(3) Student-$t$ & -5.37 & 0.31 & 0.10 & 2025-03-13 & 0.2 & -0.01 & 203 & 0.23 \\
-(4) GH & -5.70 & 0.32 & 0.21 & 2025-03-13 & 0.2 & -0.05 & 203 & 0.18 \\
-(5) Cornish-Fisher & -7.71 & 0.62 & 1.21 & 2025-03-13 & 0.0 & 0.13 & 250 & 0.14 \\
-(6) GEV & -4.90 & 0.10 & 0.16 & 2021-10-19 & 0.0 & 0.06 & 109 & 0.15 \\
-(7) GEV-$\theta$ & -5.42 & 0.07 & 0.18 & 2022-07-27 & 0.0 & 0.10 & 162 & 0.22 \\
-(8) GPD & -5.35 & 0.07 & 0.07 & 2023-03-16 & 0.0 & 0.12 & 113 & 0.26 \\
+(1) HS & -5.71 & 0.28 & 0.30 & 2025-06-12 & 98.3 & -0.05 & 250$^\dagger$ & 0.20 \\
+(2) Normal & -4.48 & 0.24 & 0.11 & 2025-03-13 & 0.0 & -0.06 & 204$^\dagger$ & 0.24 \\
+(3) Student-$t$ & -5.37 & 0.31 & 0.10 & 2025-03-13 & 0.2 & -0.01 & 203$^\dagger$ & 0.23 \\
+(4) GH & -5.70 & 0.32 & 0.21 & 2025-03-13 & 0.2 & -0.05 & 203$^\dagger$ & 0.18 \\
+(5) Cornish-Fisher & -7.71 & 0.62 & 1.21 & 2025-03-13 & 0.0 & 0.13 & 250$^\dagger$ & 0.14 \\
+(6) GEV & -4.90 & 0.10 & 0.16 & 2021-10-19 & 0.0 & 0.06 & 109$^\dagger$ & 0.15 \\
+(7) GEV-$\theta$ & -5.42 & 0.07 & 0.18 & 2022-07-27 & 0.0 & 0.10 & 162$^\dagger$ & 0.22 \\
+(8) GPD & -5.35 & 0.07 & 0.07 & 2023-03-16 & 0.0 & 0.12 & 113$^\dagger$ & 0.26 \\
 (9) AG-Normal & -4.26 & 1.20 & 5.29 & 2023-03-16 & 0.0 & 0.77 & -3 & 0.79 \\
 (10) AG-$t$ & -4.94 & 1.46 & 4.96 & 2023-03-16 & 0.0 & 0.81 & -2 & 0.82 \\
 (11) AG-FHS & -5.73 & 1.68 & 7.32 & 2023-03-16 & 0.0 & 0.77 & -3 & 0.78 \\
@@ -35,5 +35,5 @@ Model & Mean & Std & Max $|\Delta|$ & Date & Unch. \% & $\rho_0$ & Lag & $\rho_{
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\par\smallskip\parbox{0.95\linewidth}{\scriptsize Mean, Std: of the VaR (\%). Max $|\Delta|$: largest one-day change of the VaR and its date. Unch.: share of days with unchanged VaR. $\rho_0$: correlation of $|$VaR$|$ with the realised 21-day volatility; Lag, $\rho_{max}$: lag of the volatility (days) with the highest correlation.}
+\par\smallskip\parbox{0.95\linewidth}{\scriptsize Mean, Std: of the VaR (\%). Max $|\Delta|$: largest one-day change of the VaR and its date. Unch.: share of days with unchanged VaR. $\rho_0$: correlation of $|$VaR$|$ with the realised 21-day volatility; Lag, $\rho_{max}$: lag of the volatility (days, searched up to 250) with the highest correlation; $^\dagger$: correlation below 0.3 or lag at the limit, so the lag is not meaningful.}
 \end{table}

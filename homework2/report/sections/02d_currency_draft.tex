@@ -28,7 +28,7 @@ appreciation, $-\Delta\!\log S_t$; when the franc depreciates, it falls short of
 CHF 1.20 per euro, defended since September 2011, with immediate effect \citep{snb2015,jordan2015}: $\Delta\!\log S_t =
 -17.1\%$, the only exchange-rate move of this size in the sample (Figure~\ref{fig:fx_overview}; the second largest is $-4.1\%$, on 10 April
 2025). On the same day the EWP lost $9.5\%$ in CHF, its second largest loss over 3767 days, but in USD it gained
-$-9.5\% - (-17.1\%) = +7.7\%$: the appreciation of the franc more than offset the fall of the prices. On 16 January the
+$-9.46\% - (-17.14\%) = +7.67\%$: the appreciation of the franc more than offset the fall of the prices. On 16 January the
 exchange rate was almost flat ($-0.1\%$), so the EWP return is the same in both currencies. 
 
 \begin{figure}[H]
@@ -42,10 +42,9 @@ exchange rate was almost flat ($-0.1\%$), so the EWP return is the same in both 
 window of the backtest starts on 26/09/2016: 15 January 2015 never enters their estimates. It enters only the
 expanding-window EVT models (6--8). In USD the January 2015 block maximum of the EWP losses drops from $9.46$ to $6.04$,
 and the tail of the expanding sample is lighter. On the first day of the backtest, removing only the exchange-rate move of
-15--16 January 2015 changes the 1\% VaR by $+0.03$, $+0.09$ and $+0.07$ percentage points on average for models 6, 7 and 8
-(at most $0.21$, model 7); at 5\% the average effect is below $0.01$ (at most $0.03$). The end of the floor is therefore negligible for the
+15--16 January 2015 makes the 1\% VaR more conservative by only $0.03$, $0.09$ and $0.07$ percentage points on average for
+models 6, 7 and 8 (at most $0.21$, model 7); at 5\% the average effect is below $0.01$ (at most $0.03$). The end of the floor is therefore negligible for the
 backtest.
-\todo{optional: table C4 in the appendix.}
 
 \paragraph{Effects on Variance.} Since $\operatorname{Var}(r^{USD}) = \operatorname{Var}(r^{CHF}) +
 \operatorname{Var}(\Delta\!\log S) - 2\operatorname{Cov}(r^{CHF},\Delta\!\log S)$, the exchange rate adds risk unless it is

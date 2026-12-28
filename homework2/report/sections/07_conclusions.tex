@@ -7,14 +7,16 @@ Over the backtesting period 1/10/2021--30/09/2026, which contains a high-volatil
 \begin{itemize}
   \item \textbf{Volatility clustering is the first-order feature.} Unconditional models (HS, parametric i.i.d., EVT on raw
   returns) can have the right average number of violations, but their violations cluster and they fail the
-  independence and DQ tests for almost every series; they are too slow in crises and too conservative in calm periods.
+  DQ test for almost every series; they are too slow in crises and too conservative in calm periods.
   Rolling windows also create artificial jumps, such as the fall of the VaR on 13 March 2025, when the COVID crash left the
   5-year window. Cornish--Fisher on raw returns is unreliable when the window contains extreme days.
   \item \textbf{Fat tails matter at 1\%.} Gaussian innovations (AG-Normal, CCC/DCC-Normal, EWMA) are acceptable at 5\% but give
   about twice the nominal violation rate at 1\%, and the Berkowitz tail test always rejects them.
-  \item \textbf{Best VaR models.} The AR(1)-GJR-GARCH with a non-Gaussian quantile of the residuals (GEV, GPD, FHS) is
-  preferred most often, at both levels, followed by the factor DCC-FHS model. The factor approach works well when the
-  joint resampling of factors and residuals keeps the idiosyncratic risk, while the VaR of $X = \bm b'\bm f$ alone (model 21)
+  \item \textbf{Best VaR models.} At 1\% the factor DCC-FHS and the AR(1)-GJR-GARCH with a GEV, GEV-$\theta$ or GPD quantile of
+  the residuals share the first place (11 series each), just ahead of AG-FHS (10); at 5\% AG-GEV is first (12), followed by
+  the factor EWMA and AG-GPD (11). The AR(1)-GJR-GARCH with an EVT quantile is therefore the most consistent choice across the
+  two levels. The factor approach works well when the
+  joint resampling of factors and residuals keeps the idiosyncratic risk, while the VaR of $X = \bm b'\bm F$ alone (model 21)
   fails for every stock because it ignores the idiosyncratic component, which is also the source of most single-stock
   violations (local shocks). Global shocks (Ukraine, Credit Suisse, tariffs) are few but drive the losses of the
   portfolio.
@@ -24,15 +26,17 @@ Over the backtesting period 1/10/2021--30/09/2026, which contains a high-volatil
   periods, and has fewer violations; the Diebold--Mariano test favours FHS with the Lopez loss at 5\% (not at 1\%) and the square-root rule with
   the quadratic absolute loss, while on the check loss they are equivalent.
   \item \textbf{Expected Shortfall.} The Gaussian GARCH ES underestimates the size of the tail losses and HS has clustered
-  tail violations; AG-$t$, AG-FHS and AG-GPD pass all the ES backtests, are significantly better than HS on the FZ0 loss
-  and form the core of the MCS.
+  tail violations. AG-FHS and AG-GPD pass all the ES backtests for both series; AG-$t$ passes them for the EWP but is rejected
+  by McNeil--Frey for the SMI at 1\%. For the EWP the three of them are significantly better than HS on the FZ0 loss and are in
+  the MCS at both levels.
 \end{itemize}
 
 \textbf{Limits.} Returns are converted to USD to match the Fama--French factors, so all the results refer to a USD-based
 investor and include the USD/CHF risk; the GPD estimates on the residuals use about 126 exceedances, and the extremal index at the 99\% threshold only 12--13; the 10-day backtest
 has only 125 non-overlapping periods; at 1\% all backtests rely on a small number of violations, and the MCS cannot
 separate near-identical models.
-For the SMI, the conclusions are the same as for the EWP (correlation 0.96): conditional models with a non-Gaussian
-tail are the only ones in the MCS at 1\%, the 10-day VaR of the square-root rule is less conservative than FHS and has more violations, although the difference from the nominal level is not significant, and the Gaussian GARCH ES
-underestimates the tail losses. The index is less exposed than the EWP to the financial stocks (Credit Suisse crisis) and
+For the SMI, the conclusions are the same as for the EWP (correlation 0.96): at 1\% the best model on the check loss is
+AG-$t$ and all the conditional models are in the MCS, while HS, Normal, GH and Cornish--Fisher are excluded; the 10-day VaR
+of the square-root rule is less conservative than FHS and has more violations, although the difference from the nominal
+level is not significant; and the Gaussian GARCH ES underestimates the tail losses. The index is less exposed than the EWP to the financial stocks (Credit Suisse crisis) and
 more to the large defensive stocks.

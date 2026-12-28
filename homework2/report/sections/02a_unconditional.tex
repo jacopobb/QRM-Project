@@ -37,7 +37,8 @@ expanding window that starts in September 2011. All the models are re-estimated 
         $F^{m\theta} \approx G$, so the loss quantile at level $p = 1-\alpha$ is $x_p = G^{-1}(p^{m\theta})$ and
         $\VaR_t^\alpha=-x_p$. Model 6 assumes independent losses ($\theta = 1$); model 7 uses the blocks estimator
         $\hat\theta = \log(1-G_u)/(m\log(1-N_u))$, where $N_u$ is the share of days and $G_u$ the share of blocks with a loss
-        above $u$, the 95\% loss quantile (capped at 1).
+        above $u$ (capped at 1). The threshold $u$ is the $(1-\alpha)$ loss quantile: 95\% for the 5\% VaR and 99\% for the
+        1\% VaR.
   \item \textbf{GPD (8)}: a Generalized Pareto distribution $(\xi,\beta)$ is fitted by MLE to the excesses $L_t-u$ over the
         threshold $u$, the 90\% quantile of the losses, and the tail estimator of \citet{mcneil2000} gives
         $x_p = u + \frac{\beta}{\xi}\big[(\alpha\, T/N_u)^{-\xi}-1\big]$, with $N_u$ exceedances out of $T$ losses
@@ -54,9 +55,11 @@ approximation of the maxima and still more than 100 blocks. The GPD threshold is
 higher threshold reduces the bias of the GPD approximation but leaves fewer exceedances and a noisier $\hat\xi$, a lower
 one does the opposite. With 252--377 exceedances the estimate is stable: for the EWP $\hat\xi_{GPD}$ stays between 0.14
 and 0.22 over the five years, and it is close to the GEV shape estimated on different data (the monthly maxima), which
-indicates that the threshold is in the tail region. The extremal index uses the 95\% quantile, one of the thresholds
-suggested in the course (90\%, 95\%, 99\%): at 99\% very few blocks would contain an exceedance and the estimator would be
-very noisy. The expanding window for the EVT models follows the assignment and is natural for EVT: with only 5 years we
+indicates that the threshold is in the tail region. The extremal index uses the loss quantile of the same level as the VaR (95\% for
+the 5\% VaR, 99\% for the 1\% VaR), two of the thresholds suggested in the course and the same choice as in Homework~1. At
+99\% few blocks contain an exceedance and $\hat\theta$ is slightly noisier: on average over the 18 series its standard
+deviation over the backtest is 0.042, against 0.035 at 95\%. With the 95\% threshold the 1\% VaR of model 7 would be on
+average 1.8\% larger in absolute value. The expanding window for the EVT models follows the assignment and is natural for EVT: with only 5 years we
 would have 60 monthly maxima and 126 exceedances, too few for a stable estimate of the tail shape. The cost is that the
 EVT models react even more slowly than HS to a change in the level of risk (Section~\ref{sec:dynamics}).
 
@@ -78,9 +81,9 @@ All the series have fat and left-skewed tails, and this is visible in every mode
         Student-$t$ limit with $\nu=-2\lambda\approx3.5$--4, consistent with the symmetric Student-$t$ fit. The GH is
         therefore essentially a skewed $t$: it uses the left skew to put more mass in the loss tail, so its 1\% VaR is more
         conservative than the Student-$t$ one (EWP $-3.23\%$ against $-2.97\%$) and very close to HS.
-  \item \emph{Clustering of extremes.} The extremal index is clearly below 1: 0.71 for the EWP, 0.69 for the SMI and between
+  \item \emph{Clustering of extremes.} The extremal index (95\% threshold) is clearly below 1: 0.71 for the EWP, 0.69 for the SMI and between
         0.62 (Swiss Life) and 0.86 (Roche, Richemont) on average for the stocks, i.e.\ extreme losses come in clusters of
-        $1/\hat\theta\approx1.2$--1.6 days. The lowest values are those of the insurers (Swiss Life, Helvetia Baloise) and
+        $1/\hat\theta\approx1.2$--1.6 days. At the 99\% threshold it is 0.66 for the EWP and 0.79 for the SMI. The lowest values are those of the insurers (Swiss Life, Helvetia Baloise) and
         of the portfolio and the index, where the common market shocks cluster. Statistically this contradicts the i.i.d.\
         assumption behind models 1--8 and is the same phenomenon (volatility clustering) that the GARCH models of
         Section~\ref{sec:cond} exploit.
@@ -100,10 +103,10 @@ $x_p=G^{-1}(p^{m\theta})$. With $\theta=1$ and $m=21$ the 5\% VaR is the GEV qua
 of the distribution of the monthly maxima, where the GEV approximation of the daily tail is poor. Moreover, $\theta=1$
 treats the 21 days of a block as independent: since the GEV fitted to the maxima is the same, assuming more independent
 draws per block implies a thinner daily tail and a smaller loss quantile. The result is a VaR that is too small in absolute
-value: 7.1\% violations at 5\% for the EWP (7.4\% for the SMI and UBS) and 1.3--1.5\% at 1\%. With $\hat\theta\approx0.7$
-the GEV quantile is taken at $0.95^{21\cdot0.7}\approx0.47$ (5\%) and $0.99^{21\cdot0.7}\approx0.86$ (1\%) instead of 0.34 and
-0.81, the VaR becomes larger (EWP: from $-1.38\%$ to $-1.62\%$ at 5\%) and the violation rate goes back to the nominal
-level (5.3\% and 1.0\%). GEV-$\theta$ and GPD then give almost the same VaR, as they should, since both estimate the same tail.
+value: 7.1\% violations at 5\% for the EWP (7.4\% for the SMI and UBS) and 1.3--1.5\% at 1\%. For the EWP, with
+$\hat\theta\approx0.71$ at 5\% and $0.66$ at 1\%, the GEV quantile is taken at $0.95^{21\cdot0.71}\approx0.47$ and
+$0.99^{21\cdot0.66}\approx0.87$ instead of 0.34 and 0.81, the VaR becomes larger (from $-1.38\%$ to $-1.62\%$ at 5\%, from
+$-2.68\%$ to $-3.08\%$ at 1\%) and the violation rate goes back to the nominal level (5.3\% and 0.9\%). GEV-$\theta$ and GPD then give almost the same VaR, as they should, since both estimate the same tail.
 
 Economically, the unconditional models describe the \emph{average} risk of the last five (or fifteen) years: a
 risk manager using them holds the same capital in calm and in turbulent markets. Their average violation rate can be

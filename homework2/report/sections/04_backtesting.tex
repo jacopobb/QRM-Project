@@ -36,60 +36,69 @@ With $n$ backtest days, $n_1$ hits and $\hat\pi = n_1/n$:
 \inputtable{tab_bt_SMI_0.05}
 \paragraph{EWP, 1\% VaR (Table~\ref{tab:bt_EWP_0.01}).} With 1{,}256 days we expect 12.6 violations. Coverage alone does not
 discriminate much: HS, Student-$t$, GH, GEV-$\theta$ and GPD have 10--13 violations and pass the Kupiec test. They all fail
-the Christoffersen independence test ($p \le 0.004$) and the DQ test ($p<0.001$): their violations are concentrated in
-2022 and in April 2025, because an unconditional quantile ignores volatility clustering. The Normal VaR (18 violations)
-and especially the conditional Gaussian models (AG-Normal 24, CCC/DCC-Normal 23, EWMA 23, all rejected by UC) are too
-optimistic at 1\%, and the Berkowitz tail test rejects all of them ($p<0.001$): the Gaussian tail is too thin even after
-the GARCH filter. Cornish--Fisher is rejected for the opposite reason, only 4 violations (0.3\%), because of the huge
-kurtosis of the windows that contain March 2020. The models that pass every test are the AR(1)-GJR-GARCH with a
-non-Gaussian quantile of the innovations: FHS (11 violations), Cornish--Fisher on the residuals (9), GEV with and
-without $\theta$ (10) and GPD (11); the Student-$t$ GARCH (17) has a borderline DQ ($p = 0.028$). The factor FHS models
-have the right number of violations (13--15) but fail independence and DQ. Model 21 has 22 violations (1.8\%): for the
-EWP the missing idiosyncratic risk is small because it is diversified away, so it is less biased than for single stocks.
+the DQ test ($p \le 0.002$) and, except GEV-$\theta$ ($p = 0.082$), the Christoffersen independence test ($p \le 0.004$):
+their violations are concentrated in 2022 and in April 2025, because an unconditional quantile ignores volatility
+clustering. The Normal VaR (18 violations) and especially the conditional Gaussian models (AG-Normal 24, CCC/DCC-Normal,
+EWMA and factor EWMA 23, all rejected by UC) are too optimistic at 1\%, and the Berkowitz tail test rejects all of them
+($p<0.001$): the Gaussian tail is too thin even after the GARCH filter. Cornish--Fisher is rejected for the opposite
+reason, only 4 violations (0.3\%), because of the huge kurtosis of the windows that contain March 2020. The models that
+pass every test are the AR(1)-GJR-GARCH with a non-Gaussian quantile of the innovations: FHS (11 violations),
+Cornish--Fisher on the residuals (9), GEV with and without $\theta$ (10) and GPD (11); the Student-$t$ GARCH (17) has a
+borderline DQ ($p = 0.028$). The factor FHS models have the right number of violations (13--14) but fail independence and
+DQ. Model 21 has 22 violations (1.8\%): for the EWP the missing idiosyncratic risk is small because it is diversified
+away, so it is less biased than for single stocks. Adding the residual (model 22) brings the violations to 15 and the
+coverage is accepted ($p = 0.50$), but independence and DQ still reject.
 
-The Berkowitz test of independence never rejects for the EWP (p-values between 0.37 and 0.99), not even for HS. This is
+The Berkowitz test of independence never rejects for the EWP (p-values between 0.14 and 0.99), not even for HS. This is
 not a contradiction: the test looks for linear autocorrelation in $z_t = \Phi^{-1}(u_t)$, while volatility clustering
 creates dependence in $z_t^2$ (in the size, not in the sign, of the surprises). It therefore has little power against
 the failure of the unconditional models, which the hit-based tests (IND, DQ) detect clearly.
 
 The Diebold--Mariano tests depend on the loss. With the Lopez loss, which only counts violations, the Gaussian models,
-the Student-$t$ and the GEV are significantly worse than HS, while no conditional model with a fat-tailed quantile is
-significantly different from HS, and Cornish--Fisher is "better" only because it is almost never violated. With the
-quadratic absolute loss, which also penalises a VaR far from the realised returns, almost every model is significantly
-better than HS (very negative statistics), because the HS VaR is far below the typical return on calm days; Cornish--Fisher
-is significantly worse (19.4) for the same reason. The 90\% MCS on the check loss keeps five models: AG-$t$, AG-FHS,
-AG-GEV, AG-GPD and model 21. All the unconditional models are excluded: on the check loss, which is minimised by the
-true conditional quantile, adapting to volatility matters more than the shape of the tail.
+the Student-$t$ and the GEV are significantly worse than HS, while no AR(1)-GJR-GARCH or factor model with a fat-tailed
+quantile is significantly different from HS, except model 21, which is worse (2.16, $p = 0.030$); Cornish--Fisher is
+``better'' only because it is almost never violated. With the quadratic absolute loss, which also penalises a VaR far from
+the realised returns, every other model is significantly better than HS (very negative statistics), because the HS VaR is
+far below the typical return on calm days; Cornish--Fisher is significantly worse (19.4) for the same reason.
+
+The 90\% MCS on the check loss is wide: it keeps 20 of the 23 models and excludes only HS ($p = 0.039$), GH ($p = 0.057$)
+and Cornish--Fisher ($p<0.001$). The last model left is the bonus model 22, followed by AG-$t$, AG-FHS, AG-GEV, AG-GPD and
+model 21 ($p = 0.66$), all with a volatility that follows the market. With only about 13 violations the check loss at 1\%
+has little power, so the MCS alone cannot reject the i.i.d.\ Normal or GPD: the evidence against them comes from the
+independence and DQ tests.
 
 \paragraph{EWP, 5\% VaR (Table~\ref{tab:bt_EWP_0.05}).} The picture is clearer. All the unconditional models fail
 independence and DQ ($p<0.001$); the Normal (3.3\%) is too conservative at 5\% because the variance of a fat-tailed
-distribution inflates the central quantiles, and the i.i.d.\ GEV (7.1\%) is too aggressive. All the AR(1)-GJR-GARCH models
-pass UC, IND, CC and DQ, and so do the factor FHS models; the Gaussian factor models fail independence ($p \approx 0.03$),
-and the EWMA has a borderline DQ ($p = 0.045$). The Berkowitz tail test still rejects every model with Gaussian
-innovations. The MCS contains only conditional models (AG-Normal, AG-$t$, AG-FHS, AG-CF, AG-GEV, AG-GPD, CCC/DCC-Normal,
-DCC-FHS and model 21), confirming that at 5\% the volatility dynamics, not the tail distribution, is what matters.
+distribution inflates the central quantiles, and the i.i.d.\ GEV (7.1\%) is too aggressive and is also rejected by the
+Berkowitz tail test ($p = 0.004$). All the AR(1)-GJR-GARCH models pass UC, IND, CC and DQ, and so do the factor FHS models,
+model 21 and the two bonus models; CCC- and DCC-Normal fail independence ($p = 0.039$ and $0.028$), and the EWMA has a
+borderline DQ ($p = 0.045$). The Berkowitz tail test still rejects every model with a Gaussian quantile. The MCS excludes
+all the unconditional models and contains only models with a time-varying volatility: AG-Normal, AG-$t$, AG-FHS, AG-CF,
+AG-GEV, AG-GPD, CCC/DCC-Normal, factor EWMA and models 21 and 22. This confirms that at 5\% the volatility dynamics, not the
+tail distribution, is what matters. The EWMA and the two factor FHS models are just outside the MCS ($p = 0.049$), although
+they pass UC, IND and CC.
 
 A note on the MCS: AG-GEV and AG-GEV-$\theta$ have the same violations and almost identical VaRs (on GARCH residuals
-$\hat\theta \approx 1$), yet one is in the MCS and the other is not at 1\%. When two models are almost identical the
-bootstrap variance of their loss difference is tiny, so even a negligible difference produces a large $t_R$ statistic:
-the MCS decision between near-duplicate models should not be over-interpreted.
+$\hat\theta \approx 1$), yet at 5\% the first is in the MCS ($p = 0.129$) and the second is not ($p = 0.049$). When two
+models are almost identical the bootstrap variance of their loss difference is tiny, so even a negligible difference
+produces a large $t_R$ statistic: the MCS decision between near-duplicate models should not be over-interpreted.
 
 Since returns are in USD, the VaR is the one of a USD-based investor: the USD/CHF movements add a common source of risk
 which is not explained by the volatility of Swiss stocks alone, and which is captured by the conditional models through
 the volatility of the USD returns.
 \paragraph{SMI, 1\% VaR (Table~\ref{tab:bt_SMI_0.01}).} For the index 16 models are evaluated (models 1--15 and the
 EWMA). The unconditional models again fail independence or DQ: HS has 9 violations (UC $p = 0.29$) but DQ $p<0.001$;
-the Normal (21) and the GEV (19) are too optimistic, Cornish--Fisher (3) too conservative. Among the conditional models
+the Normal (21 violations) and the GEV (19) are too optimistic, Cornish--Fisher (3) is too conservative. Among the conditional models
 the Gaussian ones fail: AG-Normal (17 violations) and EWMA (16) are rejected by the independence, DQ and Berkowitz tail
 tests. The AR(1)-GJR-GARCH with FHS, GEV, GEV-$\theta$ or GPD quantile have 13 violations, almost exactly the expected 12.6
 (UC $p = 0.90$), and pass UC, IND and CC, but the DQ test rejects them at 5\% ($p \approx 0.01$); the only model that
 passes every test is AG-Cornish--Fisher (11 violations, DQ $p = 0.095$), and AG-$t$ is borderline (DQ $p = 0.026$). The
 DQ rejections come from a few clustered violations in 2022 and April 2025, when even the conditional VaR reacts one day
 late. The DM tests against HS give the same message as for the EWP: with the Lopez loss the i.i.d.\ Normal, Student-$t$,
-GEV and GPD are significantly worse than HS, while no conditional model differs significantly; with the quadratic
-absolute loss almost every model beats HS. The 90\% MCS on the check loss contains only conditional models: AG-$t$
-(best), AG-Normal, AG-CF, AG-GEV and AG-GPD. AG-FHS and AG-GEV-$\theta$ are excluded although their losses are almost
-identical to those of AG-GEV and AG-GPD, which is the near-duplicate problem of the MCS discussed above.
+GEV, GEV-$\theta$ and GPD are significantly worse than HS, while no conditional model differs significantly; with the
+quadratic absolute loss most models beat HS, while GH and Cornish--Fisher are significantly worse. The 90\% MCS on the
+check loss contains all eight conditional models, with AG-$t$ as the best one, and four unconditional ones (Student-$t$,
+GEV, GEV-$\theta$ and GPD, with much lower p-values, 0.14--0.16); HS, Normal, GH and Cornish--Fisher are excluded.
 
 \paragraph{SMI, 5\% VaR (Table~\ref{tab:bt_SMI_0.05}).} All the unconditional models fail independence and DQ
 ($p<0.001$), the Normal is too conservative (43 violations) and the i.i.d.\ GEV too aggressive (93). All seven
@@ -103,31 +112,38 @@ results for the SMI and the EWP are very similar, as expected from their correla
 \inputtable{tab_assets_0.01}
 \inputtable{tab_assets_0.05}
 At 1\% (Table~\ref{tab:assets_0.01}) the results for the single stocks confirm the EWP. The Gaussian models are rejected by
-the Kupiec test for almost every stock (Normal 14, AG-Normal 15, CCC/DCC-Normal 14--15, EWMA 16 of 16), with average
-violation rates of 2.1--2.2\%, twice the nominal level, and the Berkowitz tail test rejects them for all 16 stocks.
+the Kupiec test for almost every stock (Normal 14, AG-Normal 15, CCC/DCC-Normal 14--15, EWMA 16, factor EWMA 14 of 16), with
+average violation rates of 2.0--2.2\%, twice the nominal level, and the Berkowitz tail test rejects them for all 16 stocks.
 Cornish--Fisher is too conservative (0.4\%, 12 rejections). The unconditional models with fat tails (HS, GH, GEV-$\theta$,
-GPD) have about the right average rate (1.1--1.3\%) but the DQ test rejects them for 13--16 stocks. The best models are
-the AR(1)-GJR-GARCH with FHS, GEV, GEV-$\theta$ or GPD quantile: average rate 1.1--1.2\%, no rejection of UC, IND or CC
-for any stock and DQ rejections for only 3--4 stocks; the factor FHS models (18--19) have the lowest average check loss and
-are in the MCS for 14--15 stocks, but DQ rejects them for 6. Model 21 is rejected for all the stocks (average rate 5.0\% at
-1\% and 12.1\% at 5\%), as expected: $X = \bm b'\bm f$ ignores the idiosyncratic risk, which is the largest part of the
-risk of a single stock. At 5\% (Table~\ref{tab:assets_0.05}) the GARCH and factor models pass all the tests for 7--10
-stocks, against 0--4 for the unconditional ones. The MCS is wide for single stocks (most models are in it for 10--16
+GPD) have a better average rate (1.1--1.4\%) but the DQ test rejects them for 13--15 stocks. The best models are the
+AR(1)-GJR-GARCH with FHS, GEV, GEV-$\theta$ or GPD quantile: average rate 1.1--1.2\%, no rejection of UC, IND or CC for any
+stock and DQ rejections for only 3--4 stocks. The factor FHS models (18--19) are at the same level: average rate 1.1\%, the
+lowest average check loss, in the MCS for all 16 stocks, with IND and CC rejected for 2 stocks and DQ for 6 (CCC) and 4
+(DCC). Model 21 is rejected for all the stocks (average rate 5.0\% at 1\% and 12.1\% at 5\%), as expected:
+$X = \bm b'\bm F$ ignores the idiosyncratic risk, which is the largest part of the risk of a single stock. Model 22, which
+adds it back as a Gaussian residual, falls to 1.75\% and 4.95\%: the idiosyncratic risk explains most of the failure of
+model 21, but at 1\% the Gaussian residual is still too thin (UC rejects for 10 stocks). At 5\%
+(Table~\ref{tab:assets_0.05}) the GARCH and factor models, except model 21, pass all the tests for 7--10 stocks, against 5
+for the EWMA and 0--4 for the unconditional models. The MCS is wide for single stocks (most models are in it for 10--16
 stocks): with only 13 expected violations at 1\% the check loss has low power to separate models. The Berkowitz test of
-independence rejects essentially only for ABB (for every model), which points to serial correlation in the level of ABB's
-returns rather than to a problem of the VaR models.
+independence rejects essentially only for ABB (for every model except Cornish--Fisher), which points to serial correlation
+in the level of ABB's returns rather than to a problem of the VaR models.
 
 \subsection{Which model wins most often?}
 \inputtable{tab_ranking}
 Table~\ref{tab:ranking} counts how often a model passes all the tests and is in the MCS, over 18 series (16 stocks, EWP
-and SMI; 17 for the factor models, which are not estimated for the index). At 1\% the AR(1)-GJR-GARCH with GEV
-innovations is preferred most often (12 of 18 series), followed by AG-GPD (11 of 18), AG-FHS (9 of 18) and DCC-FHS
-(8 of 17). At 5\% AG-GEV is first (12 of 18), followed by DCC-FHS (11 of 17) and DCC-Normal (10 of 17). No i.i.d.\ model is
-preferred in more than 2 series at 1\% (4 at 5\% for the GPD), and the Gaussian conditional models are never preferred at
-1\%. The statistical reason is the combination of two features of daily equity returns: volatility clustering, which
+and SMI; 17 for the factor models, which are not estimated for the index). At 1\% the factor DCC-FHS is
+preferred most often (11 of 17 series), followed by the AR(1)-GJR-GARCH with GEV, GEV-$\theta$ and GPD innovations (11 of
+18 each), AG-FHS (10 of 18) and CCC-FHS (9 of 17). The first four models have the same number of wins, and DCC-FHS is first
+only because it is evaluated on one series less: the ranking identifies a group of equivalent models, not a single winner.
+At 5\% AG-GEV is first (12 of 18), followed by the factor EWMA (20-bis, 11 of 17), AG-GPD (11 of 18), DCC-Normal and DCC-FHS
+(10 of 17) and AG-FHS (10 of 18). AG-GEV and AG-GPD are the only models with at least 11 wins at both levels. No i.i.d.\ model
+is preferred in more than 2 series at 1\% (3 at 5\%), and the conditional models with a Gaussian quantile almost never at 1\%
+(1 series for AG-Normal, 2 for the factor EWMA, none for the others). The statistical reason is the combination of two features of daily equity returns: volatility clustering, which
 only conditional models capture (otherwise violations cluster and independence/DQ tests fail), and fat-tailed and skewed
 innovations, which matter at 1\% but much less at 5\% (hence the Normal GARCH is acceptable at 5\% and not at 1\%). EVT and
-FHS on the standardised residuals combine the two, following the approach of \citet{mcneil2000}. Economically, a risk
+FHS on the standardised residuals combine the two, following the approach of \citet{mcneil2000}; DCC-FHS does the same on
+the factors, resampling them together with the residuals of the mapping. Economically, a risk
 manager would choose a conditional model with a non-Gaussian tail: the unconditional models give a stable capital charge,
 but they are too conservative in calm periods (opportunity cost of capital) and too slow in crises, exactly when
 protection is needed.
@@ -136,14 +152,17 @@ protection is needed.
 \inputtable{tab_years_mcs_0.01}
 \inputtable{tab_years_mcs_0.05}
 The evaluation does change over time (Tables~\ref{tab:years_mcs_0.01}--\ref{tab:years_mcs_0.05} and the violation rates
-in the Appendix). In 2022 (rate hikes, war in Ukraine, highest volatility of the sample) the unconditional models break
-down: at 1\% the average violation rate is 4.3\% for the Normal, 3.4\% for the GEV and 2.0\% for HS, against 1.5\% for the
-FHS and EVT GARCH models, which are in the MCS for 56--83\% of the series. In 2023 and 2024 the situation reverses: after a
-volatile window the unconditional VaR is too conservative (HS 0.7\% and 0.6\% at 1\%, 2.8\% at 5\% in 2024), while the
-conditional models stay close to the nominal level; in calm 2024 the MCS share of the Normal, Student-$t$ and GEV i.i.d.\
-models is high (about 67\%) and that of several GARCH variants falls (22\% for AG-GEV), because in a calm year a smooth
-VaR is enough on the check loss. In 2025 (tariffs) the conditional models are again preferred (AG-$t$ and AG-FHS in the
-MCS for 83\% of the series). The violation rate of model 21 rises steadily (from 2.6\% in 2021 to 6.5\% in 2026 at 1\%),
-which suggests that the share of idiosyncratic risk not explained by the European factors has increased. Year by year
+in the Appendix). In 2022 (rate hikes, war in Ukraine, highest volatility of the sample) the coverage of the unconditional
+models breaks down: at 1\% the average violation rate is 4.3\% for the Normal, 3.4\% for the GEV and 2.0\% for HS, against
+1.5\% for the FHS and EVT GARCH models; at 5\% it is 9.5--14.4\% against about 7\%. The MCS shows it at 5\%, where the GARCH
+models are in the set for 78--100\% of the series and the unconditional ones for 28--72\%, but not at 1\%, where HS (72\% of
+the series) is kept as often as AG-GEV (67\%). In 2023 and 2024 the situation reverses: after a volatile window the
+unconditional VaR is too conservative (HS 0.7\% and 0.6\% at 1\%, 2.8\% at 5\% in 2024), while the non-Gaussian conditional
+models stay close to the nominal level. In calm 2024 the 1\% MCS share of the Normal, Student-$t$ and GEV i.i.d.\ models is
+high (67--78\%) and that of the non-Gaussian GARCH variants falls (28\% for AG-GEV, 22\% for AG-GPD, 17\% for
+AG-GEV-$\theta$), because in a calm year a smooth VaR is enough on the check loss. In 2025 (tariffs) AG-$t$ is the most
+frequent model in the MCS (89\% of the series at 1\%, 100\% at 5\%), with AG-FHS at 67\% and 89\%. Model 22 is the most stable
+at 1\%: it is in the MCS for 71--94\% of the series in every year from 2022. The violation rate of model 21 rises from 2.6\%
+in 2021 to 6.5\% in 2026 at 1\%, which suggests that the share of idiosyncratic risk not explained by the European factors has increased. Year by year
 results must be read with care: at 1\% a year has only 2--3 expected violations (less than one in the three months of
 2021), so the tests have very low power and the MCS often keeps almost all the models.

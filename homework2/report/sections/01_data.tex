@@ -10,15 +10,16 @@ dollars: with $S_t$ the USD/CHF rate (CHF per USD), $r^{USD}_t = r^{CHF}_t - 100
 needed because the Fama--French factors and the risk-free rate are published in USD: the factor mapping requires returns,
 factors and risk-free rate in the same currency. All the models (not only the factor models) use the same USD returns,
 so that the backtests compare every model on the same series. The VaR is therefore the risk of a USD-based investor holding
-Swiss stocks, and it includes the currency risk. The EWP return is the
+Swiss stocks, and it includes the currency risk (the choice of the currency is discussed in
+Section~\ref{sec:currency}). The EWP return is the
 simple average of the 16 (USD) log returns, as in Homework~1. For the factor models we use the daily Fama--French Europe
 five factors \citep{fama2015} (market, size, value, profitability, investment) from the Kenneth French data library.
 On the backtesting sample the daily USD return of the EWP has mean $0.03\%$, standard deviation $1.08\%$, skewness
 $0.09$ and excess kurtosis $4.70$: the distribution is close to symmetric but has much fatter tails than the Normal. The
 volatility changes a lot from year to year (standard deviation $1.46\%$ in 2022, $0.80\%$ in 2024, $1.12\%$ in 2025), which
-anticipates the advantage of the conditional models. The worst days are 7 April 2025 ($-5.39\%$) and 4 April 2025
-($-5.09\%$, US tariff sell-off), 15 March 2023 ($-4.87\%$, Credit Suisse crisis) and 24 February 2022 ($-3.81\%$, Russian
-invasion of Ukraine). The factor data cover the whole backtest (they end on 30/10/2026), with 3{,}767 days in common
+anticipates the advantage of the conditional models. The worst days are 7 April 2025 ($-5.39\%$), 4 April 2025
+($-5.09\%$) and 9 April 2025 ($-4.86\%$), during the US tariff sell-off, and 15 March 2023 ($-4.87\%$, Credit Suisse
+crisis); 24 February 2022 ($-3.81\%$, Russian invasion of Ukraine) is the sixth worst, after 3 March 2026 ($-3.87\%$). The factor data cover the whole backtest (they end on 30/10/2026), with 3{,}767 days in common
 with the stock returns.
 The SMI (in USD) behaves very similarly: mean $0.02\%$, standard deviation $1.03\%$, skewness $0.03$ and excess kurtosis
 $4.68$, with a correlation of $0.96$ with the EWP. Its worst days are also in April 2025 ($-5.49\%$ on 9 April, $-5.44\%$
@@ -37,5 +38,5 @@ VaR is expressed as a quantile of the return distribution, so it is a negative n
 when $r_t < \VaR_t^\alpha$, with hit indicator $I_t = \1\{r_t < \VaR_t^\alpha\}$. We consider $\alpha = 1\%$ and $5\%$.
 
 \paragraph{Code.} The whole analysis is produced by the Python code in the folder \texttt{homework2} of the group
-repository; \texttt{main\_hw2.py} runs all the steps and every table of this report is generated from the results.
+repository; \texttt{main\_hw2.py} runs all the steps and every number in the tables of this report comes from its results.
 Random numbers (Filtered Historical Simulation, bootstrap) use a fixed seed, so the numbers are reproducible.
