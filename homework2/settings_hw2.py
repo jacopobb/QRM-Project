@@ -18,7 +18,7 @@ W_ROLL = 1260                                                # rolling estimatio
 ALPHAS = [0.05, 0.01]                                        # VaR coverage levels: 5% and 1% [slides 9_qrm_06_09_14_MC_addon p.40-42]
 
 # ------------------------------------------------------------------ data
-RET_FILE = os.path.join(ROOT, "data", "returns.csv")        # HW1 daily log returns in %, one column per RIC (read-only)
+RET_FILE = os.path.join(HERE, "data", "returns.csv")        # HW1 daily log returns in %, one column per RIC (read-only)
 INDEX_FILE = os.path.join(HERE, "data", "index_prices.csv")  # market index closes: columns Date, Close (from LSEG)
 INDEX_NAME = "SMI"                                           # label of the market index in tables and figures
 FACTORS_FILE = os.path.join(HERE, "data", "Europe_5_Factors_Daily.csv")  # Kenneth French Europe 5 factors (models 16-21)
