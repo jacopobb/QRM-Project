@@ -1,7 +1,6 @@
 from config import alpha, beta, pairs, pair_x2, window_oos, black_swans
-from benchmarks import fit_dcc, parametric_measures
+from benchmarks import fit_dcc, fit_garch, parametric_measures
 from risk_estimator import estimate_risk_measures
-from arch import arch_model
 from joblib import Parallel, delayed
 from scipy.signal import lfilter
 import pandas as pd
@@ -27,8 +26,8 @@ def forecast_day(day, returns):
     #GARCH(1,1) of each pair and forecast of the volatility of the next day
     volatility, shocks = {}, {}
     for pair in returns.columns:
-        garch = arch_model(returns[pair] * 100, mean='Zero', p=1, q=1, rescale=False).fit(disp='off', show_warning=False)
-        volatility[pair] = np.sqrt(garch.forecast(horizon=1).variance.iloc[-1, 0]) / 100
+        garch = fit_garch(returns[pair])
+        volatility[pair] = np.sqrt(garch.forecast(horizon=1).variance.iloc[-1, 0]) / 1000
         shocks[pair] = garch.std_resid.to_numpy()
 
     for pair in returns.columns.drop(pair_x2):
