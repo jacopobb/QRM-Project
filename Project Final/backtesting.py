@@ -9,7 +9,7 @@ import numpy as np
 def daily_scores(table, a, b):
     #Scores of each day (Appendix D): they are penalties, the lower the better
     x, y = table['x'], table['y']
-    crisis = x <= table['VaR']
+    crisis = x < table['VaR']
 
     #CoVaR and MES are evaluated only in the days when r1 is below its VaR
     score_var = (crisis - a) * (table['VaR'] - x)
@@ -55,7 +55,7 @@ def backtest(risk, daily_returns, a, b):
             table = table.set_index('Day').sort_index()
             table['x'], table['y'] = daily_returns[pair], daily_returns[pair_x2]
             scores[name] = daily_scores(table, a, b)
-            crisis = table['x'] <= table['VaR']
+            crisis = table['x'] < table['VaR']
             hits[name] = (crisis.mean(), (table['y'] <= table['CoVaR'])[crisis].mean())
 
         for name, score in scores.items():
