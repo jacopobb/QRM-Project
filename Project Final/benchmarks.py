@@ -64,6 +64,17 @@ def estimate_normal(realized_variance, a, b):
                          'Crisis': rv['Crisis'], 'Other': pair_x2, 'VaR': var, 'CoVaR': covar, 'MES': mes})
 
 
+def fit_garch(returns):
+    #GARCH(1,1) with zero mean. We multiply by 1000: with 100 the variance of EURCHF is too small and the optimizer stops too early
+    model = arch_model(returns * 1000, mean='Zero', p=1, q=1, rescale=False)
+    variance = (returns * 1000).var()
+
+    #Different starting points for alpha and beta (None is the one of the package), we keep the one with the best likelihood
+    starts = [None] + [np.array([variance * (1 - a - b), a, b]) for a, b in [(0.05, 0.93), (0.1, 0.8), (0.001, 0.998)]]
+    fits = [model.fit(disp='off', show_warning=False, starting_values=start) for start in starts]
+    return max(fits, key=lambda fit: fit.loglikelihood)
+
+
 def dcc_correlation(phi, psi, e1, e2):
     #Correlation of every day: Q_t = S * (1 - phi - psi) + phi * e_t-1 * e'_t-1 + psi * Q_t-1, starting from S
     q = []
@@ -99,11 +110,11 @@ def estimate_day(day, returns):
     #B and C. DCC-GARCH and historical simulation for one day, returns is the window that ends with that day
     rows, parameters = [], []
 
-    #GARCH(1,1) with zero mean for each pair, in percentage because the optimizer works better
+    #GARCH(1,1) with zero mean for each pair
     volatility, shocks = {}, {}
     for pair in returns.columns:
-        garch = arch_model(returns[pair] * 100, mean='Zero', p=1, q=1).fit(disp='off', show_warning=False)
-        volatility[pair] = garch.conditional_volatility.iloc[-1] / 100
+        garch = fit_garch(returns[pair])
+        volatility[pair] = garch.conditional_volatility.iloc[-1] / 1000
         shocks[pair] = garch.std_resid.to_numpy()
 
     for pair in returns.columns.drop(pair_x2):
@@ -125,8 +136,8 @@ def estimate_day(day, returns):
 
 
 if __name__ == "__main__":
-    realized_variance = pd.read_csv("/Users/andrea/Desktop/QUANT RISK PROJ/Project final/Dataset/realized_variance.csv", parse_dates=['Day'])
-    daily_returns = pd.read_csv("/Users/andrea/Desktop/QUANT RISK PROJ/Project final/Dataset/daily_returns.csv", index_col='Day', parse_dates=['Day'])[pairs]
+    realized_variance = pd.read_csv("Dataset/realized_variance.csv", parse_dates=['Day'])
+    daily_returns = pd.read_csv("Dataset/daily_returns.csv", index_col='Day', parse_dates=['Day'])[pairs]
 
     #HS and DCC-GARCH: one window for each day, the first day is the number 3401
     days = range(window, len(daily_returns) + 1)
