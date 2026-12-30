@@ -1,6 +1,6 @@
 import pandas as pd 
 import numpy as np
-
+from scipy.stats import skew, kurtosis
 
 def load_data(file_path, pairs):
     ds = pd.DataFrame()
@@ -77,3 +77,44 @@ def get_returns(ds):
     #We remove the jumps and the first row, that has no previous price
     returns_matrix = returns_matrix[~is_jump].dropna()
     return returns_matrix
+def get_daily_returns(ds, returns_matrix, min_minutes):
+    #We create the table of the daily log returns: one row for each day, one column for each pair
+    prices_matrix = ds.pivot(index='DateTime', columns='Pair', values='Close').dropna()
+    log_returns = np.log(prices_matrix).diff()
+
+    #Same day of the realized measures: from 17:00 to 17:00 New York time
+    day_label = pd.Series((prices_matrix.index + pd.Timedelta(hours=7)).normalize(), index=prices_matrix.index)
+
+    #We keep the jumps inside the day and we remove the ones between two days, like the weekend
+    is_jump = prices_matrix.index.to_series().diff() > pd.Timedelta(minutes=1)
+    new_day = day_label != day_label.shift()
+    log_returns = log_returns[~(is_jump & new_day)]
+    daily_returns = log_returns.groupby(day_label.loc[log_returns.index].rename('Day')).sum()
+
+    #We keep the same days of the realized measures, the ones with enough minutes
+    minutes = returns_matrix.groupby((returns_matrix.index + pd.Timedelta(hours=7)).normalize()).size()
+    return daily_returns[daily_returns.index.isin(minutes[minutes >= min_minutes].index)]
+
+
+def get_table_1(returns_matrix, min_minutes, base_pair):
+    #We create the Table 1 of the paper: statistics of the returns at 1 and 5 minutes
+    day_label = (returns_matrix.index + pd.Timedelta(hours=7)).normalize()
+    minutes = returns_matrix.groupby(day_label)[base_pair].transform('size')
+    valid_returns = returns_matrix[minutes >= min_minutes]
+    valid_days = day_label[minutes >= min_minutes]
+
+    results = []
+    for m in (1, 5):
+        #Returns that do not overlap: 0-5, 5-10, 10-15... we remove the last block of the day if it is not complete
+        block = valid_returns.groupby(valid_days).cumcount() // m
+        blocks = valid_returns.groupby([valid_days, block])
+        m_returns = blocks.sum()[blocks.size() == m]
+
+        for pair in m_returns.columns:
+            r = m_returns[pair]
+            #RV is the mean of the daily realized variances, for a normal the kurtosis is 3
+            rv = (r ** 2).groupby(level=0).sum().mean()
+            results.append((m, pair, r.mean() * 1e7, r.std() * 1e4, skew(r), kurtosis(r, fisher=False), rv * 1e4,
+                            r.corr(m_returns[base_pair])))
+
+    return pd.DataFrame(results, columns=['Minutes', 'Pair', 'Mean', 'Std', 'Skew', 'Kurt', 'RV', 'Rho'])
